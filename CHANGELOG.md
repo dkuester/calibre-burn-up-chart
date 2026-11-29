@@ -2,6 +2,16 @@
 
 ### Added
 
+- **Books per year:** A new dialog ("Books per year" in the plugin menu)
+  with one bar per calendar year for the books read. The part of a bar whose
+  read date is only estimated – the book has no last-read date, so the
+  date added stands in, as in the burn-up chart – is drawn lighter and has
+  its own legend entry; in the owner's library that is every year before
+  2018. The header gives the average of the last five full years and the
+  best year, the current year is marked as year to date. The tooltip names
+  the books with an estimated date and any outlier month (see the
+  purchase-rate chart), and a click on a bar shows that year's books in
+  calibre's book list. Books without a date added are left out.
 - **Outlier months in the purchase-rate chart:** Months with far more
   books added or read than the months around them are marked with a grey
   strip, listed in the legend as "Outlier month (far above the usual)",

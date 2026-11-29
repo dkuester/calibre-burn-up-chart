@@ -153,6 +153,43 @@ msgstr "Ausreißermonat (weit über dem üblichen)"
 msgid "Outlier: far above the usual month"
 msgstr "Ausreißer: weit über dem üblichen Monat"
 
+# Books per year (year_dialog.py)
+msgid "Books per year"
+msgstr "Bücher pro Jahr"
+
+msgid "Average of the last {years} full years: {average}"
+msgstr "Mittel der letzten {years} vollen Jahre: {average}"
+
+msgid "best year: {year} ({count})"
+msgstr "bestes Jahr: {year} ({count})"
+
+msgid "Books read"
+msgstr "Gelesene Bücher"
+
+msgid "Read date known"
+msgstr "Lesedatum bekannt"
+
+msgid "Read date estimated (date added used)"
+msgstr "Lesedatum geschätzt (Datum des Hinzufügens genutzt)"
+
+msgid "* year to date"
+msgstr "* Jahr bis heute"
+
+msgid "{year} (so far)"
+msgstr "{year} (bisher)"
+
+msgid "{count} books read"
+msgstr "{count} Bücher gelesen"
+
+msgid "{count} of them with an estimated date"
+msgstr "davon {count} mit geschätztem Datum"
+
+msgid "{count} of them in the outlier month {month}"
+msgstr "davon {count} im Ausreißermonat {month}"
+
+msgid "Click to show them in calibre"
+msgstr "Klick zeigt sie in calibre"
+
 msgid "Show the monthly goal and records in its tooltip"
 msgstr "Monatsziel und Rekorde in dessen Tooltip anzeigen"
 

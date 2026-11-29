@@ -33,6 +33,7 @@ Python installation is needed.
 | **Forecast** | Continues today's TBR with the typical month (mean of the last 24 full months without the 20 % highest and lowest, so bulk imports barely count) as a dashed line, with a shaded band for 80 % of cases and the realistic month range for TBR = 0 – or how fast it grows. Needs 3 full months; marked as preliminary below 12. |
 | **Yearly reading goal** | With the separately installed [Reading Goal](https://www.mobileread.com/forums/showthread.php?t=355769) plugin: list books read against the target over the year, projection, required pace, pages, monthly figures, previous-year comparison and all books read according to your own data. Reading Goal's data is only read. |
 | **Purchase rate vs. reading rate** | Books added and books read per month as 12-month averages; the area between them shows whether the backlog shrinks or grows. Months with far more books added or read than the months around them (by at least 20 books, e.g. a bulk purchase or import) are marked with a grey strip and noted in the hover tooltip, so a jump in an average is easy to explain. |
+| **Books per year** | Books read per calendar year as bars, with the part whose read date is only estimated (no last-read date, so the date added stands in) drawn lighter. The header gives the average of the last five full years and the best year; the current year is marked as year to date. The tooltip names the books with an estimated date and any outlier month; a click on a bar shows that year's books in calibre. |
 | **Purchase target** | An optional cap on books bought per month. The burn-up chart then shows the reading rate that target implies (instead of the two computed ways), and the purchase-rate chart adds a dashed target line with the deviation from it (a trimmed average over a rolling 12 months, and how many books over plan). |
 | **Reading speed** | Pages read per month and per day in the report, from the books with a known page count (only full months, so one month with a few long books does not skew it). It says on how many read books a page count was available; books without one are estimated with the median page count. |
 | **Days in TBR column** | One click in the settings adds a calibre column with each book's days in the TBR, always up to date and sortable. |
@@ -80,6 +81,7 @@ The toolbar button opens a menu with five charts (six with Reading Goal), the st
 - **Reading goal**: progress of the Reading Goal plugin's yearly list against the target. Shown only when the plugin has data for the current library.
 - **Time between purchase and reading**: the reading delay per book.
 - **Purchase rate vs. reading rate**: books added and read per month.
+- **Books per year**: books read per calendar year; a click on a bar shows that year's books in calibre.
 - **Age of the TBR**: unread books by years since they were added.
 - **Started series**: series begun but not finished, with the next volume to read.
 - **TBR by series**: the series with the most unread books.
@@ -165,6 +167,7 @@ readingprogress/
 ├── import_days.py           # Qt-free bulk-import day detection
 ├── quality_dialog.py        # data quality dialog
 ├── rates_dialog.py          # purchase rate vs. reading rate dialog
+├── year_dialog.py           # books-per-year dialog
 ├── reading_goal.py          # Qt-free, read-only Reading Goal data
 ├── report.py                # Qt-free Markdown/HTML report
 ├── series.py                # Qt-free series data, merging, series checks, started series, TBR by series
