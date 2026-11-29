@@ -2,6 +2,13 @@
 
 ### Added
 
+- **Reading speed in the purchase-rate chart:** The header of "Purchase
+  rate vs. reading rate" now shows the reading speed – pages per month and
+  per day, as in the report's "Reading speed" section (a trimmed mean over
+  up to 24 full months, from the books with a page count) – so the speed
+  sits next to the rates it belongs to. The line is left out without enough
+  data or with an unusable page-count column. The chart in the HTML report
+  is unchanged; its table has the figures.
 - **Local usage counts (off by default):** A new setting, "Count which
   features I use (stays on this computer)". When on, the plugin counts how
   often each menu feature is opened – burn-up chart (and how often via the

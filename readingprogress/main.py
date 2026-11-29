@@ -545,14 +545,25 @@ class ReadingProgressAction(InterfaceAction):
             compute_rates,
             export_snapshots,
             purchase_adherence,
+            reading_speed,
         )
         from calibre_plugins.readingprogress.rates_dialog import (
             RatesChartDialog,
         )
 
-        info = self._read_library(export_snapshots)
-        if info is None:
+        def fetch(db_api, read_column, last_read_column):
+            info = export_snapshots(db_api, read_column, last_read_column)
+            try:
+                speed = reading_speed(db_api, read_column, last_read_column,
+                                      config['pages_column'])
+            except (KeyError, ValueError):   # unusable page-count column
+                speed = None
+            return info, speed
+
+        data = self._read_library(fetch)
+        if data is None:
             return
+        info, speed = data
         rates = compute_rates(info['rows'])
         target = config['target_buy_rate']
         adherence = (purchase_adherence(rates, target)
@@ -561,7 +572,7 @@ class ReadingProgressAction(InterfaceAction):
             rates, _decimal_separator(), self.gui,
             colors=self._colors(), time_range=config['time_range'],
             on_time_range_changed=self._save_time_range,
-            target=target, adherence=adherence).exec()
+            target=target, adherence=adherence, speed=speed).exec()
 
     def show_years(self):
         self._count('books_per_year')

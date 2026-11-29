@@ -685,6 +685,9 @@ msgstr "Gelesen"
 msgid "Reading speed"
 msgstr "Lesegeschwindigkeit"
 
+msgid "Reading speed: {pages} pages/month ({per_day} per day)"
+msgstr "Lesetempo: {pages} Seiten/Monat ({per_day} pro Tag)"
+
 msgid "{pages} pages/month ({per_day} per day)"
 msgstr "{pages} Seiten/Monat ({per_day} pro Tag)"
 

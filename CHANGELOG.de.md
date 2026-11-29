@@ -2,6 +2,13 @@
 
 ### Hinzugefügt
 
+- **Lesetempo im Kaufraten-Chart:** Die Kopfzeile von „Kaufrate vs.
+  Leserate“ zeigt jetzt das Lesetempo – Seiten pro Monat und pro Tag, wie im
+  Abschnitt „Lesetempo“ des Berichts (ein getrimmtes Mittel über bis zu 24
+  volle Monate, aus den Büchern mit Seitenzahl) –, damit das Tempo neben den
+  Raten steht, zu denen es gehört. Ohne genug Daten oder bei einer
+  unbrauchbaren Seitenzahl-Spalte entfällt die Zeile. Das Chart im
+  HTML-Bericht bleibt unverändert; seine Tabelle hat die Zahlen.
 - **Lokale Nutzungszähler (standardmäßig aus):** Eine neue Einstellung,
   „Zählen, welche Funktionen ich nutze (bleibt auf diesem Computer)“.
   Eingeschaltet zählt das Plugin, wie oft jede Menü-Funktion geöffnet wird –
