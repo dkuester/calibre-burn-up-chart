@@ -2,34 +2,30 @@
 
 *[Deutsche Version](ROADMAP.de.md)*
 
-What is planned for the plugin and which ideas are open, grouped by
-effort and value: high priority first, then optional extras. Nothing
-here has a fixed version. What has shipped is in the
-[changelog](CHANGELOG.md).
+What is planned for the plugin and which ideas are open. At the moment
+nothing is planned; what is left are optional ideas that were
+deliberately put off. Nothing here has a fixed version. What has shipped
+is in the [changelog](CHANGELOG.md).
 
 Priorities follow a simple rule: **maintenance and quality before new
 features**. A feature that breaks existing code costs more than it is
 worth.
 
-## High priority
-
-### Genre and category breakdown
-
-Books read and unread by calibre tag. Shows which genres pile up in the
-TBR. Needs the tags in the data export first. Effort: medium.
-
 ## Low priority (optional)
 
-### Pages in the TBR *(optional)*
+### What-if calculator *(optional)*
 
-Pages in the TBR, from a configurable page-count column (pages read per
-month are already in the report's "Reading speed"). Calibre 9.3.1 ships
-a "Pages" column; a custom column (e.g. from the Count Pages plugin) can
-be configured instead. Effort: small.
+Enter a monthly purchase and reading rate (say buy 1, read 3 to 6) and
+see when the forecast turns downward and when the TBR would reach 0. The
+required-pace table answers the reverse question; the forecast and
+required-pace code exist, what is missing is the input and the
+calculation of when the line turns. Effort: medium.
 
-### Reading speed on the chart *(optional)*
+### Capped mean for the forecast *(optional)*
 
-Show the reading speed (pages per month and per day) in the burn-up
-chart or the "purchase rate vs. reading rate" dialog, not only in the
-report. The figures already exist (the report's "Reading speed").
-Effort: small.
+Cap the highest and lowest months of the typical month at their
+neighbours instead of dropping them. A back-test
+(`tools/backtest_forecast.py`) found about 8 % less error after 12 months
+and less bias, but the gain is small and `BAND_CALIBRATION` would have to
+be calibrated again. Worth doing only together with other work on the
+forecast. Effort: small.

@@ -2,35 +2,30 @@
 
 *[English version](ROADMAP.md)*
 
-Was für das Plugin geplant ist und welche Ideen offen sind, gruppiert
-nach Aufwand und Nutzen: zuerst hohe Priorität, dann optionale Extras.
-Nichts davon hat eine feste Version. Was schon
+Was für das Plugin geplant ist und welche Ideen offen sind. Im Moment
+ist nichts geplant; übrig sind optionale Ideen, die bewusst
+zurückgestellt wurden. Nichts davon hat eine feste Version. Was schon
 erschienen ist, steht im [Changelog](CHANGELOG.de.md).
 
 Die Reihenfolge folgt einer einfachen Regel: **Pflege und Qualität vor
 neuen Features.** Ein Feature, das bestehenden Code bricht, kostet mehr,
 als es wert ist.
 
-## Hohe Priorität
-
-### Genre- und Kategorie-Auswertung
-
-Gelesene und ungelesene Bücher nach calibre-Schlagwort. Zeigt, welche
-Genres sich im SuB stapeln. Dafür müssen die Schlagwörter erst in den
-Datenexport. Aufwand: mittel.
-
 ## Niedrige Priorität (optional)
 
-### Seiten im SuB *(optional)*
+### Was-wäre-wenn-Rechner *(optional)*
 
-Seiten im SuB, auf Basis einer einstellbaren Seitenzahl-Spalte (die
-gelesenen Seiten pro Monat stehen bereits im Bericht unter
-„Lesegeschwindigkeit“). calibre 9.3.1 bringt die Spalte „Pages“ mit;
-stattdessen lässt sich eine benutzerdefinierte Spalte konfigurieren
-(z. B. aus dem Plugin „Count Pages“). Aufwand: klein.
+Eine monatliche Kauf- und Leserate eingeben (etwa 1 kaufen, 3 bis 6
+lesen) und sehen, wann die Prognose nach unten zeigt und wann der SuB 0
+erreicht. Die Tabelle zum nötigen Tempo beantwortet die umgekehrte
+Frage; Prognose und Tempo-Berechnung gibt es schon, es fehlen die
+Eingabe und die Berechnung, wann die Linie kippt. Aufwand: mittel.
 
-### Lesegeschwindigkeit im Chart *(optional)*
+### Begrenztes Mittel für die Prognose *(optional)*
 
-Die Lesegeschwindigkeit (Seiten pro Monat und pro Tag) im Burn-up-Chart
-oder im Dialog „Kaufrate vs. Leserate“ zeigen, nicht nur im Bericht. Die
-Zahlen gibt es schon (Bericht, „Lesegeschwindigkeit“). Aufwand: klein.
+Die höchsten und niedrigsten Monate des typischen Monats an ihren
+Nachbarn begrenzen, statt sie wegzulassen. Ein Rückblick-Test
+(`tools/backtest_forecast.py`) ergab etwa 8 % weniger Fehler nach 12
+Monaten und weniger Verzerrung, aber der Gewinn ist klein, und
+`BAND_CALIBRATION` müsste neu kalibriert werden. Lohnt sich nur zusammen
+mit anderer Arbeit an der Prognose. Aufwand: klein.
