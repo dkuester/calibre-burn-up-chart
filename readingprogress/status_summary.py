@@ -7,9 +7,14 @@ it flat (see ``tests/conftest.py``).
 """
 
 import calendar
+import statistics
 
 # Months back for the trend in the status bar and the tooltip
 TREND_MONTHS = 12
+# Months of the short-term trend next to the forecast, and the fewest full
+# months it is shown for
+SHORT_TREND_MONTHS = 6
+SHORT_TREND_MIN_MONTHS = 3
 
 
 def _signed(n):
@@ -18,6 +23,18 @@ def _signed(n):
     if n < 0:
         return '−{}'.format(-n)
     return '±0'
+
+
+def _signed_decimal(value, decimal_sep='.'):
+    """``value`` with one decimal and a sign, e.g. ``+8,5``."""
+    value = round(value, 1)
+    if value > 0:
+        text = '+{:.1f}'.format(value)
+    elif value < 0:
+        text = '−{:.1f}'.format(-value)
+    else:
+        text = '±0.0'
+    return text.replace('.', decimal_sep)
 
 
 def _share(part, total):
@@ -195,6 +212,33 @@ def month_goal_lines(rows, tr, buy_target=None, decimal_sep='.'):
     return lines
 
 
+def short_term_trend(rows, months=SHORT_TREND_MONTHS):
+    """Typical monthly change of the TBR over the last full months: the
+    median of their net changes (:func:`net_series`), which a single
+    bulk month hardly moves. ``None`` below
+    :data:`SHORT_TREND_MIN_MONTHS` full months."""
+    nets = net_series(rows)[:-1][-months:]
+    if len(nets) < SHORT_TREND_MIN_MONTHS:
+        return None
+    return statistics.median(nets)
+
+
+def trend_lines(rows, tr, forecast_slope=None, decimal_sep='.'):
+    """The line comparing the short-term trend with the slope of the
+    forecast (books per month, ``None`` without one), which rests on a
+    much longer window and so lags behind a change in behaviour."""
+    trend = short_term_trend(rows)
+    if trend is None:
+        return []
+    text = tr("Last {months} months: {trend} per month (typical)").format(
+        months=SHORT_TREND_MONTHS,
+        trend=_signed_decimal(trend, decimal_sep))
+    if forecast_slope is not None:
+        text += tr(" · forecast: {forecast}").format(
+            forecast=_signed_decimal(forecast_slope, decimal_sep))
+    return [text]
+
+
 def milestone_lines(rows, tr):
     """The line for the next TBR milestone (see :func:`milestone`)."""
     goal = milestone(rows[-1][3])
@@ -271,7 +315,8 @@ def _hint(tr):
 
 
 def status_summary(rows, tr, pace_lines=(), month_goal=False,
-                   buy_target=None, decimal_sep='.', reading=None):
+                   buy_target=None, decimal_sep='.', reading=None,
+                   forecast_slope=None):
     """``(text, tooltip)`` for the snapshots ``rows`` (see
     :func:`backlog_trend`). ``pace_lines`` are the required-pace
     sentences of the burn-up chart, appended to the tooltip;
@@ -279,7 +324,10 @@ def status_summary(rows, tr, pace_lines=(), month_goal=False,
     after the share of the TBR; ``buy_target`` (books per month, or
     ``None``) adds the purchase line to them; ``reading`` (the counts of
     ``export_reading_status.reading_status()``) adds the line for the
-    books in progress below the share of the TBR."""
+    books in progress below the share of the TBR. With ``month_goal``,
+    ``forecast_slope`` (books per month, or ``None``) is compared with the
+    short-term trend (:func:`trend_lines`) below the change against 12
+    months ago."""
     _day, total, read, backlog = rows[-1]
     text = tr("TBR: {backlog}").format(backlog=backlog)
     lines = [tr("{total} books, {read} of them read ({percent} %)").format(
@@ -296,6 +344,8 @@ def status_summary(rows, tr, pace_lines=(), month_goal=False,
             text += ' {}{}'.format('▲' if change > 0 else '▼', abs(change))
         lines.append(tr("{months} months ago: {backlog} ({change})").format(
             months=TREND_MONTHS, backlog=then, change=_signed(change)))
+    if month_goal:
+        lines.extend(trend_lines(rows, tr, forecast_slope, decimal_sep))
     lines.extend(pace_lines)
     lines.append(_hint(tr))
     return text, '\n'.join(lines)

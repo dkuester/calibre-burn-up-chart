@@ -40,7 +40,7 @@ Python-Installation ist nicht nötig.
 | **Altersverteilung des SuB** | Ungelesene Bücher nach ganzen Jahren seit der Aufnahme; ein Klick auf einen Balken zeigt diese Bücher in calibre. |
 | **Angefangene Reihen** | Angefangene, aber nicht beendete Reihen mit Fortschritt, dem nächsten ungelesenen Band und wann zuletzt aus der Reihe gelesen wurde, liegengebliebene zuerst; zeigt den nächsten Band in calibre. |
 | **SuB nach Reihen** | Die 20 Reihen mit den meisten ungelesenen Büchern als Balken, mit ihrem Anteil am SuB; ein Klick auf einen Balken zeigt die ungelesenen Bücher der Reihe in calibre. |
-| **SuB in der Statusleiste** | Dauerhaft „SuB: 1652 ▲172“ mit der Veränderung gegenüber vor 12 Monaten; Tooltip mit gelesen/gesamt, Büchern in Arbeit, Monatsziel, Meilenstein und Rekorden und nötigem Tempo, Klick öffnet das Burn-up-Chart. Abschaltbar. |
+| **SuB in der Statusleiste** | Dauerhaft „SuB: 1652 ▲172“ mit der Veränderung gegenüber vor 12 Monaten; Tooltip mit gelesen/gesamt, Büchern in Arbeit, Monatsziel, Meilenstein, Rekorden, kurzfristigem Trend und nötigem Tempo, Klick öffnet das Burn-up-Chart. Abschaltbar. |
 | **Reihen zusammenfassen** | Eine Reihe unter mehreren Namen, z. B. mal auf Deutsch, mal auf Englisch gelesen (`Die Nebelgeborenen = Mistborn`), zählt in den Reihen-Auswertungen als eine; ein in einer Sprache gelesener Band gilt als gelesen. Gruppen aus der Datenqualität lassen sich mit einem Klick übernehmen. Die Seriennamen in calibre bleiben unverändert. |
 | **Bericht** | Speichert die Kennzahlen als Markdown oder als einzelne HTML-Seite mit Burn-up- und Raten-Chart, mit „Reading Goal“ auch mit Jahresziel. |
 | **Datenqualität** | Listet gelesene Bücher ohne Lesedatum oder mit Lesedatum vor der Aufnahme sowie Auffälligkeiten bei Reihen: eine Reihe unter mehreren Namen, doppelte Bandnummern und Lücken (ein früherer Band ungelesen, obwohl ein späterer gelesen ist), dazu Tage, die nach einem Sammel-Import aussehen (viele Bücher aus vielen Reihen und von vielen Autoren) und deren Aufnahmedatum vermutlich falsch ist. Zeigt die Bücher zum Korrigieren in der Bücherliste von calibre an. |
@@ -107,6 +107,12 @@ auch die Bücher in Arbeit, pausierte und *angelesene*, z. B. „In Arbeit: 5 ·
 angelesen: 6“. Angelesen heißt: nicht gelesen, der Status ist keiner der beiden, aber die
 Fortschrittsspalte zeigt mehr als 0 % – begonnen, ohne dass der Status es sagt. Die Zeile zeigt
 nur Teile über 0, und die Bücher zählen weiter zum SuB.
+
+Unter der Veränderung gegenüber vor 12 Monaten stellt „Letzte 6 Monate: +8,5 pro Monat (typisch) ·
+Prognose: +4,9“ die typische monatliche Änderung des SuB (der Median der letzten sechs vollen
+Monate, ein einzelner Sammelmonat verschiebt ihn kaum) der Steigung der Prognose gegenüber. Die
+Prognose beruht auf 24 Monaten und hinkt einer Verhaltensänderung hinterher; der kurzfristige
+Wert zeigt sie früher. Er braucht drei volle Monate und gehört zur Einstellung für das Monatsziel.
 
 ## Einstellungen
 

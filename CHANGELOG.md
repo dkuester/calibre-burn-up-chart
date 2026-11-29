@@ -2,6 +2,15 @@
 
 ### Added
 
+- **Short-term trend next to the forecast:** Below the change against 12
+  months ago, the status-bar tooltip shows "Last 6 months: +8.5 per month
+  (typical) · forecast: +4.9". The first value is the median of the net
+  monthly changes of the TBR over the last six full months, so a single
+  bulk month hardly moves it; the second is the slope of the forecast
+  (typical purchases minus typical reads per month). The forecast rests on
+  24 months and so lags behind a change in behaviour – the short-term value
+  shows it sooner. It needs three full months, drops the forecast part if
+  there is no forecast, and the setting for the monthly goal hides it too.
 - **Books in progress:** With a status column set, the status-bar
   tooltip counts the books being read, paused and started below the share
   of the TBR, e.g. "In progress: 5 · paused: 4 · started: 6". Four new

@@ -39,7 +39,7 @@ Python installation is needed.
 | **Age of the TBR** | Unread books by whole years since they were added; click a bar to show those books in calibre. |
 | **Started series** | Series begun but not finished, with progress, the next unread volume and when the series was last read, stalled ones first; shows the next volume in calibre. |
 | **TBR by series** | The 20 series with the most unread books as bars, with their share of the TBR; click a bar to show the series' unread books in calibre. |
-| **TBR in the status bar** | Permanently "TBR: 1652 ▲172" with the change against 12 months ago; tooltip with read/total, books in progress, the monthly goal, milestone and records and the required pace, click opens the burn-up chart. Can be turned off. |
+| **TBR in the status bar** | Permanently "TBR: 1652 ▲172" with the change against 12 months ago; tooltip with read/total, books in progress, the monthly goal, milestone, records, the short-term trend and the required pace, click opens the burn-up chart. Can be turned off. |
 | **Merge series names** | One series under several names, e.g. read partly in German and partly in English (`Die Nebelgeborenen = Mistborn`), counts as one in the series analyses; a volume read in one language counts as read. Groups from the data quality check can be taken over with one click. The series names in calibre stay unchanged. |
 | **Report** | Saves the key figures as Markdown or as a single HTML page with the burn-up and rate charts, plus the yearly goal with Reading Goal. |
 | **Data quality check** | Lists read books without a read date or read before being added, and series problems: one series under several names, duplicate volume numbers and gaps (an earlier volume unread although a later one is read), plus days that look like a bulk import (many books from many series and authors), whose date added is probably wrong. Shows the books in calibre's book list for fixing. |
@@ -104,6 +104,12 @@ the books being read, paused and *started*, e.g. "In progress: 5 · paused: 4 ·
 book counts as started if it is not read, its status is neither of the two and its progress
 column shows more than 0 % – begun without the status saying so. The line only appears for
 non-zero parts and the books are still counted in the TBR.
+
+Below the change against 12 months ago, "Last 6 months: +8.5 per month (typical) · forecast: +4.9"
+sets the typical monthly change of the TBR (the median of the last six full months, so one bulk
+month hardly moves it) against the slope of the forecast. The forecast rests on 24 months and so
+lags behind a change in behaviour; the short-term value shows it sooner. It needs three full
+months and belongs to the monthly-goal setting.
 
 ## Configuration
 
