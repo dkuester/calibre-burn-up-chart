@@ -1,4 +1,4 @@
-## [Unveröffentlicht]
+## [1.11.0] – 2026-11-30
 
 ### Geändert
 
