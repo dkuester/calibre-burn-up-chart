@@ -930,6 +930,80 @@ def reading_status(db_api, status_column, reading_values, paused_values,
     return counts
 
 
+def reads_by_year(db_api, read_column=None, last_read_column=None):
+    """Book ids read per calendar year, split by how sure the year is.
+
+    A book counts in the year of its last-read date. Without one, or with
+    one before the book was added, the burn-up chart takes the date added
+    instead (see :func:`export_snapshots`) and so does this; such books
+    are ``estimated``. Books without a date added are left out.
+
+    :return: ``{year: {"known": [book ids], "estimated": [book ids]}}``
+        for the years with at least one book read.
+    """
+    if read_column is None:
+        read_column = READ_COLUMN
+    if last_read_column is None:
+        last_read_column = LAST_READ_COLUMN
+    ids = db_api.all_book_ids()
+    added_map = db_api.all_field_for("timestamp", ids)
+    read_map = db_api.all_field_for(read_column, ids)
+    last_read_map = db_api.all_field_for(last_read_column, ids)
+
+    years = {}
+    for book_id in ids:
+        added = to_date(added_map.get(book_id))
+        if added is None or read_map.get(book_id) is not True:
+            continue
+        last_read = to_date(last_read_map.get(book_id))
+        if last_read is None or last_read < added:
+            year, kind = added.year, "estimated"
+        else:
+            year, kind = last_read.year, "known"
+        years.setdefault(year, {"known": [], "estimated": []})[
+            kind].append(book_id)
+    return years
+
+
+# Full years in the average of the books read per year
+YEARLY_AVERAGE_YEARS = 5
+
+
+def yearly_summary(years, today=None):
+    """Key figures of :func:`reads_by_year`: the average of the last
+    :data:`YEARLY_AVERAGE_YEARS` full years (years without a book count
+    as 0, but none before the first year with one) and the best year,
+    the current one included. ``None`` for no books read.
+
+    :return: dict with ``average`` (``None`` without a full year),
+        ``average_years``, ``best_year`` and ``best_count``.
+    """
+    if not years:
+        return None
+    if today is None:
+        today = date.today()
+    counts = {y: len(v["known"]) + len(v["estimated"])
+              for y, v in years.items()}
+    first = max(min(counts), today.year - YEARLY_AVERAGE_YEARS)
+    full = list(range(first, today.year))
+    best = max(counts.items(), key=lambda item: (item[1], item[0]))
+    return {"average": (sum(counts.get(y, 0) for y in full) / len(full)
+                        if full else None),
+            "average_years": len(full),
+            "best_year": best[0], "best_count": best[1]}
+
+
+def read_outliers_by_year(rates):
+    """The outlier months of the books read (see :func:`outlier_months`)
+    per year: ``{year: [(month, books read), …]}``."""
+    found = outlier_months(rates)["read"]
+    result = {}
+    for day, _added, read, *_rest in rates:
+        if day in found:
+            result.setdefault(day.year, []).append((day.month, read))
+    return result
+
+
 # Books at least this many years old share the last age bucket
 MAX_AGE_YEARS = 10
 

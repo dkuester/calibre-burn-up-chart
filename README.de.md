@@ -34,6 +34,7 @@ Python-Installation ist nicht nötig.
 | **Prognose** | Schreibt den heutigen SuB mit dem typischen Monat fort (Mittel der letzten 24 vollen Monate ohne die 20 % höchsten und niedrigsten, damit Sammel-Importe kaum zählen), gestrichelt, mit einem schattierten Band für 80 % der Fälle und der realistischen Monatsspanne für SuB = 0 – oder wie schnell er wächst. Braucht 3 volle Monate; unter 12 als vorläufig gekennzeichnet. |
 | **Jahresziel** | Mit dem separat installierten Plugin [„Reading Goal“](https://www.mobileread.com/forums/showthread.php?t=355769): gelesene Listenbücher gegen das Soll über das Jahr, Hochrechnung, nötiges Tempo, Seiten, Monatswerte, Vorjahresvergleich und alle gelesenen Bücher aus den eigenen Daten. Die Daten von „Reading Goal“ werden nur gelesen. |
 | **Kaufrate vs. Leserate** | Zugänge und gelesene Bücher pro Monat als Mittel über 12 Monate; die Fläche dazwischen zeigt, ob der SuB schrumpft oder wächst. Monate mit weit mehr gekauften oder gelesenen Büchern als in den Monaten ringsum (um mindestens 20 Bücher, z. B. ein Sammelkauf oder -import) sind mit einem grauen Streifen markiert und im Hover-Tooltip vermerkt, damit ein Sprung im Mittel leicht zu erklären ist. |
+| **Bücher pro Jahr** | Gelesene Bücher pro Kalenderjahr als Balken; der Teil, dessen Lesedatum nur geschätzt ist (kein Datum „zuletzt gelesen“, also gilt das Datum des Hinzufügens), ist heller gezeichnet. Die Kopfzeile nennt das Mittel der letzten fünf vollen Jahre und das beste Jahr; das laufende Jahr ist als „bis heute“ markiert. Der Tooltip nennt die Bücher mit geschätztem Datum und einen etwaigen Ausreißermonat; ein Klick auf einen Balken zeigt die Bücher des Jahres in calibre. |
 | **Kaufziel** | Optionale Obergrenze für gekaufte Bücher pro Monat. Der Burn-up-Chart zeigt dann die Leserate, die diese Vorgabe impliziert (statt der zwei berechneten Wege), und der Kaufraten-Chart ergänzt eine gestrichelte Ziellinie samt Abweichung (getrimmtes Mittel über rollierende 12 Monate und wie viele Bücher über Plan). |
 | **Lesegeschwindigkeit** | Gelesene Seiten pro Monat und pro Tag im Bericht, aus den Büchern mit bekannter Seitenzahl (nur volle Monate, damit ein Monat mit ein paar dicken Büchern nicht verzerrt). Er nennt, bei wie vielen gelesenen Büchern eine Seitenzahl vorlag; Bücher ohne werden mit der mittleren Seitenzahl geschätzt. |
 | **Spalte „Tage im SuB“** | Ein Klick in den Einstellungen legt eine calibre-Spalte mit den Tagen jedes Buchs im SuB an, immer aktuell und sortierbar. |
@@ -82,6 +83,7 @@ Der Knopf in der Werkzeugleiste öffnet ein Menü mit fünf Charts (sechs mit �
 - **Jahresziel**: Fortschritt der Jahresliste des Plugins „Reading Goal“ gegenüber dem Soll. Erscheint nur, wenn das Plugin Daten für die aktuelle Bibliothek hat.
 - **Zeit zwischen Kauf und Lesen**: die Leseverzögerung pro Buch.
 - **Kaufrate vs. Leserate**: Zugänge und gelesene Bücher pro Monat.
+- **Bücher pro Jahr**: gelesene Bücher pro Kalenderjahr; ein Klick auf einen Balken zeigt die Bücher des Jahres in calibre.
 - **Altersverteilung des SuB**: ungelesene Bücher nach Jahren seit der Aufnahme.
 - **Angefangene Reihen**: angefangene, aber nicht beendete Reihen mit dem nächsten Band.
 - **SuB nach Reihen**: die Reihen mit den meisten ungelesenen Büchern.
@@ -168,6 +170,7 @@ readingprogress/
 ├── import_days.py           # Qt-frei, erkennt Sammel-Import-Tage
 ├── quality_dialog.py        # Dialog für die Datenqualität
 ├── rates_dialog.py          # Dialog für Kaufrate vs. Leserate
+├── year_dialog.py           # Dialog für Bücher pro Jahr
 ├── reading_goal.py          # Qt-frei, liest die Daten von „Reading Goal“ (nur lesend)
 ├── report.py                # Qt-freier Markdown-/HTML-Bericht
 ├── series.py                # Qt-frei, Reihen-Daten, Reihen zusammenfassen, Reihen-Prüfung, angefangene Reihen, SuB nach Reihen

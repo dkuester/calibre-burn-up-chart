@@ -2,6 +2,18 @@
 
 ### Hinzugefügt
 
+- **Bücher pro Jahr:** Ein neuer Dialog („Bücher pro Jahr“ im
+  Plugin-Menü) mit einem Balken pro Kalenderjahr für die gelesenen Bücher.
+  Der Teil eines Balkens, dessen Lesedatum nur geschätzt ist – das Buch hat
+  kein Datum „zuletzt gelesen“, also gilt das Datum des Hinzufügens wie im
+  Burn-up-Chart –, ist heller gezeichnet und hat einen eigenen
+  Legendeneintrag; in der Bibliothek des Besitzers sind das alle Jahre vor
+  2018. Die Kopfzeile nennt das Mittel der letzten fünf vollen Jahre und
+  das beste Jahr, das laufende Jahr ist als „bis heute“ markiert. Der
+  Tooltip nennt die Bücher mit geschätztem Datum und einen etwaigen
+  Ausreißermonat (siehe Kaufraten-Chart), und ein Klick auf einen Balken
+  zeigt die Bücher des Jahres in calibres Bücherliste. Bücher ohne Datum
+  des Hinzufügens bleiben außen vor.
 - **Ausreißermonate im Chart „Kaufrate vs. Leserate“:** Monate mit weit
   mehr gekauften oder gelesenen Büchern als in den Monaten ringsum sind mit
   einem grauen Streifen markiert, stehen in der Legende als „Ausreißermonat

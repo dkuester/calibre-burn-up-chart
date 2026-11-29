@@ -181,6 +181,7 @@ class ReadingProgressAction(InterfaceAction):
                        self.show_delay)
         menu.addAction(_('Purchase rate vs. reading rate'),
                        self.show_rates)
+        menu.addAction(_('Books per year'), self.show_years)
         menu.addAction(_('Age of the TBR'), self.show_age)
         menu.addAction(_('Started series'), self.show_started)
         menu.addAction(_('TBR by series'), self.show_series_backlog)
@@ -531,6 +532,37 @@ class ReadingProgressAction(InterfaceAction):
             colors=self._colors(), time_range=config['time_range'],
             on_time_range_changed=self._save_time_range,
             target=target, adherence=adherence).exec()
+
+    def show_years(self):
+        from calibre_plugins.readingprogress.export_reading_status import (
+            compute_rates,
+            export_snapshots,
+            read_outliers_by_year,
+            reads_by_year,
+            yearly_summary,
+        )
+        from calibre_plugins.readingprogress.year_dialog import (
+            YearChartDialog,
+        )
+
+        def fetch(db_api, read_column, last_read_column):
+            years = reads_by_year(db_api, read_column, last_read_column)
+            rows = export_snapshots(db_api, read_column,
+                                    last_read_column)['rows']
+            return years, read_outliers_by_year(compute_rates(rows))
+
+        data = self._read_library(fetch)
+        if data is None:
+            return
+        years, outliers = data
+        if not years:
+            self.gui.status_bar.show_message(
+                _('No data available for this analysis.'), 8000)
+            return
+        YearChartDialog(years, yearly_summary(years), outliers,
+                        _decimal_separator(), self.gui,
+                        colors=self._colors(),
+                        on_show=self._show_in_library).exec()
 
     def show_quality(self):
         from calibre_plugins.readingprogress.export_reading_status import (
