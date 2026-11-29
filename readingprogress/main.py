@@ -41,6 +41,7 @@ def _setup_config():
     config.defaults['show_forecast'] = True
     config.defaults['time_range'] = 'all'
     config.defaults['show_status_tbr'] = True
+    config.defaults['show_month_goal'] = True
     # Series names counted as one series: list of lists, first displayed
     config.defaults['series_merge'] = []
     for color_key in DEFAULT_COLORS:
@@ -303,8 +304,11 @@ class ReadingProgressAction(InterfaceAction):
                      else robust_rates([]))
             goals = pace_goals(rows, rates, target_date, reduction_factor,
                                config['target_buy_rate'])
-            return status_summary(rows, _, pace_tooltip_lines(
-                goals, config['target_buy_rate'], _, _decimal_separator()))
+            return status_summary(
+                rows, _, pace_tooltip_lines(
+                    goals, config['target_buy_rate'], _,
+                    _decimal_separator()),
+                month_goal=bool(config['show_month_goal']))
         except NoDataError:
             return empty_summary(_)
         except Exception:

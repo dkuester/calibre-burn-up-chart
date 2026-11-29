@@ -1,3 +1,16 @@
+## [Unreleased]
+
+### Added
+
+- **Monthly goal in the status bar:** The tooltip of the TBR in the
+  status bar now shows how this month and last month went: the net change
+  of the TBR (TBR today minus TBR at the end of the month before), e.g.
+  "This month: −3 · monthly goal reached" and "Last month: +8 · monthly
+  goal missed". At most 0 – reading at least as many books as you add –
+  reaches the goal; while it is not reached, the line says how many
+  books are to go. Only the tooltip changes; a new setting ("Show the
+  monthly goal in its tooltip", on by default) turns the lines off.
+
 ## [1.9.1] – 2026-11-29
 
 ### Changed

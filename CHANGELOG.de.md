@@ -1,3 +1,17 @@
+## [Unveröffentlicht]
+
+### Hinzugefügt
+
+- **Monatsziel in der Statusleiste:** Der Tooltip des SuB in der
+  Statusleiste zeigt jetzt, wie dieser und der letzte Monat gelaufen
+  sind: die Netto-Änderung des SuB (SuB heute minus SuB am Ende des
+  Vormonats), z. B. „Dieser Monat: −3 · Monatsziel erreicht“ und
+  „Vormonat: +8 · Monatsziel verfehlt“. Höchstens 0 – mindestens so
+  viele Bücher lesen, wie dazukommen – erreicht das Ziel; solange es
+  nicht erreicht ist, steht dabei, wie viele noch fehlen. Nur der Tooltip
+  ändert sich; eine neue Einstellung („Monatsziel im Tooltip anzeigen“,
+  standardmäßig an) schaltet die Zeilen ab.
+
 ## [1.9.1] – 2026-11-29
 
 ### Geändert

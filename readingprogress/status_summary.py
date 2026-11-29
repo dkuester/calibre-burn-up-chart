@@ -52,20 +52,71 @@ def backlog_trend(rows, months=TREND_MONTHS):
     return then, rows[-1][3] - then
 
 
+def _backlog_at(rows, day):
+    """TBR at the end of ``day`` (the last snapshot at or before it), or
+    ``None`` if the library has no snapshot that old."""
+    older = [row for row in rows if row[0] <= day]
+    return older[-1][3] if older else None
+
+
+def month_nets(rows):
+    """Net TBR change of the current and of the previous month.
+
+    Net = TBR at the end of the month (today for the current one) minus
+    the TBR at the end of the month before; at most 0 reaches the monthly
+    goal. ``rows`` are the monthly snapshots of ``export_snapshots()``.
+
+    :return: ``(current, previous)``; each is ``None`` where the library
+        has no snapshot before that month to compare with.
+    """
+    today = rows[-1][0]
+    end_prev = _months_back(today, 1)
+    start = _backlog_at(rows, end_prev)
+    current = None if start is None else rows[-1][3] - start
+    end_before = _months_back(today, 2)
+    before = _backlog_at(rows, end_before)
+    previous = (None if before is None or start is None
+                else start - before)
+    return current, previous
+
+
+def month_goal_lines(rows, tr):
+    """Tooltip lines for the monthly goal "read at least as many books as
+    you add" (net change of the TBR ≤ 0): this month and last month."""
+    current, previous = month_nets(rows)
+    lines = []
+    if current is not None:
+        if current <= 0:
+            lines.append(tr("This month: {net} · monthly goal reached")
+                         .format(net=_signed(current)))
+        else:
+            lines.append(tr("This month: {net} · {count} to go").format(
+                net=_signed(current), count=current))
+    if previous is not None:
+        lines.append(tr("Last month: {net} · monthly goal {result}").format(
+            net=_signed(previous),
+            result=tr("reached") if previous <= 0 else tr("missed")))
+    return lines
+
+
 def _hint(tr):
     return tr("Whole library · click to open the burn-up chart")
 
 
-def status_summary(rows, tr, pace_lines=()):
+def status_summary(rows, tr, pace_lines=(), month_goal=False):
     """``(text, tooltip)`` for the snapshots ``rows`` (see
     :func:`backlog_trend`). ``pace_lines`` are the required-pace
-    sentences of the burn-up chart, appended to the tooltip."""
+    sentences of the burn-up chart, appended to the tooltip;
+    ``month_goal`` adds the monthly-goal lines (:func:`month_goal_lines`)
+    after the share of the TBR."""
     _day, total, read, backlog = rows[-1]
     text = tr("TBR: {backlog}").format(backlog=backlog)
     lines = [tr("{total} books, {read} of them read ({percent} %)").format(
             total=total, read=read, percent=_share(read, total)),
         tr("TBR: {backlog} ({percent} % of the library)").format(
             backlog=backlog, percent=_share(backlog, total))]
+    if month_goal:
+        lines.extend(month_goal_lines(rows, tr))
     trend = backlog_trend(rows)
     if trend is not None:
         then, change = trend
