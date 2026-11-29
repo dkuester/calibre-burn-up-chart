@@ -44,7 +44,7 @@ Python-Installation ist nicht nötig.
 | **SuB in der Statusleiste** | Dauerhaft „SuB: 1652 ▲172“ mit der Veränderung gegenüber vor 12 Monaten; Tooltip mit gelesen/gesamt, Büchern in Arbeit, Monatsziel, Meilenstein, Rekorden, kurzfristigem Trend und nötigem Tempo, Klick öffnet das Burn-up-Chart. Abschaltbar. |
 | **Reihen zusammenfassen** | Eine Reihe unter mehreren Namen, z. B. mal auf Deutsch, mal auf Englisch gelesen (`Die Nebelgeborenen = Mistborn`), zählt in den Reihen-Auswertungen als eine; ein in einer Sprache gelesener Band gilt als gelesen. Gruppen aus der Datenqualität lassen sich mit einem Klick übernehmen. Die Seriennamen in calibre bleiben unverändert. |
 | **Bericht** | Speichert die Kennzahlen als Markdown oder als einzelne HTML-Seite mit Burn-up- und Raten-Chart, mit „Reading Goal“ auch mit Jahresziel. |
-| **Datenqualität** | Listet gelesene Bücher ohne Lesedatum oder mit Lesedatum vor der Aufnahme sowie Auffälligkeiten bei Reihen: eine Reihe unter mehreren Namen, doppelte Bandnummern und Lücken (ein früherer Band ungelesen, obwohl ein späterer gelesen ist), dazu Tage, die nach einem Sammel-Import aussehen (viele Bücher aus vielen Reihen und von vielen Autoren) und deren Aufnahmedatum vermutlich falsch ist. Zeigt die Bücher zum Korrigieren in der Bücherliste von calibre an. |
+| **Datenqualität** | Listet gelesene Bücher ohne Lesedatum oder mit Lesedatum vor der Aufnahme sowie Auffälligkeiten bei Reihen: eine Reihe unter mehreren Namen, doppelte Bandnummern und Lücken (ein früherer Band ungelesen, obwohl ein späterer gelesen ist), dazu Tage, die nach einem Sammel-Import aussehen (viele Bücher aus vielen Reihen und von vielen Autoren) und deren Aufnahmedatum vermutlich falsch ist. Mit einer Statusspalte listet ein Reiter „Status“ Bücher, deren Status nicht passt: als gelesen markiert, aber „in Arbeit“ oder „pausiert“, angelesen (Fortschritt über 0 %) ohne passenden Status und „in Arbeit“ ohne jeden Fortschritt. Zeigt die Bücher zum Korrigieren in der Bücherliste von calibre an. |
 | **Leseverzögerung** | Für jedes gelesene Buch die Zeit zwischen Aufnahme in calibre und Lesen, als Streudiagramm mit Median und Mittelwert; Tooltip nennt das Buch, Klick zeigt es in calibre. |
 | **Zeitraum** | Alles zeigen oder nur die letzten 5 bzw. 2 Jahre bis heute. |
 | **Interaktiv** | Tooltips in jedem Chart. Im Burn-up- und im Verzögerungs-Chart Zoom per Mausrad, Verschieben per Ziehen, Doppelklick setzt zurück. |
@@ -87,7 +87,7 @@ Der Knopf in der Werkzeugleiste öffnet ein Menü mit fünf Charts (sechs mit �
 - **Altersverteilung des SuB**: ungelesene Bücher nach Jahren seit der Aufnahme, mit den Seiten im SuB in der Kopfzeile.
 - **Angefangene Reihen**: angefangene, aber nicht beendete Reihen mit dem nächsten Band.
 - **SuB nach Reihen**: die Reihen mit den meisten ungelesenen Büchern.
-- **Datenqualität prüfen**: gelesene Bücher ohne brauchbares Lesedatum und Auffälligkeiten bei Reihen (mehrere Namen, doppelte Bandnummern, Lücken) sowie Sammel-Import-Tage, um sie in calibre zu korrigieren; Reihen unter mehreren Namen lassen sich dort zusammenfassen.
+- **Datenqualität prüfen**: gelesene Bücher ohne brauchbares Lesedatum, Auffälligkeiten bei Reihen (mehrere Namen, doppelte Bandnummern, Lücken), Sammel-Import-Tage und Bücher, deren Status nicht passt, um sie in calibre zu korrigieren; Reihen unter mehreren Namen lassen sich dort zusammenfassen.
 - **Bericht speichern…**: die Kennzahlen als Markdown oder als HTML-Seite mit Charts.
 
 Rechts in der Statusleiste steht dauerhaft der SuB, z. B. „SuB: 1652 ▲172“

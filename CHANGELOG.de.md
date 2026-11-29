@@ -30,6 +30,18 @@
   Schätzung ist auf Hunderter (unter 10.000 Seiten) oder Tausender gerundet,
   damit sie nicht genauer aussieht, als sie ist. Ohne Seitenzahlen oder ohne
   Lesetempo entfallen die Teile, die nicht zutreffen.
+- **Statusprüfung im Dialog „Datenqualität“:** Mit einer Statusspalte bekommt
+  „Datenqualität prüfen“ einen Reiter „Status“ für Bücher, deren Status nicht
+  passt: als gelesen markiert, aber mit dem Status „in Arbeit“ oder
+  „pausiert“; angelesen (Fortschritt über 0 %) ohne passenden Status – die
+  Bücher, die der Tooltip als „angelesen“ zählt; und „in Arbeit“ ohne jeden
+  Fortschritt (ein pausiertes Buch ohne Fortschritt wird nicht aufgeführt, ein
+  Pausieren vor dem Beginn ist plausibel). Sie nutzt Statusspalte,
+  Statuswerte und Fortschrittsspalte aus den Einstellungen; ohne
+  Fortschrittsspalte läuft nur die erste Prüfung. Sortierbar, Doppelklick zeigt
+  das Buch in calibre, „Alle in calibre zeigen“ und „Als CSV speichern…“
+  funktionieren wie auf den anderen Reitern. Die Meldung für eine saubere
+  Bibliothek nennt jetzt auch Probleme beim Status.
 - **Lokale Nutzungszähler (standardmäßig aus):** Eine neue Einstellung,
   „Zählen, welche Funktionen ich nutze (bleibt auf diesem Computer)“.
   Eingeschaltet zählt das Plugin, wie oft jede Menü-Funktion geöffnet wird –

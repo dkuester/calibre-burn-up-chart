@@ -963,6 +963,103 @@ def reading_status(db_api, status_column, reading_values, paused_values,
     return counts
 
 
+# Kinds of status_problems(), in the order they are listed
+STATUS_READ_BUT_ACTIVE = "read_but_active"
+STATUS_STARTED = "started"
+STATUS_NO_PROGRESS = "no_progress"
+STATUS_KINDS = (STATUS_READ_BUT_ACTIVE, STATUS_STARTED, STATUS_NO_PROGRESS)
+
+
+def _status_text(value):
+    """A book's status as shown: one value, or several joined."""
+    if value is None:
+        return ""
+    if isinstance(value, (tuple, list, set)):
+        return ", ".join(str(v) for v in value if v is not None)
+    return str(value)
+
+
+def status_problems(db_api, status_column, reading_values, paused_values,
+                    read_column=None, progress_column=None):
+    """Books whose status does not fit their read state or progress.
+
+    Uses the same columns and value sets as :func:`reading_status`.
+    Three kinds (:data:`STATUS_KINDS`):
+
+    * ``read_but_active`` – marked as read, but the status says "in
+      progress" or "paused";
+    * ``started`` – not read, the status is neither of them, but the
+      progress is above 0 (begun without the status saying so);
+    * ``no_progress`` – not read, the status says "in progress" (not
+      "paused": pausing before starting is plausible), but the progress is
+      missing or 0.
+
+    The last two need a ``progress_column``; without a usable one only the
+    first is checked.
+
+    :return: list of dicts with ``kind``, ``book_id``, ``title``,
+        ``status`` (as shown) and ``progress`` (``None`` if unknown),
+        ordered by kind and title; empty without a usable status column.
+    """
+    if not status_column:
+        return []
+    if read_column is None:
+        read_column = READ_COLUMN
+    ids = db_api.all_book_ids()
+    try:
+        status_map = db_api.all_field_for(status_column, ids)
+    except (KeyError, ValueError):
+        return []
+    read_map = db_api.all_field_for(read_column, ids)
+    title_map = db_api.all_field_for("title", ids)
+    progress_map = None
+    if progress_column:
+        try:
+            progress_map = db_api.all_field_for(progress_column, ids)
+        except (KeyError, ValueError):
+            progress_map = None
+
+    problems = []
+    for book_id in ids:
+        values = _status_values(status_map.get(book_id))
+        reading = bool(values & reading_values)
+        paused = bool(values & paused_values)
+        progress = None
+        if progress_map is not None:
+            try:
+                progress = float(progress_map.get(book_id))
+            except (TypeError, ValueError):
+                progress = None
+        has_progress = progress is not None and progress > 0
+
+        kind = None
+        if read_map.get(book_id) is True:
+            if reading or paused:
+                kind = STATUS_READ_BUT_ACTIVE
+        elif progress_map is not None:
+            if not reading and not paused and has_progress:
+                kind = STATUS_STARTED
+            elif reading and not has_progress:
+                kind = STATUS_NO_PROGRESS
+        if kind:
+            problems.append({
+                "kind": kind, "book_id": book_id,
+                "title": str(title_map.get(book_id) or ""),
+                "status": _status_text(status_map.get(book_id)),
+                "progress": progress})
+    problems.sort(key=lambda p: (STATUS_KINDS.index(p["kind"]),
+                                 p["title"].lower(), p["book_id"]))
+    return problems
+
+
+def status_csv_rows(problems, labels):
+    """Rows for a CSV export of :func:`status_problems`: problem, title,
+    status, progress and book id; ``labels`` maps the kinds to text."""
+    return [[labels[p["kind"]], p["title"], p["status"],
+             "" if p["progress"] is None else "{:g}".format(p["progress"]),
+             p["book_id"]] for p in problems]
+
+
 def reads_by_year(db_api, read_column=None, last_read_column=None):
     """Book ids read per calendar year, split by how sure the year is.
 

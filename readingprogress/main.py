@@ -610,6 +610,7 @@ class ReadingProgressAction(InterfaceAction):
         self._count('quality')
         from calibre_plugins.readingprogress.export_reading_status import (
             find_date_problems,
+            status_problems,
         )
         from calibre_plugins.readingprogress.import_days import (
             find_import_days,
@@ -629,27 +630,36 @@ class ReadingProgressAction(InterfaceAction):
                                               db_api.all_book_ids())
             series_problems = find_series_problems(
                 collect_series(db_api, read_column), config['series_merge'])
+            status = status_problems(
+                db_api, config['status_column'].strip(),
+                parse_status_values(config['status_reading']),
+                parse_status_values(config['status_paused']),
+                read_column, config['progress_column'].strip() or None)
             return (problems,
                     sum(1 for v in read_flags.values() if v is True),
                     series_problems,
-                    find_import_days(db_api, read_column, last_read_column))
+                    find_import_days(db_api, read_column, last_read_column),
+                    status)
 
         result = self._read_library(fetch)
         if result is None:
             return
-        problems, read_total, series_problems, import_days = result
-        if not problems and not series_problems and not import_days:
+        problems, read_total, series_problems, import_days, status = result
+        if (not problems and not series_problems and not import_days
+                and not status):
             info_dialog(
                 self.gui, _('Data quality'),
                 _('All read books have a usable read date, and no series '
-                  'problems or bulk imports were found.'), show=True)
+                  'problems, bulk imports or status problems were found.'),
+                show=True)
             return
 
         QualityDialog(problems, read_total, _date_format(), self.gui,
                       on_show=self._show_in_library,
                       series_problems=series_problems,
                       import_days=import_days,
-                      on_merge=self._merge_series_names).exec()
+                      on_merge=self._merge_series_names,
+                      status_problems=status).exec()
 
     @staticmethod
     def _merge_series_names(names):
