@@ -40,6 +40,7 @@ Python-Installation ist nicht nötig.
 | **Spalte „Tage im SuB“** | Ein Klick in den Einstellungen legt eine calibre-Spalte mit den Tagen jedes Buchs im SuB an, immer aktuell und sortierbar. |
 | **Altersverteilung des SuB** | Ungelesene Bücher nach ganzen Jahren seit der Aufnahme; ein Klick auf einen Balken zeigt diese Bücher in calibre. Die Kopfzeile nennt außerdem die Seiten im SuB (Seitenzahlen seiner Bücher, der Rest mit dem Median geschätzt) und wie lange sie beim Lesetempo reichen. Der Abschnitt „Bibliothek“ des Berichts hat dieselben zwei Zahlen. |
 | **Angefangene Reihen** | Angefangene, aber nicht beendete Reihen mit Fortschritt, dem nächsten ungelesenen Band und wann zuletzt aus der Reihe gelesen wurde, liegengebliebene zuerst; zeigt den nächsten Band in calibre. |
+| **SuB nach Schlagwort** | Die 20 Schlagwörter (oder Genres) mit den meisten ungelesenen Büchern als waagerechte Balken, ungelesen und – heller – gelesen, mit dem Anteil ungelesen; ein Schlagwort, dessen Anteil über dem Durchschnitt der Bibliothek liegt, ist markiert (▲), so siehst du, welche Genres sich stapeln. Schlagwörter mit weniger als fünf Büchern bleiben außen vor. Ein Buch hat mehrere Schlagwörter, die Balken ergeben also nicht die Zahl der Bücher; die Kopfzeile nennt, wie viele Bücher keins haben. Ein Klick auf einen Balken zeigt die ungelesenen Bücher des Schlagworts in calibre. Das Feld ist calibres `tags` oder eine benutzerdefinierte Spalte mit Schlagwörtern (Einstellung „Schlagwort-Spalte“). |
 | **SuB nach Reihen** | Die 20 Reihen mit den meisten ungelesenen Büchern als Balken, mit ihrem Anteil am SuB; ein Klick auf einen Balken zeigt die ungelesenen Bücher der Reihe in calibre. |
 | **SuB in der Statusleiste** | Dauerhaft „SuB: 1652 ▲172“ mit der Veränderung gegenüber vor 12 Monaten; Tooltip mit gelesen/gesamt, Büchern in Arbeit, Monatsziel, Meilenstein, Rekorden, kurzfristigem Trend und nötigem Tempo, Klick öffnet das Burn-up-Chart. Abschaltbar. |
 | **Reihen zusammenfassen** | Eine Reihe unter mehreren Namen, z. B. mal auf Deutsch, mal auf Englisch gelesen (`Die Nebelgeborenen = Mistborn`), zählt in den Reihen-Auswertungen als eine; ein in einer Sprache gelesener Band gilt als gelesen. Gruppen aus der Datenqualität lassen sich mit einem Klick übernehmen. Die Seriennamen in calibre bleiben unverändert. |
@@ -88,6 +89,8 @@ Der Knopf in der Werkzeugleiste öffnet ein Menü mit fünf Charts (sechs mit �
 - **Angefangene Reihen**: angefangene, aber nicht beendete Reihen mit dem nächsten Band.
 - **SuB nach Reihen**: die Reihen mit den meisten ungelesenen Büchern.
 - **Datenqualität prüfen**: gelesene Bücher ohne brauchbares Lesedatum, Auffälligkeiten bei Reihen (mehrere Namen, doppelte Bandnummern, Lücken), Sammel-Import-Tage und Bücher, deren Status nicht passt, um sie in calibre zu korrigieren; Reihen unter mehreren Namen lassen sich dort zusammenfassen.
+- **SuB nach Schlagwort**: die Schlagwörter (Genres) mit den meisten ungelesenen Büchern und ihr Anteil ungelesen; ein Klick zeigt die Bücher.
+- **Datenqualität prüfen**: gelesene Bücher ohne brauchbares Lesedatum und Auffälligkeiten bei Reihen (mehrere Namen, doppelte Bandnummern, Lücken) sowie Sammel-Import-Tage, um sie in calibre zu korrigieren; Reihen unter mehreren Namen lassen sich dort zusammenfassen.
 - **Bericht speichern…**: die Kennzahlen als Markdown oder als HTML-Seite mit Charts.
 
 Rechts in der Statusleiste steht dauerhaft der SuB, z. B. „SuB: 1652 ▲172“
@@ -130,6 +133,7 @@ Wert zeigt sie früher. Er braucht drei volle Monate und gehört zur Einstellung
 | Werte für „in Arbeit“ / „pausiert“ | Die Statuswerte für „wird gelesen“ und „pausiert“, durch Kommas getrennt, Groß-/Kleinschreibung egal. Die Vorbelegung deckt Deutsch und Englisch ab. |
 | Fortschrittsspalte (optional) | Spalte mit dem Lesefortschritt in Prozent (Standard `#reading_progress`), für die Zahl „angelesen“; leer schaltet es ab. |
 | Zählen, welche Funktionen ich nutze | Standardmäßig aus. Zählt, wie oft jede Funktion geöffnet wird (pro Monat, letzte 12 Monate), und behält nur diese Zahlen auf diesem Computer – siehe [Datenschutz](#datenschutz). „Nutzung anzeigen…“ zeigt, kopiert und löscht sie. |
+| Schlagwort-Spalte | Das Feld, nach dem „SuB nach Schlagwort“ die Bücher gruppiert: `tags` (calibres eigene Schlagwörter, Standard) oder eine benutzerdefinierte Spalte mit Schlagwörtern, z. B. eine Genre-Spalte. |
 | Monatsziel und Rekorde im Tooltip anzeigen | Ergänzt den Tooltip um das Monatsziel, die Abbau-Serie, den nächsten Meilenstein und die gelesenen Bücher im Vergleich zum Rekord (standardmäßig an). |
 | Farben | Farbe jeder Datenreihe und Referenzlinie. Leer heißt „dem Theme folgen“; *Farben auf Theme-Standard zurücksetzen* entfernt alle eigenen Farben. |
 | Benutzerdefinierte Spalte „gelesen“ / „zuletzt gelesen“ | Suchnamen der beiden Spalten, falls deine anders heißen. |
@@ -193,6 +197,8 @@ readingprogress/
 ├── reading_goal.py          # Qt-frei, liest die Daten von „Reading Goal“ (nur lesend)
 ├── report.py                # Qt-freier Markdown-/HTML-Bericht
 ├── series.py                # Qt-frei, Reihen-Daten, Reihen zusammenfassen, Reihen-Prüfung, angefangene Reihen, SuB nach Reihen
+├── tag_dialog.py            # Dialog für SuB nach Schlagwort
+├── tag_stats.py             # Qt-frei, ungelesene und gelesene Bücher je Schlagwort
 ├── series_backlog_dialog.py # Dialog für SuB nach Reihen
 ├── status_summary.py        # Qt-frei, Text und Tooltip des SuB in der Statusleiste
 ├── started_dialog.py        # Dialog für die angefangenen Reihen

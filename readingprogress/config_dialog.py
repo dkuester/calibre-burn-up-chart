@@ -14,6 +14,7 @@ from calibre_plugins.readingprogress.chart_common import (
 )
 from calibre_plugins.readingprogress.config_helpers import (
     DAYS_IN_TBR_LABEL,
+    DEFAULT_GENRE_COLUMN,
     DEFAULT_PAGES_COLUMN,
     DEFAULT_PROGRESS_COLUMN,
     DEFAULT_STATUS_COLUMN,
@@ -207,6 +208,16 @@ class ConfigWidget(QWidget):
         layout.addRow(_('Progress column (optional):'),
                       self.progress_column_edit)
 
+        # --- Tags for "TBR by tag" ---
+        self.genre_column_edit = QLineEdit()
+        self.genre_column_edit.setText(config['genre_column'])
+        self.genre_column_edit.setPlaceholderText(DEFAULT_GENRE_COLUMN)
+        self.genre_column_edit.setToolTip(_(
+            'The field "TBR by tag" groups the books by: "tags" is '
+            'calibre\'s own tags; a custom column of tags (with leading #, '
+            'e.g. a genre column) can be used instead.'))
+        layout.addRow(_('Tag column:'), self.genre_column_edit)
+
         # --- "Days in TBR" composite column ---
         self.tbr_column_btn = QPushButton(_('Create column "Days in TBR"'))
         self.tbr_column_btn.clicked.connect(self._create_days_in_tbr_column)
@@ -296,6 +307,8 @@ class ConfigWidget(QWidget):
         config['status_reading'] = self.status_reading_edit.text().strip()
         config['status_paused'] = self.status_paused_edit.text().strip()
         config['progress_column'] = self.progress_column_edit.text().strip()
+        config['genre_column'] = (
+            self.genre_column_edit.text().strip() or DEFAULT_GENRE_COLUMN)
         groups = parse_series_groups(self.series_merge_edit.toPlainText())
         config['series_merge'] = groups
         self._warn_about_columns()

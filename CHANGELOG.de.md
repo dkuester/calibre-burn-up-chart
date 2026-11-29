@@ -42,6 +42,19 @@
   das Buch in calibre, „Alle in calibre zeigen“ und „Als CSV speichern…“
   funktionieren wie auf den anderen Reitern. Die Meldung für eine saubere
   Bibliothek nennt jetzt auch Probleme beim Status.
+- **SuB nach Schlagwort:** Ein neuer Dialog („SuB nach Schlagwort“ im
+  Plugin-Menü) zeigt, welche Genres sich stapeln: die 20 Schlagwörter mit den
+  meisten ungelesenen Büchern als waagerechte Balken, ungelesen und – heller –
+  gelesen, mit dem Anteil ungelesen. Ein Schlagwort, dessen Anteil über dem
+  Durchschnitt der Bibliothek liegt, ist markiert (▲). Schlagwörter mit
+  weniger als fünf Büchern bleiben außen vor; die Kopfzeile nennt, wie viele
+  der Schlagwörter gezeigt werden und wie viele Bücher keins haben. Ein Buch
+  hat mehrere Schlagwörter, die Balken ergeben also nicht die Zahl der
+  Bücher. Ein Klick auf einen Balken zeigt die ungelesenen Bücher des
+  Schlagworts in calibre. Das Feld ist calibres `tags` oder eine
+  benutzerdefinierte Spalte mit Schlagwörtern (neue Einstellung
+  „Schlagwort-Spalte“). Gezählt werden die Bücher des Burn-up-Charts, also
+  die mit Datum des Hinzufügens.
 - **Lokale Nutzungszähler (standardmäßig aus):** Eine neue Einstellung,
   „Zählen, welche Funktionen ich nutze (bleibt auf diesem Computer)“.
   Eingeschaltet zählt das Plugin, wie oft jede Menü-Funktion geöffnet wird –

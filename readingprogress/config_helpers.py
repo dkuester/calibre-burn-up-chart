@@ -85,6 +85,9 @@ DEFAULT_STATUS_COLUMN = "#status"
 DEFAULT_STATUS_READING = "wird gelesen, currently reading, reading"
 DEFAULT_STATUS_PAUSED = "pausiert, paused, on hold"
 DEFAULT_PROGRESS_COLUMN = "#reading_progress"
+# The field "TBR by tag" groups the books by: calibre's own tags, or a
+# custom column of tags (e.g. a genre column)
+DEFAULT_GENRE_COLUMN = "tags"
 
 
 def parse_status_values(text):

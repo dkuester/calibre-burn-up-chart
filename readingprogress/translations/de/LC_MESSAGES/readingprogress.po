@@ -237,6 +237,31 @@ msgstr "≈ {pages} Seiten im SuB"
 msgid "≈ {pages} pages in the TBR · ≈ {years} years at the reading speed"
 msgstr "≈ {pages} Seiten im SuB · ≈ {years} Jahre beim Lesetempo"
 
+# TBR by tag (tag_dialog.py)
+msgid "TBR by tag"
+msgstr "SuB nach Schlagwort"
+
+msgid "{unread} of {books} books unread ({share} %) · {shown} of {tags} tags shown · {untagged} books without tags"
+msgstr "{unread} von {books} Büchern ungelesen ({share} %) · {shown} von {tags} Schlagwörtern gezeigt · {untagged} Bücher ohne Schlagwörter"
+
+msgid "Unread"
+msgstr "Ungelesen"
+
+msgid "{mark} larger unread share than the library's {average} %"
+msgstr "{mark} größerer Anteil ungelesen als in der Bibliothek ({average} %)"
+
+msgid "{tag}\n{unread} unread · {read} read · {share} % unread\nClick to show the unread books in calibre"
+msgstr "{tag}\n{unread} ungelesen · {read} gelesen · {share} % ungelesen\nKlick zeigt die ungelesenen Bücher in calibre"
+
+msgid "Click a bar to show the unread books of that tag in calibre. A book has several tags, so the bars do not add up to the number of books."
+msgstr "Klick auf einen Balken zeigt die ungelesenen Bücher des Schlagworts in calibre. Ein Buch hat mehrere Schlagwörter, die Balken ergeben also nicht die Zahl der Bücher."
+
+msgid "Tag column:"
+msgstr "Schlagwort-Spalte:"
+
+msgid "The field \"TBR by tag\" groups the books by: \"tags\" is calibre's own tags; a custom column of tags (with leading #, e.g. a genre column) can be used instead."
+msgstr "Das Feld, nach dem „SuB nach Schlagwort“ die Bücher gruppiert: „tags“ sind die eigenen Schlagwörter von calibre; stattdessen lässt sich eine benutzerdefinierte Spalte mit Schlagwörtern (mit führendem #, z. B. eine Genre-Spalte) verwenden."
+
 msgid "Show the monthly goal and records in its tooltip"
 msgstr "Monatsziel und Rekorde in dessen Tooltip anzeigen"
 
