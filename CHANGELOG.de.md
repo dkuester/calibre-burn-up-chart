@@ -2,6 +2,21 @@
 
 ### Hinzugefügt
 
+- **Warnung bei auffälligen Monaten:** Die Datenqualität hat einen neuen
+  Reiter „Auffällige Monate“ für Monate im Prognosefenster (die letzten 24
+  vollen Monate), die die Raten verzerren können: Monate mit weit mehr
+  aufgenommenen Büchern als üblich (ein Sammelkauf oder -import, erkannt wie
+  die Ausreißermonate im Kaufraten-Chart) und Monate, in denen viele gelesene
+  Bücher kein Lesedatum haben (mindestens 10 und die Hälfte der gelesenen
+  Bücher des Monats; sie zählen alle in dem Monat, in dem sie aufgenommen
+  wurden). Der Reiter nennt den üblichen Monat, wie die SuB-Änderung pro Monat
+  ohne den Überhang aussähe, und einen etwaigen Sammel-Import-Tag im Monat und
+  zeigt die Bücher in calibre. Das Burn-up-Chart ergänzt die Legende der
+  Prognose um eine Zeile, sobald es mindestens einen solchen Monat gibt; der
+  Tooltip der Statusleiste bleibt, wie er ist. Aus der Prognose wird nichts
+  herausgenommen, und Monate außerhalb des Fensters, starke Lesemonate und
+  ruhige Monate stehen nicht in der Liste. In der Bibliothek des Autors sind
+  es zwei Monate (Januar und September 2026). Alles wird lokal berechnet.
 - **Jahresrückblick:** Ein neuer Dialog (Menüeintrag nach „Bücher pro Jahr“)
   mit den Zahlen eines Kalenderjahrs: gelesene Bücher und Vorjahresvergleich
   (ein laufendes Jahr gegen dieselben Monate des Vorjahrs), gelesene Seiten,
