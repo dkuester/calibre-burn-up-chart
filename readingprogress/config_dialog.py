@@ -85,6 +85,12 @@ class ConfigWidget(QWidget):
         self.status_tbr_check.setChecked(bool(config['show_status_tbr']))
         layout.addRow(self.status_tbr_check)
 
+        # --- Monthly goal in the status-bar tooltip ---
+        self.month_goal_check = QCheckBox(
+            _('Show the monthly goal (net TBR change) in its tooltip'))
+        self.month_goal_check.setChecked(bool(config['show_month_goal']))
+        layout.addRow(self.month_goal_check)
+
         # --- Colors (keys come from chart_common.DEFAULT_COLORS) ---
         self._color_buttons = {}
         self._color_modified = {key: False for key in DEFAULT_COLORS}
@@ -212,6 +218,7 @@ class ConfigWidget(QWidget):
         config['reduction_factor'] = float(self.factor_edit.value())
         config['show_forecast'] = bool(self.forecast_check.isChecked())
         config['show_status_tbr'] = bool(self.status_tbr_check.isChecked())
+        config['show_month_goal'] = bool(self.month_goal_check.isChecked())
         for key, btn in self._color_buttons.items():
             config[f'color_{key}'] = (
                 btn.text() if self._color_modified[key] else ''

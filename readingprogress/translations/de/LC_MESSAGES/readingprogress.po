@@ -47,6 +47,21 @@ msgstr "{total} Bücher, davon {read} gelesen ({percent} %)"
 msgid "TBR: {backlog} ({percent} % of the library)"
 msgstr "SuB: {backlog} ({percent} % der Bibliothek)"
 
+msgid "This month: {net} · monthly goal reached"
+msgstr "Dieser Monat: {net} · Monatsziel erreicht"
+
+msgid "This month: {net} · {count} to go"
+msgstr "Dieser Monat: {net} · noch {count} bis zum Ziel"
+
+msgid "Last month: {net} · monthly goal {result}"
+msgstr "Vormonat: {net} · Monatsziel {result}"
+
+msgid "reached"
+msgstr "erreicht"
+
+msgid "missed"
+msgstr "verfehlt"
+
 msgid "{months} months ago: {backlog} ({change})"
 msgstr "Vor {months} Monaten: {backlog} ({change})"
 
@@ -68,6 +83,9 @@ msgstr "Prognoselinie anzeigen"
 
 msgid "Show the TBR in the status bar"
 msgstr "SuB in der Statusleiste anzeigen"
+
+msgid "Show the monthly goal (net TBR change) in its tooltip"
+msgstr "Monatsziel (Netto-Änderung des SuB) in dessen Tooltip anzeigen"
 
 msgid "Total library color:"
 msgstr "Farbe Gesamtbestand:"

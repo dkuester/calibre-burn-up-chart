@@ -93,3 +93,66 @@ def test_problem_summary():
 
 def test_error_summary():
     assert ss.error_summary(_tr) == ('TBR: ?', 'Could not read the library.')
+
+
+# --- Monthly goal -------------------------------------------------------
+
+# End of September 1610, end of October 1618, today (27 Nov) 1615
+GOAL_ROWS = [
+    (date(2026, 8, 31), 2050, 450, 1600),
+    (date(2026, 9, 30), 2060, 450, 1610),
+    (date(2026, 10, 31), 2070, 452, 1618),
+    (date(2026, 11, 27), 2081, 466, 1615),
+]
+
+
+def test_month_nets():
+    assert ss.month_nets(GOAL_ROWS) == (-3, 8)
+
+
+def test_month_nets_without_older_snapshots():
+    rows = [(date(2026, 11, 3), 10, 2, 8)]
+    assert ss.month_nets(rows) == (None, None)
+    # Only one month of history: last month has nothing to compare with.
+    rows = [(date(2026, 10, 31), 10, 2, 8), (date(2026, 11, 3), 12, 2, 10)]
+    assert ss.month_nets(rows) == (2, None)
+
+
+def test_month_nets_gap_uses_last_older_snapshot():
+    # No event in October: the end of October still holds September's TBR.
+    rows = [(date(2026, 8, 31), 50, 10, 40),
+            (date(2026, 9, 30), 55, 10, 45),
+            (date(2026, 11, 20), 57, 14, 43)]
+    assert ss.month_nets(rows) == (-2, 0)
+
+
+def test_month_goal_lines_reached_and_missed():
+    assert ss.month_goal_lines(GOAL_ROWS, _tr) == [
+        'This month: −3 · monthly goal reached',
+        'Last month: +8 · monthly goal missed']
+
+
+def test_month_goal_lines_counts_books_to_go():
+    rows = GOAL_ROWS[:3] + [(date(2026, 11, 27), 2090, 458, 1622)]
+    assert ss.month_goal_lines(rows, _tr)[0] == 'This month: +4 · 4 to go'
+
+
+def test_month_goal_lines_even_counts_as_reached():
+    rows = GOAL_ROWS[:3] + [(date(2026, 11, 27), 2070, 452, 1618)]
+    assert ss.month_goal_lines(rows, _tr)[0] == (
+        'This month: ±0 · monthly goal reached')
+
+
+def test_month_goal_lines_young_library_has_none():
+    assert ss.month_goal_lines([(date(2026, 11, 3), 10, 2, 8)], _tr) == []
+
+
+def test_status_summary_adds_month_goal_only_when_asked():
+    _text, plain = ss.status_summary(GOAL_ROWS, _tr)
+    assert 'monthly goal' not in plain
+    _text, tooltip = ss.status_summary(GOAL_ROWS, _tr, month_goal=True)
+    lines = tooltip.split('\n')
+    assert lines[2:4] == ['This month: −3 · monthly goal reached',
+                          'Last month: +8 · monthly goal missed']
+    assert lines[0].startswith('2081 books')
+    assert lines[-1] == HINT
