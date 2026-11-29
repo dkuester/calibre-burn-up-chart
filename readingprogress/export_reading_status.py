@@ -195,7 +195,7 @@ PURCHASE_WINDOW = 12
 FORECAST_HORIZON = 1200
 
 # The band of forecast_at() is multiplied by this factor. A backtest over
-# the five years before 1.10.0 (monthly forecasts from the owner's
+# the five years before 1.9.1 (monthly forecasts from the owner's
 # library, 3, 6 and 12 months ahead, ~160 forecasts) showed that the
 # unscaled band held the actual TBR in only about 65 % of the cases, not
 # 80 %: the forecast errors grow faster than √(t + t²/n) because the
