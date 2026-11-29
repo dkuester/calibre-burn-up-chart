@@ -2,6 +2,19 @@
 
 ### Added
 
+- **Warning for unusual months:** The data quality check has a new tab
+  "Unusual months" for months in the forecast window (the last 24 full months)
+  that may skew the rates: months with far more books added than usual (a bulk
+  purchase or import, found like the outlier months of the rate chart) and
+  months in which many read books have no read date (at least 10 and half of
+  the month's read books; they all count in the month they were added). The
+  tab names the usual month, how the TBR change per month would look without
+  the excess, and any bulk-import day in the month, and shows the books in
+  calibre. The burn-up chart adds one line to the forecast legend when at
+  least one such month exists; the status-bar tooltip stays as it is. Nothing
+  is excluded from the forecast, and months outside the window, strong reading
+  months and quiet months are not listed. On the owner's library two months
+  (January and September 2026) are listed. Everything is calculated locally.
 - **Year in review:** A new dialog (menu entry after "Books per year") with the
   figures of one calendar year: books read and the previous-year comparison
   (a running year against the same months of the year before), pages read,

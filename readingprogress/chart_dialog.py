@@ -564,9 +564,10 @@ class LegendRenderer:
 
     def draw(self, painter, plot, target_date, date_format, target_soft,
              forecast_name=None, colors=None, chrome=None,
-             show_reference=True, avoid=None):
+             show_reference=True, avoid=None, forecast_hint=None):
         """``forecast_name`` labels the forecast line and its band
-        (``None``: no forecast). ``show_reference=False`` lists only the
+        (``None``: no forecast); ``forecast_hint`` adds a line of text
+        without a mark below them (``None``: none). ``show_reference=False`` lists only the
         data series, for a view that ends today and so shows no
         goal/forecast lines. ``avoid``: drawn lines as pixel polylines
         (see :meth:`draw_entries`)."""
@@ -594,6 +595,9 @@ class LegendRenderer:
                 (_("Uncertainty (80 % of cases)"),
                  _with_alpha(colors['forecast'], BAND_ALPHA * 2), None),
             ]
+            if forecast_hint:
+                reference_entries.append(
+                    (forecast_hint, colors['forecast'], PEN_NOPEN))
         if show_reference:
             entries += reference_entries
         self.draw_entries(painter, plot, entries, chrome, avoid=avoid)
@@ -606,7 +610,8 @@ class LegendRenderer:
         than top right; ``left`` is then ignored.
 
         ``entries`` are ``(text, color, pen_style)``; a ``pen_style`` of
-        ``None`` draws a filled swatch instead of a line.
+        ``None`` draws a filled swatch instead of a line, ``PEN_NOPEN``
+        no mark at all.
         """
         font = QFont()
         font.setPointSize(10)
@@ -642,7 +647,7 @@ class LegendRenderer:
                 painter.setBrush(color)
                 painter.drawRect(QRectF(box_x + padding, row_y - 5,
                                         line_width, 10))
-            else:
+            elif style != PEN_NOPEN:
                 pen = QPen(color, 2.5)
                 pen.setStyle(style)
                 painter.setPen(pen)
@@ -676,8 +681,10 @@ class ChartWidget(QWidget):
 
     def __init__(self, rows, target_date, reduction_factor, date_format,
                  parent=None, show_forecast=True, forecast=None, colors=None,
-                 time_range='all', decimal_sep='.', target_buy_rate=None):
+                 time_range='all', decimal_sep='.', target_buy_rate=None,
+                 forecast_hint=None):
         super().__init__(parent)
+        self.forecast_hint = forecast_hint
         self.rows = rows
         self.target_date = target_date
         self.reduction_factor = reduction_factor
@@ -798,6 +805,7 @@ class ChartWidget(QWidget):
         self._legend.draw(painter, plot, self.target_date, self.date_format,
                            target_soft, self._forecast_name(), self.colors,
                            self.chrome, show_reference=x_max > today,
+                           forecast_hint=self.forecast_hint,
                            avoid=self._drawn_lines(scale, target_soft))
 
         painter.end()
@@ -1020,7 +1028,7 @@ class ChartDialog(QDialog):
     def __init__(self, rows, target_date, reduction_factor, date_format,
                  parent=None, show_forecast=True, forecast=None, colors=None,
                  time_range='all', on_time_range_changed=None,
-                 decimal_sep='.', target_buy_rate=None):
+                 decimal_sep='.', target_buy_rate=None, forecast_hint=None):
         super().__init__(parent)
         self.setWindowTitle(_("Reading progress"))
         self.resize(1200, 750)
@@ -1032,7 +1040,8 @@ class ChartDialog(QDialog):
                                  forecast=forecast, colors=colors,
                                  time_range=time_range,
                                  decimal_sep=decimal_sep,
-                                 target_buy_rate=target_buy_rate)
+                                 target_buy_rate=target_buy_rate,
+                                 forecast_hint=forecast_hint)
         layout.addWidget(self.chart, 1)
 
         row = QHBoxLayout()

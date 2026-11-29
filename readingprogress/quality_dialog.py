@@ -1,11 +1,11 @@
 """
 Dialog for the data-quality check.
 
-Three tabs: read books whose read date the charts cannot use as is (no
+Tabs: read books whose read date the charts cannot use as is (no
 read date, or read before being added), days that look like a bulk
-import (their date added is probably not the purchase date), and series
-problems (one series under several names, duplicate volume numbers,
-gaps). Shows the affected books in calibre's book list on request and
+import (their date added is probably not the purchase date), months
+that may skew the forecast, series problems (one series under several
+names, duplicate volume numbers, gaps) and status problems. Shows the affected books in calibre's book list on request and
 adds series names to the merge list in the settings. It never changes
 book data.
 """
@@ -13,6 +13,11 @@ book data.
 import csv
 
 from calibre.gui2 import choose_save_file, error_dialog
+from calibre_plugins.readingprogress.data_gaps import (
+    GAP_ADDED,
+    GAP_NO_READ_DATE,
+    gap_csv_rows,
+)
 from calibre_plugins.readingprogress.export_reading_status import (
     MISSING_LAST_READ,
     READ_BEFORE_ADDED,
@@ -30,6 +35,7 @@ from calibre_plugins.readingprogress.import_days import (
     problems_on_import_days,
 )
 from calibre_plugins.readingprogress.localization import _
+from calibre_plugins.readingprogress.report import month_format, pace_number
 from calibre_plugins.readingprogress.series import (
     DUPLICATE_INDEX,
     GAP,
@@ -109,8 +115,12 @@ class QualityDialog(QDialog):
 
     def __init__(self, problems, read_total, date_format, parent=None,
                  on_show=None, series_problems=(), import_days=(),
-                 on_merge=None, status_problems=()):
+                 on_merge=None, status_problems=(), gap_months=(),
+                 forecast_effect=None, decimal_sep='.'):
         super().__init__(parent)
+        self.gap_months = list(gap_months)
+        self.forecast_effect = forecast_effect
+        self.decimal_sep = decimal_sep
         self.on_merge = on_merge
         self.status_problems = list(status_problems)
         self.series_table = None
@@ -129,6 +139,10 @@ class QualityDialog(QDialog):
             DUPLICATE_INDEX: _("Duplicate volume number"),
             GAP: _("Gap"),
         }
+        self.gap_labels = {
+            GAP_ADDED: _("Many books added"),
+            GAP_NO_READ_DATE: _("Many read books without a read date"),
+        }
         self.status_labels = {
             STATUS_READ_BUT_ACTIVE: _("Read, but status says reading"),
             STATUS_STARTED: _("Begun, status does not say so"),
@@ -145,6 +159,8 @@ class QualityDialog(QDialog):
             self._add_date_tab(read_total)
         if self.import_days:
             self._add_import_tab()
+        if self.gap_months:
+            self._add_gap_tab()
         if self.series_problems:
             self._add_series_tab()
         if self.status_problems:
@@ -286,6 +302,63 @@ class QualityDialog(QDialog):
         book_ids = [i for d in days for i in d['book_ids']]
         self._add_page(_("Bulk imports"), [summary, hint], table, book_ids,
                        self._save_import_csv)
+
+    def _signed(self, value):
+        sign = '+' if round(value, 1) >= 0 else '\u2212'
+        return sign + pace_number(abs(value), self.decimal_sep)
+
+    def _add_gap_tab(self):
+        gaps = self.gap_months
+        added = sum(1 for g in gaps if g['kind'] == GAP_ADDED)
+        summary = _(
+            "<b>{count} entries in the forecast window to check:</b> "
+            "{added} months with far more books added than usual, "
+            "{nodate} months with many read books without a read date."
+        ).format(count=len(gaps), added=added, nodate=len(gaps) - added)
+        hint = _(
+            "The forecast uses the typical month of the last 24 full "
+            "months. A month with a bulk purchase or import raises the "
+            "buying rate; read books without a read date all count in the "
+            "month they were added. Please check these months – a bundle "
+            "you really bought is no error. Nothing is left out of the "
+            "forecast. Double-click a month to show its books in calibre.")
+        labels = [summary]
+        effect = self.forecast_effect
+        if effect:
+            labels.append(_(
+                "Without the excess of the months with many added books "
+                "the TBR would change by {without} instead of {current} "
+                "books per month.").format(
+                    without=self._signed(effect['slope_without']),
+                    current=self._signed(effect['slope'])))
+        labels.append(hint)
+
+        headers = [_("Month"), _("Problem"), _("Added"), _("Usual"),
+                   _("Read"), _("No read date"), _("Bulk-import days")]
+        order = list(self.gap_labels)
+        fmt = month_format(self.date_format)
+        rows = []
+        for g in gaps:
+            rows.append(([
+                (g['month'].strftime(fmt),
+                 (g['month'].toordinal(), order.index(g['kind']))),
+                (self.gap_labels[g['kind']], order.index(g['kind'])),
+                (str(g['added']), g['added']),
+                (str(round(g['usual'])), g['usual']),
+                (str(g['read']), g['read']),
+                ('' if g['missing'] is None else str(g['missing']),
+                 -1 if g['missing'] is None else g['missing']),
+                (str(g['import_days']), g['import_days']),
+            ], g['book_ids']))
+        table = _new_table(self, headers, rows)
+        table.setSortingEnabled(True)
+        table.sortItems(0, Qt.SortOrder.AscendingOrder)
+        _size_columns(table, {1: 300})
+        book_ids = []
+        for g in gaps:
+            book_ids += [i for i in g['book_ids'] if i not in book_ids]
+        self._add_page(_("Unusual months"), labels, table, book_ids,
+                       self._save_gap_csv)
 
     def _add_series_tab(self):
         problems = self.series_problems
@@ -449,6 +522,14 @@ class QualityDialog(QDialog):
         self._save_csv('reading-progress-bulk-imports.csv', header,
                        import_day_csv_rows(self.import_days,
                                            self.date_format))
+
+    def _save_gap_csv(self):
+        header = [_("Month"), _("Problem"), _("Added"), _("Read"),
+                  _("Usual"), _("No read date"), _("Bulk-import days"),
+                  _("Book IDs")]
+        self._save_csv('reading-progress-unusual-months.csv', header,
+                       gap_csv_rows(self.gap_months, month_format(
+                           self.date_format), self.gap_labels))
 
     def _save_series_csv(self):
         header = [_("Problem"), _("Series"), _("Details"), _("Books"),

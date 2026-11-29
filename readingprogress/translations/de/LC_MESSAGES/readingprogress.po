@@ -511,8 +511,8 @@ msgstr "Datenqualität prüfen"
 msgid "Data quality"
 msgstr "Datenqualität"
 
-msgid "All read books have a usable read date, and no series problems, bulk imports or status problems were found."
-msgstr "Alle gelesenen Bücher haben ein brauchbares Lesedatum, und es gibt weder Auffälligkeiten bei den Reihen noch Sammel-Importe noch Probleme beim Status."
+msgid "All read books have a usable read date, and no series problems, bulk imports, status problems or unusual months were found."
+msgstr "Alle gelesenen Bücher haben ein brauchbares Lesedatum, und es gibt weder Auffälligkeiten bei den Reihen noch Sammel-Importe noch Probleme beim Status noch auffällige Monate."
 
 msgid "Read, but status says reading"
 msgstr "Gelesen, Status sagt in Arbeit"
@@ -1290,3 +1290,30 @@ msgstr "Längste Abbau-Serie"
 
 msgid "{months} months ({first}–{last})"
 msgstr "{months} Monate ({first}–{last})"
+
+msgid "Many books added"
+msgstr "Viele Bücher aufgenommen"
+
+msgid "Many read books without a read date"
+msgstr "Viele gelesene Bücher ohne Lesedatum"
+
+msgid "Unusual months"
+msgstr "Auffällige Monate"
+
+msgid "Usual"
+msgstr "Üblich"
+
+msgid "Bulk-import days"
+msgstr "Sammel-Import-Tage"
+
+msgid "<b>{count} entries in the forecast window to check:</b> {added} months with far more books added than usual, {nodate} months with many read books without a read date."
+msgstr "<b>{count} Einträge im Prognosefenster zu prüfen:</b> {added} Monate mit weit mehr aufgenommenen Büchern als üblich, {nodate} Monate mit vielen gelesenen Büchern ohne Lesedatum."
+
+msgid "Without the excess of the months with many added books the TBR would change by {without} instead of {current} books per month."
+msgstr "Ohne den Überhang der Monate mit vielen aufgenommenen Büchern änderte sich der SuB um {without} statt {current} Bücher pro Monat."
+
+msgid "The forecast uses the typical month of the last 24 full months. A month with a bulk purchase or import raises the buying rate; read books without a read date all count in the month they were added. Please check these months – a bundle you really bought is no error. Nothing is left out of the forecast. Double-click a month to show its books in calibre."
+msgstr "Die Prognose nutzt den typischen Monat der letzten 24 vollen Monate. Ein Monat mit Sammelkauf oder -import hebt die Kaufrate; gelesene Bücher ohne Lesedatum zählen alle in dem Monat, in dem sie aufgenommen wurden. Bitte diese Monate prüfen – ein wirklich gekauftes Bundle ist kein Fehler. Nichts wird aus der Prognose herausgenommen. Ein Doppelklick auf einen Monat zeigt seine Bücher in calibre."
+
+msgid "Unusual months in the forecast: {count} – see Data quality"
+msgstr "Auffällige Monate in der Prognose: {count} – siehe Datenqualität"

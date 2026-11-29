@@ -47,7 +47,7 @@ Python installation is needed.
 | **TBR in the status bar** | Permanently "TBR: 1652 ▲172" with the change against 12 months ago; tooltip with read/total, books in progress, the monthly goal, milestone, records, the short-term trend and the required pace, click opens the burn-up chart. Can be turned off. |
 | **Merge series names** | One series under several names, e.g. read partly in German and partly in English (`Die Nebelgeborenen = Mistborn`), counts as one in the series analyses; a volume read in one language counts as read. Groups from the data quality check can be taken over with one click. The series names in calibre stay unchanged. |
 | **Report** | Saves the key figures as Markdown or as a single HTML page with the burn-up and rate charts, plus the yearly goal with Reading Goal. |
-| **Data quality check** | Lists read books without a read date or read before being added, and series problems: one series under several names, duplicate volume numbers and gaps (an earlier volume unread although a later one is read), plus days that look like a bulk import (many books from many series and authors), whose date added is probably wrong. With a status column set, a "Status" tab lists books whose status does not fit: marked as read but "in progress" or "paused", begun (progress above 0 %) without a matching status, and "in progress" without any progress. Shows the books in calibre's book list for fixing. |
+| **Data quality check** | Lists read books without a read date or read before being added, and series problems: one series under several names, duplicate volume numbers and gaps (an earlier volume unread although a later one is read), plus days that look like a bulk import (many books from many series and authors), whose date added is probably wrong, and an "Unusual months" tab for months in the forecast window with far more books added than usual or many read books without a read date, which can skew the forecast (the burn-up chart then adds a line to the forecast legend; nothing is left out of the forecast). With a status column set, a "Status" tab lists books whose status does not fit: marked as read but "in progress" or "paused", begun (progress above 0 %) without a matching status, and "in progress" without any progress. Shows the books in calibre's book list for fixing. |
 | **Reading delay** | For each book marked as read: the time between adding it to calibre and reading it, as a scatter plot with median and mean; hover names the book, click shows it in calibre. |
 | **Time range** | Show all time, or only the last 5 or 2 years up to today. |
 | **Interactive** | Tooltips in every chart. In the burn-up and reading-delay charts, zoom with the mouse wheel, pan by dragging, double-click to reset. |
@@ -191,6 +191,7 @@ readingprogress/
 ├── age_dialog.py            # age-of-the-TBR dialog
 ├── chart_dialog.py          # burn-up chart dialog (QPainter)
 ├── goal_dialog.py           # yearly reading goal dialog
+├── data_gaps.py             # Qt-free, months that skew the forecast
 ├── import_days.py           # Qt-free bulk-import day detection
 ├── quality_dialog.py        # data quality dialog
 ├── rates_dialog.py          # purchase rate vs. reading rate dialog

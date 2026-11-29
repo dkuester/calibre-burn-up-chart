@@ -465,14 +465,32 @@ class ReadingProgressAction(InterfaceAction):
     def show_chart(self):
         self._count('burn_up_chart')
         from calibre_plugins.readingprogress.chart_dialog import ChartDialog
+        from calibre_plugins.readingprogress.data_gaps import (
+            gap_month_count,
+            gap_months,
+        )
         from calibre_plugins.readingprogress.export_reading_status import (
+            compute_rates,
             export_snapshots,
+            find_date_problems,
             forecast_backlog,
         )
 
-        info = self._read_library(export_snapshots)
-        if info is None:
+        show_forecast = bool(config['show_forecast'])
+
+        def fetch(db_api, read_column, last_read_column):
+            info = export_snapshots(db_api, read_column, last_read_column)
+            gaps = []
+            if show_forecast:
+                gaps = gap_months(
+                    compute_rates(info['rows']),
+                    find_date_problems(db_api, read_column, last_read_column))
+            return info, gaps
+
+        result = self._read_library(fetch)
+        if result is None:
             return
+        info, gaps = result
 
         target_date, reduction_factor = _target_settings()
         self.gui.status_bar.show_message(
@@ -480,15 +498,19 @@ class ReadingProgressAction(InterfaceAction):
                 read=info['read'], total=info['total'],
                 backlog=info['backlog']), 5000)
 
-        show_forecast = bool(config['show_forecast'])
         forecast = forecast_backlog(info['rows']) if show_forecast else None
+        # nothing is said about months that do not touch the forecast
+        hint = (_('Unusual months in the forecast: {count} – see '
+                  'Data quality').format(count=gap_month_count(gaps))
+                if gaps else None)
         ChartDialog(info['rows'], target_date, reduction_factor,
                     _date_format(), self.gui,
                     show_forecast=show_forecast, forecast=forecast,
                     colors=self._colors(), time_range=config['time_range'],
                     on_time_range_changed=self._save_time_range,
                     decimal_sep=_decimal_separator(),
-                    target_buy_rate=config['target_buy_rate']).exec()
+                    target_buy_rate=config['target_buy_rate'],
+                    forecast_hint=hint).exec()
 
     def show_goal(self):
         self._count('reading_goal')
@@ -664,7 +686,14 @@ class ReadingProgressAction(InterfaceAction):
 
     def show_quality(self):
         self._count('quality')
+        from calibre_plugins.readingprogress.data_gaps import (
+            added_by_month,
+            forecast_effect,
+            gap_months,
+        )
         from calibre_plugins.readingprogress.export_reading_status import (
+            compute_rates,
+            export_snapshots,
             find_date_problems,
             status_problems,
         )
@@ -691,22 +720,30 @@ class ReadingProgressAction(InterfaceAction):
                 parse_status_values(config['status_reading']),
                 parse_status_values(config['status_paused']),
                 read_column, config['progress_column'].strip() or None)
+            import_days = find_import_days(db_api, read_column,
+                                           last_read_column)
+            rates = compute_rates(
+                export_snapshots(db_api, read_column, last_read_column)[
+                    'rows'])
+            gaps = gap_months(rates, problems, import_days,
+                              added_by_month(db_api))
             return (problems,
                     sum(1 for v in read_flags.values() if v is True),
-                    series_problems,
-                    find_import_days(db_api, read_column, last_read_column),
-                    status)
+                    series_problems, import_days, status, gaps,
+                    forecast_effect(rates, gaps))
 
         result = self._read_library(fetch)
         if result is None:
             return
-        problems, read_total, series_problems, import_days, status = result
+        (problems, read_total, series_problems, import_days, status, gaps,
+         effect) = result
         if (not problems and not series_problems and not import_days
-                and not status):
+                and not status and not gaps):
             info_dialog(
                 self.gui, _('Data quality'),
                 _('All read books have a usable read date, and no series '
-                  'problems, bulk imports or status problems were found.'),
+                  'problems, bulk imports, status problems or unusual '
+                  'months were found.'),
                 show=True)
             return
 
@@ -715,7 +752,9 @@ class ReadingProgressAction(InterfaceAction):
                       series_problems=series_problems,
                       import_days=import_days,
                       on_merge=self._merge_series_names,
-                      status_problems=status).exec()
+                      status_problems=status, gap_months=gaps,
+                      forecast_effect=effect,
+                      decimal_sep=_decimal_separator()).exec()
 
     @staticmethod
     def _merge_series_names(names):
