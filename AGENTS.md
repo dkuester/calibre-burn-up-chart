@@ -26,6 +26,14 @@ Calibre danach neu starten. Das Plugin wird nicht hot-reloaded.
 - **`plugin-import-name-readingprogress.txt` darf nicht gelöscht werden.**
   Sie ist leer, aber essenziell für den Plugin-Import.
 
+## Werkzeuge
+
+- `tools/backtest_forecast.py` prüft die Prognose und `BAND_CALIBRATION` an einer
+  CSV der Monatsstände (`calibre-debug -e readingprogress/export_reading_status.py`
+  schreibt sie nach `/tmp/readingprogress_log.csv`). Reines Entwicklerwerkzeug,
+  nicht im Release-ZIP, nicht im Coverage-Gate, aber getestet
+  (`tests/test_backtest_tool.py`).
+
 ## Dateien nicht anfassen
 
 - `.DS_Store` – macOS-Systemdatei

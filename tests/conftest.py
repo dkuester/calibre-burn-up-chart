@@ -16,6 +16,11 @@ _PLUGIN_DIR = Path(__file__).resolve().parent.parent / "readingprogress"
 if str(_PLUGIN_DIR) not in sys.path:
     sys.path.insert(0, str(_PLUGIN_DIR))
 
+# The development tools (not part of the plugin) are tested too
+_TOOLS_DIR = Path(__file__).resolve().parent.parent / "tools"
+if str(_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_DIR))
+
 
 class FakeDbApi:
     """Stand-in for Calibre's ``new_api`` – only the two used methods."""
