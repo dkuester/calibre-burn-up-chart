@@ -35,6 +35,7 @@ Python installation is needed.
 | **Purchase rate vs. reading rate** | Books added and books read per month as 12-month averages, with the reading speed (pages per month and per day) in the header; the area between them shows whether the backlog shrinks or grows. Months with far more books added or read than the months around them (by at least 20 books, e.g. a bulk purchase or import) are marked with a grey strip and noted in the hover tooltip, so a jump in an average is easy to explain. |
 | **Forecast in hindsight** | Checks the forecast against what followed: the share of forecasts whose band held the actual TBR, per horizon (3, 6, 12 months), the mean error in books and a table of the single forecasts. The first months are calculated afterwards from your monthly counts with today's method (a look back, marked "calculated"); from this version on the plugin also records each month's forecast, which then replaces the calculated one ("recorded"). With at least 20 comparisons the dialog says if the band looks too narrow or too wide. |
 | **Books per year** | Books read per calendar year as bars, with the part whose read date is only estimated (no last-read date, so the date added stands in) drawn lighter. The header gives the average of the last five full years and the best year; the current year is marked as year to date. The tooltip names the books with an estimated date and any outlier month; a click on a bar shows that year's books in calibre. |
+| **Year in review** | A short report on one calendar year (the current one, in January the one just ended): books read with the previous-year comparison (a running year is compared with the same months of the year before), pages read, best month, thickest book, the change of the TBR with books added and read, and the longest series of months in which the TBR fell. A note says how many read dates are only estimated and how many books have no page count. "Show … books in calibre" lists the year's books; the report can be saved as HTML or Markdown. All of it is calculated from the figures the other dialogs use. |
 | **Purchase target** | An optional cap on books bought per month. The burn-up chart then shows the reading rate that target implies (instead of the two computed ways), and the purchase-rate chart adds a dashed target line with the deviation from it (a trimmed average over a rolling 12 months, and how many books over plan). |
 | **Reading speed** | Pages read per month and per day in the report, from the books with a known page count (only full months, so one month with a few long books does not skew it). It says on how many read books a page count was available; books without one are estimated with the median page count. |
 | **Days in TBR column** | One click in the settings adds a calibre column with each book's days in the TBR, always up to date and sortable. |
@@ -85,6 +86,7 @@ The toolbar button opens a menu with five charts (six with Reading Goal), the st
 - **Time between purchase and reading**: the reading delay per book.
 - **Purchase rate vs. reading rate**: books added and read per month.
 - **Books per year**: books read per calendar year; a click on a bar shows that year's books in calibre.
+- **Year in review**: the key figures of one year, to save as a report.
 - **Forecast in hindsight**: how often the actual TBR stayed inside the forecast band 3, 6 and 12 months later (it should be 80 % of the time), with the mean error and every single comparison.
 - **Age of the TBR**: unread books by years since they were added, with the pages in the TBR and how long they last at your reading speed in the header.
 - **TBR by tag**: the tags (genres) with the most unread books and their unread share; a click shows the books.
@@ -193,6 +195,8 @@ readingprogress/
 ├── quality_dialog.py        # data quality dialog
 ├── rates_dialog.py          # purchase rate vs. reading rate dialog
 ├── year_dialog.py           # books-per-year dialog
+├── year_review.py           # Qt-free figures of the year in review
+├── year_review_dialog.py    # year-in-review dialog
 ├── reading_goal.py          # Qt-free, read-only Reading Goal data
 ├── report.py                # Qt-free Markdown/HTML report
 ├── series.py                # Qt-free series data, merging, series checks, started series, TBR by series

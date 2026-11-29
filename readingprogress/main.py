@@ -191,6 +191,7 @@ class ReadingProgressAction(InterfaceAction):
         menu.addAction(_('Purchase rate vs. reading rate'),
                        self.show_rates)
         menu.addAction(_('Books per year'), self.show_years)
+        menu.addAction(_('Year in review'), self.show_year_review)
         menu.addAction(_('Forecast in hindsight'), self.show_forecast_review)
         menu.addAction(_('Age of the TBR'), self.show_age)
         menu.addAction(_('Started series'), self.show_started)
@@ -612,6 +613,54 @@ class ReadingProgressAction(InterfaceAction):
                         _decimal_separator(), self.gui,
                         colors=self._colors(),
                         on_show=self._show_in_library).exec()
+
+    def show_year_review(self):
+        self._count('year_review')
+        from datetime import date
+
+        from calibre_plugins.readingprogress.export_reading_status import (
+            book_pages,
+            compute_rates,
+            export_snapshots,
+            median_pages,
+            read_outliers_by_year,
+            reads_by_year,
+        )
+        from calibre_plugins.readingprogress.year_review import review
+        from calibre_plugins.readingprogress.year_review_dialog import (
+            YearReviewDialog,
+        )
+
+        def fetch(db_api, read_column, last_read_column):
+            years = reads_by_year(db_api, read_column, last_read_column)
+            rows = export_snapshots(db_api, read_column,
+                                    last_read_column)['rows']
+            ids = [b for y in years.values()
+                   for b in y['known'] + y['estimated']]
+            pages = book_pages(db_api, config['pages_column'])
+            return (years, rows, pages, median_pages(pages),
+                    db_api.all_field_for('title', ids),
+                    read_outliers_by_year(compute_rates(rows)))
+
+        data = self._read_library(fetch)
+        if data is None:
+            return
+        years, rows, pages, median, titles, outliers = data
+        today = date.today()
+        if not years:
+            self.gui.status_bar.show_message(
+                _('No data available for this analysis.'), 8000)
+            return
+        # In January the year just ended is the one to look at
+        year = today.year - 1 if today.month == 1 else today.year
+        shown = list(range(today.year, min(years) - 1, -1))
+        YearReviewDialog(
+            shown,
+            lambda y: review(rows, years, pages, median, titles, outliers,
+                             y, today),
+            year if year in shown else today.year,
+            _decimal_separator(), self.gui,
+            on_show=self._show_in_library).exec()
 
     def show_quality(self):
         self._count('quality')

@@ -678,6 +678,103 @@ def build_sections(data, tr, date_format, decimal_sep='.'):
     return sections
 
 
+# Share of estimated read dates from which the year review says so
+ESTIMATED_NOTE_SHARE = 0.2
+
+
+def _delta(value, decimal_sep='.'):
+    """``value`` with its sign (a real minus) and thousands separators."""
+    return ('+' if value >= 0 else '−') + _grouped(abs(value), decimal_sep)
+
+
+def year_review_sections(rv, tr, decimal_sep='.'):
+    """Sections of the year review (see ``year_review.review``):
+    what was read, then what happened to the TBR."""
+    year = rv['year']
+    reading = []
+    books = str(rv['books'])
+    if rv['estimated']:
+        books += ' ' + tr("({n} of them with an estimated year)").format(
+            n=rv['estimated'])
+    reading.append((tr("Books read"), books))
+    prev = rv['previous']
+    if prev is not None:
+        change = prev['current'] - prev['books']
+        if prev['through'] is None:
+            label = tr("Previous year")
+            value = '{} ({})'.format(prev['books'], _delta(change))
+        else:
+            label = tr("Previous year until the end of {month}").format(
+                month=month_name(tr, prev['through']))
+            value = tr("{then} against {now} this year ({change})").format(
+                then=prev['books'], now=prev['current'],
+                change=_delta(change))
+        reading.append((label, value))
+    pages = rv['pages']
+    if pages is not None:
+        reading.append((tr("Pages read"), _grouped(pages['total'],
+                                                   decimal_sep)))
+        before = rv['previous_pages']
+        if before is not None:
+            reading.append((tr("Pages in the previous year"), '{} ({})'.format(
+                _grouped(before['total'], decimal_sep),
+                _delta(round(pages['total'] - before['total']),
+                       decimal_sep))))
+    record = rv['record']
+    if record is not None:
+        month, count, outlier = record
+        text = tr("{month} {year}: {count} books").format(
+            month=month_name(tr, month), year=year, count=count)
+        if outlier:
+            text += ' ' + tr("(bulk import?)")
+        reading.append((tr("Best month"), text))
+    thickest = rv['thickest']
+    if thickest is not None:
+        reading.append((tr("Thickest book"), tr("{title} ({pages} pages)")
+                        .format(title=thickest['title'] or '–',
+                                pages=_grouped(thickest['pages'],
+                                               decimal_sep))))
+    notes = []
+    if rv['books'] and rv['estimated'] / rv['books'] >= ESTIMATED_NOTE_SHARE:
+        notes.append(tr("{share} of the books have no usable read date; "
+                        "they count in the year they were added.").format(
+            share=percent(rv['estimated'], rv['books'], decimal_sep)))
+    if pages is not None and pages['known'] < pages['books']:
+        notes.append(tr("{known} of {books} books have a page count; the "
+                        "others are estimated with the median of the "
+                        "library.").format(known=pages['known'],
+                                           books=pages['books']))
+    if not rv['complete']:
+        notes.append(tr("The year is not over yet; the comparison covers "
+                        "the months that are."))
+    sections = [{'heading': tr("Year in review {year}").format(year=year),
+                 'rows': reading,
+                 'note': ' '.join(notes) or None}]
+
+    backlog = rv['backlog']
+    tbr = []
+    if backlog['start'] is not None and backlog['end'] is not None:
+        tbr.append((tr("TBR"), '{} → {} ({})'.format(
+            backlog['start'], backlog['end'],
+            _delta(backlog['end'] - backlog['start']))))
+        tbr.append((tr("Books added"), str(backlog['added'])))
+        tbr.append((tr("Books read"), str(backlog['read'])))
+        if backlog['previous_change'] is not None:
+            tbr.append((tr("Change in the previous year"),
+                        _delta(backlog['previous_change'])))
+    streak = rv['streak']
+    if streak is not None:
+        months, first, last = streak
+        tbr.append((tr("Longest reduction streak"),
+                    tr("{months} months ({first}–{last})").format(
+                        months=months, first=month_name(tr, first),
+                        last=month_name(tr, last))))
+    if tbr:
+        sections.append({'heading': tr("TBR in {year}").format(year=year),
+                         'rows': tbr})
+    return sections
+
+
 def render_markdown(title, sections):
     lines = ['# ' + title, '']
     for section in sections:

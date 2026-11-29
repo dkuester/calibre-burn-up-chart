@@ -2,6 +2,15 @@
 
 ### Hinzugefügt
 
+- **Jahresrückblick:** Ein neuer Dialog (Menüeintrag nach „Bücher pro Jahr“)
+  mit den Zahlen eines Kalenderjahrs: gelesene Bücher und Vorjahresvergleich
+  (ein laufendes Jahr gegen dieselben Monate des Vorjahrs), gelesene Seiten,
+  Rekordmonat, dickstes Buch, die Änderung des SuB mit Zugängen und gelesenen
+  Büchern und die längste Serie von Monaten, in denen der SuB gesunken ist. Den
+  Bericht kannst du als HTML oder Markdown speichern; ein Knopf zeigt die
+  Bücher des Jahres in calibre. Jahre mit geschätzten Lesedaten oder fehlenden
+  Seitenzahlen sagen das in einer Notiz. Alles wird lokal aus den vorhandenen
+  Zahlen berechnet.
 - **Prognose im Rückblick:** Ein neuer Dialog prüft die Prognose gegen das,
   was danach kam. Er zeigt, wie oft der tatsächliche SuB 3, 6 und 12 Monate
   später im Prognoseband lag (das Band soll ihn zu 80 % halten), den mittleren

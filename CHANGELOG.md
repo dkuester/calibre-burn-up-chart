@@ -2,6 +2,14 @@
 
 ### Added
 
+- **Year in review:** A new dialog (menu entry after "Books per year") with the
+  figures of one calendar year: books read and the previous-year comparison
+  (a running year against the same months of the year before), pages read,
+  best month, thickest book, the change of the TBR with books added and read,
+  and the longest series of months in which the TBR fell. The report can be
+  saved as HTML or Markdown; a button shows the year's books in calibre. Years
+  with estimated read dates or missing page counts say so in a note. Everything
+  is calculated locally from the existing figures.
 - **Forecast in hindsight:** A new dialog checks the forecast against what
   followed. It shows how often the actual TBR stayed inside the forecast band
   3, 6 and 12 months later (the band is meant to hold it 80 % of the time),

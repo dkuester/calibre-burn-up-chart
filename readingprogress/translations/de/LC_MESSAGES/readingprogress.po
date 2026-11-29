@@ -1223,3 +1223,70 @@ msgstr "Das Band war sehr breit: Der tatsächliche SuB lag öfter als in {share}
 
 msgid "Forecasts from earlier months are calculated afterwards from the monthly counts with today's method (a look back). Since this version the plugin also records the forecast of each month, which then replaces the calculated one. {recorded} of {total} comparisons are from recorded forecasts. Only forecasts for 3, 6 and 12 months ahead are compared; the band should hold the actual TBR {target} % of the time."
 msgstr "Prognosen früherer Monate werden nachträglich aus den Monatsständen mit dem heutigen Verfahren berechnet (ein Rückblick). Seit dieser Version zeichnet das Plugin außerdem die Prognose jedes Monats auf, die dann die berechnete ersetzt. {recorded} von {total} Vergleichen stammen aus aufgezeichneten Prognosen. Verglichen werden nur Prognosen für 3, 6 und 12 Monate voraus; das Band soll den tatsächlichen SuB in {target} % der Fälle halten."
+
+# Year in review (year_review_dialog.py, report.py)
+msgid "Year in review"
+msgstr "Jahresrückblick"
+
+msgid "Show {n} books in calibre"
+msgstr "{n} Bücher in calibre zeigen"
+
+msgid "Year in review {year}"
+msgstr "Jahresrückblick {year}"
+
+msgid "TBR in {year}"
+msgstr "SuB {year}"
+
+msgid "({n} of them with an estimated year)"
+msgstr "({n} davon mit geschätztem Jahr)"
+
+msgid "Previous year"
+msgstr "Vorjahr"
+
+msgid "Previous year until the end of {month}"
+msgstr "Vorjahr bis Ende {month}"
+
+msgid "{then} against {now} this year ({change})"
+msgstr "{then} gegen {now} in diesem Jahr ({change})"
+
+msgid "Pages read"
+msgstr "Gelesene Seiten"
+
+msgid "Pages in the previous year"
+msgstr "Seiten im Vorjahr"
+
+msgid "Best month"
+msgstr "Rekordmonat"
+
+msgid "{month} {year}: {count} books"
+msgstr "{month} {year}: {count} Bücher"
+
+msgid "(bulk import?)"
+msgstr "(Sammelimport?)"
+
+msgid "Thickest book"
+msgstr "Dickstes Buch"
+
+msgid "{title} ({pages} pages)"
+msgstr "{title} ({pages} Seiten)"
+
+msgid "{share} of the books have no usable read date; they count in the year they were added."
+msgstr "{share} der Bücher haben kein brauchbares Lesedatum; sie zählen in dem Jahr, in dem sie hinzugefügt wurden."
+
+msgid "{known} of {books} books have a page count; the others are estimated with the median of the library."
+msgstr "{known} von {books} Büchern haben eine Seitenzahl; die übrigen werden mit dem Median der Bibliothek geschätzt."
+
+msgid "The year is not over yet; the comparison covers the months that are."
+msgstr "Das Jahr ist noch nicht vorbei; der Vergleich umfasst die abgeschlossenen Monate."
+
+msgid "TBR"
+msgstr "SuB"
+
+msgid "Change in the previous year"
+msgstr "Änderung im Vorjahr"
+
+msgid "Longest reduction streak"
+msgstr "Längste Abbau-Serie"
+
+msgid "{months} months ({first}–{last})"
+msgstr "{months} Monate ({first}–{last})"

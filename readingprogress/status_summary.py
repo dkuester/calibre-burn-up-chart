@@ -102,20 +102,27 @@ def month_nets(rows):
     return current, previous
 
 
-def net_series(rows):
-    """Net TBR change of every month from the first snapshot's month to
-    the current one, oldest first; months without an earlier snapshot to
-    compare with are left out. The last entry is the current month."""
+def net_months(rows):
+    """``(first day of the month, net TBR change)`` of every month from
+    the first snapshot's month to the current one, oldest first; months
+    without an earlier snapshot to compare with are left out. The last
+    entry is the current month."""
     today = rows[-1][0]
     nets = []
-    first = rows[0][0].replace(day=1)
-    day = first
+    day = rows[0][0].replace(day=1)
     while (day.year, day.month) <= (today.year, today.month):
         start = _backlog_at(rows, _months_back(day, 1))
         if start is not None:
-            nets.append(_backlog_at(rows, _months_back(day, 0)) - start)
+            nets.append((day, _backlog_at(rows, _months_back(day, 0))
+                         - start))
         day = _months_back(day, -1).replace(day=1)
     return nets
+
+
+def net_series(rows):
+    """Net TBR change of every month (see :func:`net_months`), oldest
+    first. The last entry is the current month."""
+    return [net for _day, net in net_months(rows)]
 
 
 def reduction_streak(rows):

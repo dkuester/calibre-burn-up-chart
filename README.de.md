@@ -34,6 +34,7 @@ Python-Installation ist nicht nötig.
 | **Prognose** | Schreibt den heutigen SuB mit dem typischen Monat fort (Mittel der letzten 24 vollen Monate, die 10 % höchsten und niedrigsten Monate an ihre Nachbarn begrenzt, damit Sammel-Importe kaum zählen), gestrichelt, mit einem schattierten Band für 80 % der Fälle und der realistischen Monatsspanne für SuB = 0 – oder wie schnell er wächst. Braucht 3 volle Monate; unter 12 als vorläufig gekennzeichnet. |
 | **Jahresziel** | Mit dem separat installierten Plugin [„Reading Goal“](https://www.mobileread.com/forums/showthread.php?t=355769): gelesene Listenbücher gegen das Soll über das Jahr, Hochrechnung, nötiges Tempo, Seiten, Monatswerte, Vorjahresvergleich und alle gelesenen Bücher aus den eigenen Daten. Die Daten von „Reading Goal“ werden nur gelesen. |
 | **Kaufrate vs. Leserate** | Zugänge und gelesene Bücher pro Monat als Mittel über 12 Monate, mit dem Lesetempo (Seiten pro Monat und pro Tag) in der Kopfzeile; die Fläche dazwischen zeigt, ob der SuB schrumpft oder wächst. Monate mit weit mehr gekauften oder gelesenen Büchern als in den Monaten ringsum (um mindestens 20 Bücher, z. B. ein Sammelkauf oder -import) sind mit einem grauen Streifen markiert und im Hover-Tooltip vermerkt, damit ein Sprung im Mittel leicht zu erklären ist. |
+| **Jahresrückblick** | Ein kurzer Bericht über ein Kalenderjahr (das laufende, im Januar das gerade beendete): gelesene Bücher mit Vorjahresvergleich (ein laufendes Jahr wird mit denselben Monaten des Vorjahrs verglichen), gelesene Seiten, Rekordmonat, dickstes Buch, die Änderung des SuB mit Zugängen und gelesenen Büchern und die längste Serie von Monaten, in denen der SuB gesunken ist. Eine Notiz nennt, wie viele Lesedaten nur geschätzt sind und bei wie vielen Büchern die Seitenzahl fehlt. „… Bücher in calibre zeigen“ listet die Bücher des Jahres; den Bericht kannst du als HTML oder Markdown speichern. Alles wird aus den Zahlen berechnet, die auch die anderen Dialoge nutzen. |
 | **Prognose im Rückblick** | Prüft die Prognose gegen das, was danach kam: Anteil der Prognosen, deren Band den tatsächlichen SuB gehalten hat, je Horizont (3, 6, 12 Monate), mittlerer Fehler in Büchern und eine Tabelle der einzelnen Prognosen. Die ersten Monate werden nachträglich aus deinen Monatsständen mit dem heutigen Verfahren berechnet (ein Rückblick, als „berechnet“ gekennzeichnet); ab dieser Version zeichnet das Plugin außerdem die Prognose jedes Monats auf, die dann die berechnete ersetzt („aufgezeichnet“). Ab 20 Vergleichen sagt der Dialog, ob das Band zu schmal oder zu breit wirkt. |
 | **Bücher pro Jahr** | Gelesene Bücher pro Kalenderjahr als Balken; der Teil, dessen Lesedatum nur geschätzt ist (kein Datum „zuletzt gelesen“, also gilt das Datum des Hinzufügens), ist heller gezeichnet. Die Kopfzeile nennt das Mittel der letzten fünf vollen Jahre und das beste Jahr; das laufende Jahr ist als „bis heute“ markiert. Der Tooltip nennt die Bücher mit geschätztem Datum und einen etwaigen Ausreißermonat; ein Klick auf einen Balken zeigt die Bücher des Jahres in calibre. |
 | **Kaufziel** | Optionale Obergrenze für gekaufte Bücher pro Monat. Der Burn-up-Chart zeigt dann die Leserate, die diese Vorgabe impliziert (statt der zwei berechneten Wege), und der Kaufraten-Chart ergänzt eine gestrichelte Ziellinie samt Abweichung (getrimmtes Mittel über rollierende 12 Monate und wie viele Bücher über Plan). |
@@ -86,6 +87,7 @@ Der Knopf in der Werkzeugleiste öffnet ein Menü mit fünf Charts (sechs mit �
 - **Zeit zwischen Kauf und Lesen**: die Leseverzögerung pro Buch.
 - **Kaufrate vs. Leserate**: Zugänge und gelesene Bücher pro Monat.
 - **Bücher pro Jahr**: gelesene Bücher pro Kalenderjahr; ein Klick auf einen Balken zeigt die Bücher des Jahres in calibre.
+- **Jahresrückblick**: die wichtigsten Zahlen eines Jahres, als Bericht speicherbar.
 - **Prognose im Rückblick**: wie oft der tatsächliche SuB 3, 6 und 12 Monate später im Prognoseband lag (es sollten 80 % sein), mit dem mittleren Fehler und jedem einzelnen Vergleich.
 - **Altersverteilung des SuB**: ungelesene Bücher nach Jahren seit der Aufnahme, mit den Seiten im SuB in der Kopfzeile.
 - **Angefangene Reihen**: angefangene, aber nicht beendete Reihen mit dem nächsten Band.
@@ -196,6 +198,8 @@ readingprogress/
 ├── quality_dialog.py        # Dialog für die Datenqualität
 ├── rates_dialog.py          # Dialog für Kaufrate vs. Leserate
 ├── year_dialog.py           # Dialog für Bücher pro Jahr
+├── year_review.py           # Qt-freie Zahlen des Jahresrückblicks
+├── year_review_dialog.py    # Dialog des Jahresrückblicks
 ├── reading_goal.py          # Qt-frei, liest die Daten von „Reading Goal“ (nur lesend)
 ├── report.py                # Qt-freier Markdown-/HTML-Bericht
 ├── series.py                # Qt-frei, Reihen-Daten, Reihen zusammenfassen, Reihen-Prüfung, angefangene Reihen, SuB nach Reihen
