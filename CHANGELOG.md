@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+### Fixed
+
+- **Yearly goal dialog:** The "Reading goal" dialog (from the Reading Goal
+  plugin's data) showed "AttributeError: 'AnnotationRenderer' object has no
+  attribute 'draw_pace'" instead of the chart since 1.8.0, which replaced the
+  required-pace sentences of the burn-up chart by a table and removed the
+  method the dialog still called. The method is back for the dialog's header.
+
 ### Changed
 
 - **More compact status-bar tooltip:** With everything on, the tooltip had

@@ -1,5 +1,14 @@
 ## [Unveröffentlicht]
 
+### Behoben
+
+- **Jahresziel-Dialog:** Der Dialog „Jahresziel“ (aus den Daten des Plugins
+  „Reading Goal“) zeigte seit 1.8.0 statt des Charts „AttributeError:
+  'AnnotationRenderer' object has no attribute 'draw_pace'“, weil 1.8.0 die
+  Tempo-Sätze des Burn-up-Charts durch eine Tempo-Tabelle ersetzt und die Methode
+  entfernt hat, die der Dialog noch aufrief. Die Methode ist für die Kopfzeile
+  des Dialogs wieder da.
+
 ### Geändert
 
 - **Kompakterer Statusleisten-Tooltip:** Mit allem eingeschaltet war der

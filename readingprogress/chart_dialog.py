@@ -76,6 +76,7 @@ LOG_ERROR = '/tmp/readingprogress_paint_error.log'
 
 # Qt enums (calibre 8+ ships Qt 6, which only has the scoped names)
 ALIGN_CENTER  = Qt.AlignmentFlag.AlignCenter
+ELIDE_RIGHT   = Qt.TextElideMode.ElideRight
 ALIGN_LEFT    = Qt.AlignmentFlag.AlignLeft
 ALIGN_RIGHT   = Qt.AlignmentFlag.AlignRight
 ALIGN_VCENTER = Qt.AlignmentFlag.AlignVCenter
@@ -416,6 +417,33 @@ class AnnotationRenderer:
             QRectF(plot.left(), 15, plot.width(), 30),
             ALIGN_CENTER, title,
         )
+
+    def draw_pace(self, painter, plot, widget_width, lines, chrome):
+        """Lines of text, one per line, below the title (the header of the
+        yearly goal dialog).
+
+        Centered over ``plot`` like the title; too long for it, they use
+        the whole widget width, shrink down to 8 pt and are elided last."""
+        if not lines:
+            return
+        font = QFont()
+        for size in range(11, 7, -1):
+            font.setPointSize(size)
+            fm = QFontMetrics(font)
+            needed = max(fm.horizontalAdvance(t) for t in lines)
+            if needed <= widget_width - 20:
+                break
+        if needed <= plot.width():
+            left, width = plot.left(), plot.width()
+        else:
+            left, width = 10, widget_width - 20
+        painter.setFont(font)
+        painter.setPen(chrome['muted'])
+        for i, text in enumerate(lines):
+            painter.drawText(
+                QRectF(left, PACE_LINE_TOP + i * PACE_LINE_HEIGHT,
+                       width, PACE_LINE_HEIGHT),
+                ALIGN_CENTER, fm.elidedText(text, ELIDE_RIGHT, int(width)))
 
     def draw_table(self, painter, plot, columns, rows, chrome):
         """Compact pace table under the title: a header row of column
