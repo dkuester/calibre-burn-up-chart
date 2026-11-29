@@ -1,3 +1,20 @@
+## [Unveröffentlicht]
+
+### Hinzugefügt
+
+- **Prognose im Rückblick:** Ein neuer Dialog prüft die Prognose gegen das,
+  was danach kam. Er zeigt, wie oft der tatsächliche SuB 3, 6 und 12 Monate
+  später im Prognoseband lag (das Band soll ihn zu 80 % halten), den mittleren
+  Fehler je Horizont und eine Tabelle der einzelnen Prognosen. Die Monate vor
+  dieser Version werden nachträglich aus den Monatsständen mit dem heutigen
+  Verfahren berechnet (ein Rückblick, als „berechnet“ gekennzeichnet); ab
+  jetzt zeichnet das Plugin außerdem die Prognose jedes Monats auf (neun
+  Zahlen, keine Buchdaten, in `plugins/readingprogress.json`, nie gesendet),
+  die dann die berechnete ersetzt („aufgezeichnet“). Ab 20 Vergleichen sagt
+  der Dialog, ob das Band zu schmal (unter 70 %) oder sehr breit (über 95 %)
+  wirkt. In der Bibliothek des Maintainers ergibt der Rückblick 78 % (126 von
+  162 Prognosen).
+
 ## [1.11.0] – 2026-11-30
 
 ### Geändert

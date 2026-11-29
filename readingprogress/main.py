@@ -58,6 +58,8 @@ def _setup_config():
     # never sent anywhere (see usage_stats.py)
     config.defaults['count_usage'] = False
     config.defaults['usage_counts'] = {}
+    # Forecast of each month, for the review (see forecast_review.py)
+    config.defaults['forecast_log'] = {}
     # Series names counted as one series: list of lists, first displayed
     config.defaults['series_merge'] = []
     for color_key in DEFAULT_COLORS:
@@ -189,6 +191,7 @@ class ReadingProgressAction(InterfaceAction):
         menu.addAction(_('Purchase rate vs. reading rate'),
                        self.show_rates)
         menu.addAction(_('Books per year'), self.show_years)
+        menu.addAction(_('Forecast in hindsight'), self.show_forecast_review)
         menu.addAction(_('Age of the TBR'), self.show_age)
         menu.addAction(_('Started series'), self.show_started)
         menu.addAction(_('TBR by series'), self.show_series_backlog)
@@ -338,6 +341,7 @@ class ReadingProgressAction(InterfaceAction):
                     describe_column_problems(problems, _), _)
             rows = export_snapshots(db_api, read_column,
                                     last_read_column)['rows']
+            self._record_forecast(rows)
             target_date, reduction_factor = _target_settings()
             rates = (robust_rates(compute_rates(rows)) if len(rows) >= 2
                      else robust_rates([]))
@@ -807,6 +811,51 @@ class ReadingProgressAction(InterfaceAction):
         TagChartDialog(data, _decimal_separator(), self.gui,
                        colors=self._colors(),
                        on_show=self._show_in_library).exec()
+
+    def show_forecast_review(self):
+        self._count('forecast_review')
+        from datetime import date
+
+        from calibre_plugins.readingprogress.export_reading_status import (
+            export_snapshots,
+        )
+        from calibre_plugins.readingprogress.forecast_dialog import (
+            ForecastReviewDialog,
+        )
+        from calibre_plugins.readingprogress.forecast_review import review
+
+        info = self._read_library(export_snapshots)
+        if info is None:
+            return
+        self._record_forecast(info['rows'])
+        results, summary, verdict = review(
+            info['rows'], config['forecast_log'], date.today())
+        ForecastReviewDialog(results, summary, verdict,
+                             _decimal_separator(), self.gui).exec()
+
+    @staticmethod
+    def _record_forecast(rows):
+        """Stores this month's forecast once (see ``forecast_review``);
+        only three numbers per horizon, no book data. Never raises."""
+        try:
+            from datetime import date
+
+            from calibre_plugins.readingprogress.export_reading_status import (
+                forecast_backlog,
+            )
+            from calibre_plugins.readingprogress.forecast_review import (
+                month_key,
+                record_forecast,
+            )
+            today = date.today()
+            log = config['forecast_log']
+            if month_key(today) in log or not rows:
+                return
+            updated = record_forecast(log, forecast_backlog(rows), today)
+            if updated != log:
+                config['forecast_log'] = updated
+        except Exception:
+            traceback.print_exc()
 
     def save_report(self):
         self._count('report')

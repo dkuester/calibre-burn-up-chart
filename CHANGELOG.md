@@ -1,3 +1,19 @@
+## [Unreleased]
+
+### Added
+
+- **Forecast in hindsight:** A new dialog checks the forecast against what
+  followed. It shows how often the actual TBR stayed inside the forecast band
+  3, 6 and 12 months later (the band is meant to hold it 80 % of the time),
+  the mean error per horizon and a table of the single forecasts. The months
+  before this version are calculated afterwards from the monthly counts with
+  today's method (a look back, marked "calculated"); from now on the plugin
+  also records the forecast of each month (nine numbers, no book data, in
+  `plugins/readingprogress.json`, never sent anywhere), which replaces the
+  calculated one ("recorded"). With at least 20 comparisons the dialog says if
+  the band looks too narrow (below 70 %) or very wide (above 95 %). On the
+  owner's library the look back gives 78 % (126 of 162 forecasts).
+
 ## [1.11.0] – 2026-11-30
 
 ### Changed

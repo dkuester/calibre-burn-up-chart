@@ -34,6 +34,7 @@ Python-Installation ist nicht nötig.
 | **Prognose** | Schreibt den heutigen SuB mit dem typischen Monat fort (Mittel der letzten 24 vollen Monate, die 10 % höchsten und niedrigsten Monate an ihre Nachbarn begrenzt, damit Sammel-Importe kaum zählen), gestrichelt, mit einem schattierten Band für 80 % der Fälle und der realistischen Monatsspanne für SuB = 0 – oder wie schnell er wächst. Braucht 3 volle Monate; unter 12 als vorläufig gekennzeichnet. |
 | **Jahresziel** | Mit dem separat installierten Plugin [„Reading Goal“](https://www.mobileread.com/forums/showthread.php?t=355769): gelesene Listenbücher gegen das Soll über das Jahr, Hochrechnung, nötiges Tempo, Seiten, Monatswerte, Vorjahresvergleich und alle gelesenen Bücher aus den eigenen Daten. Die Daten von „Reading Goal“ werden nur gelesen. |
 | **Kaufrate vs. Leserate** | Zugänge und gelesene Bücher pro Monat als Mittel über 12 Monate, mit dem Lesetempo (Seiten pro Monat und pro Tag) in der Kopfzeile; die Fläche dazwischen zeigt, ob der SuB schrumpft oder wächst. Monate mit weit mehr gekauften oder gelesenen Büchern als in den Monaten ringsum (um mindestens 20 Bücher, z. B. ein Sammelkauf oder -import) sind mit einem grauen Streifen markiert und im Hover-Tooltip vermerkt, damit ein Sprung im Mittel leicht zu erklären ist. |
+| **Prognose im Rückblick** | Prüft die Prognose gegen das, was danach kam: Anteil der Prognosen, deren Band den tatsächlichen SuB gehalten hat, je Horizont (3, 6, 12 Monate), mittlerer Fehler in Büchern und eine Tabelle der einzelnen Prognosen. Die ersten Monate werden nachträglich aus deinen Monatsständen mit dem heutigen Verfahren berechnet (ein Rückblick, als „berechnet“ gekennzeichnet); ab dieser Version zeichnet das Plugin außerdem die Prognose jedes Monats auf, die dann die berechnete ersetzt („aufgezeichnet“). Ab 20 Vergleichen sagt der Dialog, ob das Band zu schmal oder zu breit wirkt. |
 | **Bücher pro Jahr** | Gelesene Bücher pro Kalenderjahr als Balken; der Teil, dessen Lesedatum nur geschätzt ist (kein Datum „zuletzt gelesen“, also gilt das Datum des Hinzufügens), ist heller gezeichnet. Die Kopfzeile nennt das Mittel der letzten fünf vollen Jahre und das beste Jahr; das laufende Jahr ist als „bis heute“ markiert. Der Tooltip nennt die Bücher mit geschätztem Datum und einen etwaigen Ausreißermonat; ein Klick auf einen Balken zeigt die Bücher des Jahres in calibre. |
 | **Kaufziel** | Optionale Obergrenze für gekaufte Bücher pro Monat. Der Burn-up-Chart zeigt dann die Leserate, die diese Vorgabe impliziert (statt der zwei berechneten Wege), und der Kaufraten-Chart ergänzt eine gestrichelte Ziellinie samt Abweichung (getrimmtes Mittel über rollierende 12 Monate und wie viele Bücher über Plan). |
 | **Lesegeschwindigkeit** | Gelesene Seiten pro Monat und pro Tag im Bericht, aus den Büchern mit bekannter Seitenzahl (nur volle Monate, damit ein Monat mit ein paar dicken Büchern nicht verzerrt). Er nennt, bei wie vielen gelesenen Büchern eine Seitenzahl vorlag; Bücher ohne werden mit der mittleren Seitenzahl geschätzt. |
@@ -85,6 +86,7 @@ Der Knopf in der Werkzeugleiste öffnet ein Menü mit fünf Charts (sechs mit �
 - **Zeit zwischen Kauf und Lesen**: die Leseverzögerung pro Buch.
 - **Kaufrate vs. Leserate**: Zugänge und gelesene Bücher pro Monat.
 - **Bücher pro Jahr**: gelesene Bücher pro Kalenderjahr; ein Klick auf einen Balken zeigt die Bücher des Jahres in calibre.
+- **Prognose im Rückblick**: wie oft der tatsächliche SuB 3, 6 und 12 Monate später im Prognoseband lag (es sollten 80 % sein), mit dem mittleren Fehler und jedem einzelnen Vergleich.
 - **Altersverteilung des SuB**: ungelesene Bücher nach Jahren seit der Aufnahme, mit den Seiten im SuB in der Kopfzeile.
 - **Angefangene Reihen**: angefangene, aber nicht beendete Reihen mit dem nächsten Band.
 - **SuB nach Reihen**: die Reihen mit den meisten ungelesenen Büchern.
@@ -246,6 +248,12 @@ Maintainer sagen möchtest, welche Funktionen du nutzt – und löschen. Ausscha
 beendet das Zählen; die Zahlen bleiben, bis du sie dort löschst. Sie liegen in der
 Einstellungsdatei des Plugins, `plugins/readingprogress.json` im Konfigurationsordner
 von calibre.
+
+Der Dialog **Prognose im Rückblick** braucht eine eigene Aufzeichnung, die nicht zum
+optionalen Zählen gehört: Einmal im Monat speichert das Plugin die Prognose dieses
+Monats – niedriger, mittlerer und hoher SuB für 3, 6 und 12 Monate, neun Zahlen pro
+Monat, keine Titel oder andere Buchdaten – in derselben Einstellungsdatei, nur auf
+deinem Computer.
 
 ## Support
 
