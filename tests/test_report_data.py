@@ -36,9 +36,10 @@ def test_collect_report_data(make_db):
     assert data['forecast']['months'] == 24
     assert data['pace']['target_backlog'] == 0
     assert data['pace_soft']['target_backlog'] == 1
-    # single books in a few of the 24 months: typical month = 0
-    assert data['pace']['added_rate'] == 0.0
-    assert data['pace']['read_rate'] == 0.0
+    # single books in a few of the 24 months: the capped mean keeps them
+    # (4 books added and 3 read in 24 months)
+    assert data['pace']['added_rate'] == pytest.approx(4 / 24)
+    assert data['pace']['read_rate'] == pytest.approx(3 / 24)
     assert data['pace']['months'] == pytest.approx(
         (date(2030, 1, 1) - TODAY).days / ers.DAYS_PER_MONTH)
     assert data['delay']['count'] == 2

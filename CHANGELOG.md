@@ -1,3 +1,25 @@
+## [Unreleased]
+
+### Changed
+
+- **Capped mean for the forecast:** The typical month behind the forecast and
+  the required pace (books bought and read per month, last 24 full months) is
+  now a capped (winsorized) mean: the 10 % highest and lowest months are set to
+  their neighbours' values instead of being dropped (before: a trimmed mean
+  without the 20 % highest and lowest). A back-test over five years of the
+  owner's library found about 8 % less error 12 months ahead (39.2 instead of
+  42.7 books; 3 months: 20.3 instead of 19.7, 6 months: 30.0 instead of 30.7)
+  and less bias (−22.6 instead of −32.0 books after 12 months): the trimmed
+  mean cut off high purchase months and was too optimistic. The method is
+  better in both halves of the period. In the owner's library the forecast
+  slope rises from +4.9 to +6.3 books per month, so the forecast is more
+  pessimistic. The purchase-target evaluation and the reading speed still use
+  the trimmed mean.
+- **Forecast band recalibrated:** `BAND_CALIBRATION` is 1.4 (before 1.6): with
+  the capped mean the band holds the actual TBR in 79 % / 84 % / 73 % of the
+  cases 3 / 6 / 12 months ahead (before 81 % / 82 % / 71 %); the data suggest
+  1.41 (first half 1.73, second half 1.17; before 1.62, 1.86 and 1.25).
+
 ## [1.10.0] – 2026-11-29
 
 ### Fixed

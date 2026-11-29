@@ -102,13 +102,6 @@ def test_main_rejects_an_empty_file(tmp_path):
     assert stop.value.code == 2
 
 
-def test_capped_mean_caps_instead_of_dropping():
-    values = [1, 2, 3, 4, 100]
-    # the 100 is capped at 4, the 1 raised to 2: (2 + 2 + 3 + 4 + 4) / 5
-    assert bt._wins_mean(values, 0.2) == 3.0
-    assert bt._wins_mean([5, 7], 0.2) == 6.0       # too few to cap
-
-
 def test_weighted_mean_favours_the_newest_values():
     assert bt._weighted_mean([0, 0, 0, 10], 1) > 5
     assert bt._weighted_mean([4, 4, 4], 6) == 4

@@ -1,3 +1,26 @@
+## [Unveröffentlicht]
+
+### Geändert
+
+- **Begrenztes Mittel für die Prognose:** Der typische Monat hinter Prognose und
+  nötigem Tempo (gekaufte und gelesene Bücher pro Monat, letzte 24 volle Monate)
+  ist jetzt ein begrenztes (winsorisiertes) Mittel: Die 10 % höchsten und
+  niedrigsten Monate werden auf die Werte ihrer Nachbarn gesetzt, statt
+  weggelassen zu werden (vorher: getrimmtes Mittel ohne die 20 % höchsten und
+  niedrigsten). Ein Rückblick-Test über fünf Jahre an der Bibliothek des Besitzers
+  ergab etwa 8 % weniger Fehler nach 12 Monaten (39,2 statt 42,7 Bücher; nach
+  3 Monaten 20,3 statt 19,7, nach 6 Monaten 30,0 statt 30,7) und weniger
+  Verzerrung (−22,6 statt −32,0 Bücher nach 12 Monaten): Das getrimmte Mittel
+  schnitt hohe Kaufmonate ab und war zu optimistisch. Die Methode ist in beiden
+  Hälften des Zeitraums besser. In der Bibliothek des Besitzers steigt die
+  Steigung der Prognose von +4,9 auf +6,3 Bücher pro Monat, die Prognose ist
+  also pessimistischer. Kaufziel-Auswertung und Lesetempo nutzen weiter das
+  getrimmte Mittel.
+- **Prognoseband neu kalibriert:** `BAND_CALIBRATION` ist 1,4 (vorher 1,6): Mit
+  dem begrenzten Mittel hält das Band den tatsächlichen SuB in 79 % / 84 % /
+  73 % der Fälle nach 3 / 6 / 12 Monaten (vorher 81 % / 82 % / 71 %); die Daten
+  legen 1,41 nahe (erste Hälfte 1,73, zweite 1,17; vorher 1,62, 1,86 und 1,25).
+
 ## [1.10.0] – 2026-11-29
 
 ### Behoben

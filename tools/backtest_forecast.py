@@ -5,7 +5,7 @@ A development tool, not part of the plugin (the release zip holds only
 ``readingprogress/``). It answers two questions with a library's own data:
 
 * Which way of estimating the monthly TBR change predicts best, 3, 6 and
-  12 months ahead? The plugin uses a trimmed mean of up to 24 months.
+  12 months ahead? The plugin uses a capped (winsorized) mean of up to 24 months.
 * Does the forecast band hold the actual TBR in 80 % of the cases, and if
   not, what factor would? ``BAND_CALIBRATION`` in
   ``export_reading_status.py`` comes from this kind of run.
@@ -41,19 +41,6 @@ MIN_MONTHS = ers.FORECAST_MIN_MONTHS
 BAND_COVERAGE = 0.8
 
 
-def _wins_mean(values, share):
-    """Mean with the ``share`` highest and lowest values capped (not
-    dropped) at their neighbours."""
-    n = len(values)
-    if n < 3:
-        return sum(values) / n
-    cut = max(1, int(n * share))
-    ordered = sorted(values)
-    capped = ([ordered[cut]] * cut + ordered[cut:n - cut]
-              + [ordered[n - cut - 1]] * cut)
-    return sum(capped) / n
-
-
 def _weighted_mean(values, half_life):
     """Mean with exponentially falling weights, the newest value last."""
     n = len(values)
@@ -81,18 +68,18 @@ def _last(n, fn):
 # the full months up to "today" (oldest first)
 METHODS = {
     "no change": lambda months: 0.0,
-    "current: trimmed mean, 24 months": _slope(
+    "current: capped mean 10 %, 24 months": _slope(
+        _last(24, ers.capped_mean)),
+    "previous: trimmed mean 20 %, 24 months": _slope(
         _last(24, ers.trimmed_mean)),
     "trimmed mean, 12 months": _slope(_last(12, ers.trimmed_mean)),
-    "capped (winsorized) mean 10 %, 24 months": _slope(
-        _last(24, lambda v: _wins_mean(v, 0.1))),
     "mean, 12 months": _slope(_last(12, statistics.mean)),
     "mean, 6 months": _slope(_last(6, statistics.mean)),
     "median, 12 months": _slope(_last(12, statistics.median)),
     "weighted, half-life 6 months": _slope(
         _last(24, lambda v: _weighted_mean(v, 6))),
 }
-CURRENT = "current: trimmed mean, 24 months"
+CURRENT = "current: capped mean 10 %, 24 months"
 
 
 def load_snapshots(path):

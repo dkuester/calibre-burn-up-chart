@@ -117,7 +117,7 @@ def test_pace_number(value, expected):
 
 def test_pace_help():
     text = report.pace_help(_rates(2.5, 1.0), _tr, ',')
-    assert 'trimmed mean of the last 24 full months' in text
+    assert 'capped mean of the last 24 full months' in text
     assert 'Currently that is 2,5 bought / 1,0 read per month.' in text
     assert 'two halves with different assumptions' in text
     assert 'band that covers 80 % of cases' in text
@@ -126,7 +126,7 @@ def test_pace_help():
 def test_pace_help_without_enough_data_omits_current_rates():
     text = report.pace_help(ers.robust_rates([]), _tr)
     assert 'Currently that is' not in text
-    assert 'trimmed mean' in text
+    assert 'capped mean' in text
 
 
 def _pace_table_goals():

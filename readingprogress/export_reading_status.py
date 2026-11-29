@@ -182,28 +182,32 @@ def export_snapshots(db_api, read_column=None, last_read_column=None,
 DAYS_PER_MONTH = 365.2425 / 12
 
 # Robust forecast (see forecast_backlog()). Back-tested on a real
-# library: a trimmed mean of up to 24 full months predicts the TBR about
+# library: a capped mean of up to 24 full months predicts the TBR about
 # ten times better than a regression; below 3 months no estimator can
 # tell a bulk import from a normal month, below 12 the result is shaky.
 FORECAST_MIN_MONTHS = 3
 FORECAST_FULL_MONTHS = 12
 FORECAST_MAX_MONTHS = 24
-# Share of the months dropped at each end of the trimmed mean
+# Share of the months dropped at each end of the trimmed mean (purchase
+# adherence, reading speed)
 TRIM_SHARE = 0.2
+# Share of the months capped at each end of the capped mean (forecast)
+CAP_SHARE = 0.1
 # Months in the rolling purchase-adherence window (matches the rates chart)
 PURCHASE_WINDOW = 12
 # Months scanned for the zero dates of the band (100 years)
 FORECAST_HORIZON = 1200
 
 # The band of forecast_at() is multiplied by this factor. A backtest over
-# the five years before 1.9.1 (monthly forecasts from the owner's
+# the five years up to November 2026 (monthly forecasts from the owner's
 # library, 3, 6 and 12 months ahead, ~160 forecasts) showed that the
 # unscaled band held the actual TBR in only about 65 % of the cases, not
 # 80 %: the forecast errors grow faster than √(t + t²/n) because the
-# purchase and reading rates themselves drift. 1.6 is the pooled 80 %
-# quantile of the errors in units of the unscaled band; calibrated on
-# different periods it ranges from 1.25 to 1.86.
-BAND_CALIBRATION = 1.6
+# purchase and reading rates themselves drift. 1.4 is the pooled 80 %
+# quantile of the errors in units of the unscaled band, for the capped
+# mean (the trimmed mean needed 1.6); calibrated on different periods it
+# ranges from 1.17 to 1.73.
+BAND_CALIBRATION = 1.4
 
 # Statuses of robust_rates() and forecast_backlog()
 FORECAST_NONE = "none"
@@ -294,6 +298,22 @@ def trimmed_mean(values, share=TRIM_SHARE):
     return sum(kept) / len(kept)
 
 
+def capped_mean(values, share=CAP_SHARE):
+    """Mean with the ``share`` lowest and highest values capped at their
+    neighbours instead of dropped (a winsorized mean) – at least one at
+    each end from three values on, so three values give three times
+    the median. 0.0 for no values."""
+    n = len(values)
+    if n == 0:
+        return 0.0
+    cut = max(1, int(n * share)) if n >= 3 else 0
+    ordered = sorted(values)
+    if cut:
+        ordered[:cut] = [ordered[cut]] * cut
+        ordered[n - cut:] = [ordered[n - cut - 1]] * cut
+    return sum(ordered) / n
+
+
 def _quantile(values, p):
     """``p`` quantile of ``values`` with linear interpolation."""
     ordered = sorted(values)
@@ -306,7 +326,7 @@ def _quantile(values, p):
 def robust_rates(rates, exclude=None):
     """Typical purchase and reading rate per month.
 
-    Trimmed means (:func:`trimmed_mean`) of the last
+    Capped means (:func:`capped_mean`) of the last
     :data:`FORECAST_MAX_MONTHS` full months (:func:`full_months`).
 
     :return: dict with ``status`` (:data:`FORECAST_NONE` below
@@ -326,8 +346,8 @@ def robust_rates(rates, exclude=None):
     if n < FORECAST_MIN_MONTHS:
         return result
     changes = [a - r for a, r in months]
-    added = trimmed_mean([a for a, _ in months])
-    read = trimmed_mean([r for _, r in months])
+    added = capped_mean([a for a, _ in months])
+    read = capped_mean([r for _, r in months])
     iqr = _quantile(changes, 0.75) - _quantile(changes, 0.25)
     result.update({
         "status": (FORECAST_PRELIMINARY if n < FORECAST_FULL_MONTHS

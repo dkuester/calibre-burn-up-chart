@@ -1,4 +1,4 @@
-"""Tests for the robust forecast: full_months(), trimmed_mean(),
+"""Tests for the robust forecast: full_months(), trimmed_mean(), capped_mean(),
 robust_rates(), forecast_backlog() and its band helpers."""
 
 import math
@@ -82,6 +82,30 @@ def test_trimmed_mean(values, expected):
     assert ers.trimmed_mean(values) == pytest.approx(expected)
 
 
+# --- capped_mean() --------------------------------------------------------
+
+@pytest.mark.parametrize('values, expected', [
+    ([], 0.0),
+    ([7], 7.0),
+    ([1, 9], 5.0),                          # too few to cap
+    ([1, 2, 600], 2.0),                     # three values: the median
+    ([1, 2, 4, 600], 3.0),                  # (2 + 2 + 4 + 4) / 4
+    (list(range(10)), 4.5),                 # 1 capped at each end
+    ([5] * 20 + [600, 300, 200, 100, 0], 32.2),   # 2 capped each end
+])
+def test_capped_mean(values, expected):
+    assert ers.capped_mean(values) == pytest.approx(expected)
+
+
+def test_capped_mean_caps_instead_of_dropping():
+    values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 100]
+    # the 100 is capped at 9, the 1 raised to 2: 10 values, 1 at each end
+    assert ers.capped_mean(values) == pytest.approx((2 + 2 + 3 + 4 + 5 + 6
+                                                     + 7 + 8 + 9 + 9) / 10)
+    assert ers.capped_mean(values, 0.2) == pytest.approx(
+        (3 + 3 + 3 + 4 + 5 + 6 + 7 + 8 + 8 + 8) / 10)
+
+
 # --- robust_rates() -------------------------------------------------------
 
 def test_robust_rates_need_three_full_months():
@@ -146,7 +170,7 @@ def test_robust_rates_spread_floor_for_few_equal_months():
     months = [(5, 5), (6, 9), (2, 5), (5, 8), (5, 10)]
     rr = ers.robust_rates(_rates([(9, 0)] + months + [(0, 0)]))
     # changes 0, -3, -3, -3, -5: interquartile range 0
-    assert rr['spread'] == pytest.approx(math.sqrt(5 + 22 / 3))
+    assert rr['spread'] == pytest.approx(math.sqrt(5 + 36 / 5))
 
 
 def test_forecast_shrinking_without_noise():
