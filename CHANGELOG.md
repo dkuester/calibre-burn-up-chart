@@ -2,6 +2,15 @@
 
 ### Added
 
+- **Milestone and record:** Two more lines in the status-bar tooltip.
+  "Next milestone: TBR 1600 (15 to go)" names the next round TBR below
+  today's (steps of 100 from a TBR of 500, of 50 from 100, of 10 below;
+  the last one is 0) and how many books are needed to reach it. "Read: 9
+  this month · record (24 months): 16" compares the books read this month
+  with the best month of the last 24 months – a window, so a bulk import
+  of read dates years ago does not become an unreachable record. The
+  setting for the monthly goal is now "Show the monthly goal and records
+  in its tooltip" and hides these lines too.
 - **Reduction streak:** Below the monthly goal, the status-bar tooltip
   shows how many months in a row the TBR fell, and your record, e.g.
   "Reduction streak: 1 month · record: 2". A month counts if its TBR at

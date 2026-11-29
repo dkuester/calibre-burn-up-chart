@@ -2,6 +2,7 @@
 
 from datetime import date
 
+import pytest
 import status_summary as ss
 
 
@@ -130,7 +131,9 @@ def test_month_goal_lines_reached_and_missed():
     assert ss.month_goal_lines(GOAL_ROWS, _tr) == [
         'This month: −3 · monthly goal reached',
         'Last month: +8 · monthly goal missed',
-        'Reduction streak: 1 month · record: 1']
+        'Reduction streak: 1 month · record: 1',
+        'Next milestone: TBR 1600 (15 to go)',
+        'Read: 14 this month · record (24 months): 14']
 
 
 def test_month_goal_lines_counts_books_to_go():
@@ -145,7 +148,9 @@ def test_month_goal_lines_even_counts_as_reached():
 
 
 def test_month_goal_lines_young_library_has_none():
-    assert ss.month_goal_lines([(date(2026, 11, 3), 10, 2, 8)], _tr) == []
+    # only the milestone: there is no earlier month to compare with
+    assert ss.month_goal_lines([(date(2026, 11, 3), 10, 2, 8)], _tr) == [
+        'Next milestone: TBR 0 (8 to go)']
 
 
 def test_status_summary_adds_month_goal_only_when_asked():
@@ -213,7 +218,71 @@ def test_streak_young_library_and_no_falls():
 
 
 def test_streak_line_shows_plural_and_zero():
-    lines = ss.month_goal_lines(_month_rows(60, 58, 56, 59, 61), _tr)
-    assert lines[-1] == 'Reduction streak: 0 months · record: 2'
-    lines = ss.month_goal_lines(_month_rows(60, 58, 56, 54), _tr)
-    assert lines[-1] == 'Reduction streak: 3 months · record: 3'
+    def streak_line(*backlogs):
+        lines = ss.month_goal_lines(_month_rows(*backlogs), _tr)
+        return [x for x in lines if x.startswith('Reduction streak')]
+
+    assert streak_line(60, 58, 56, 59, 61) == [
+        'Reduction streak: 0 months · record: 2']
+    assert streak_line(60, 58, 56, 54) == [
+        'Reduction streak: 3 months · record: 3']
+
+
+# --- Milestones and records ---------------------------------------------
+
+@pytest.mark.parametrize('backlog, expected', [
+    (1615, (1600, 15)), (1600, (1500, 100)), (501, (500, 1)),
+    (500, (400, 100)), (499, (450, 49)), (100, (50, 50)), (99, (90, 9)),
+    (10, (0, 10)), (8, (0, 8)), (1, (0, 1)), (0, None), (-3, None),
+])
+def test_milestone(backlog, expected):
+    assert ss.milestone(backlog) == expected
+
+
+def _read_rows(*reads, today=date(2026, 11, 15)):
+    """One snapshot per month end with the cumulative ``reads``, the last
+    one on ``today``; the TBR is 100 throughout."""
+    n = len(reads)
+    rows = []
+    for i, read in enumerate(reads):
+        day = today if i == n - 1 else ss._months_back(today, n - 1 - i)
+        rows.append((day, 200, read, 100))
+    return rows
+
+
+def test_monthly_reads_counts_this_month_and_past_months():
+    rows = _read_rows(0, 3, 4, 10, 12)       # reads: 3, 1, 6, 2 (current)
+    assert ss.monthly_reads(rows) == (2, [3, 1, 6])
+
+
+def test_monthly_reads_young_library():
+    assert ss.monthly_reads([(date(2026, 11, 3), 10, 2, 8)]) == (None, [])
+    assert ss.monthly_reads(_read_rows(5, 7)) == (2, [])
+
+
+def test_monthly_reads_window_leaves_out_old_months():
+    # a bulk import of 40 reads 30 months ago must not become the record
+    reads = [0, 40] + [40 + i for i in range(1, 30)] + [75]
+    rows = _read_rows(*reads)
+    current, past = ss.monthly_reads(rows)
+    assert current == 75 - reads[-2]
+    assert len(past) == ss.RECORD_MONTHS and 40 not in past
+
+
+def test_record_lines():
+    rows = _read_rows(0, 3, 4, 10, 12)
+    assert ss.record_lines(rows, _tr) == [
+        'Next milestone: TBR 50 (50 to go)',
+        'Read: 2 this month · record (24 months): 6']
+
+
+def test_record_lines_new_record_equals_this_month():
+    rows = _read_rows(0, 3, 4, 10, 20)
+    assert ss.record_lines(rows, _tr)[1] == (
+        'Read: 10 this month · record (24 months): 10')
+
+
+def test_record_lines_without_reads_or_tbr():
+    assert ss.record_lines(_read_rows(0, 0, 0), _tr)[1:] == []
+    rows = [(date(2026, 10, 31), 10, 10, 0), (date(2026, 11, 3), 10, 10, 0)]
+    assert ss.record_lines(rows, _tr) == []
