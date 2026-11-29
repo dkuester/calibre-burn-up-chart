@@ -320,7 +320,10 @@ class ReadingProgressAction(InterfaceAction):
                 month_goal=bool(config['show_month_goal']),
                 buy_target=config['target_buy_rate'],
                 decimal_sep=_decimal_separator(),
-                reading=self._reading_status(db_api, read_column))
+                reading=self._reading_status(db_api, read_column),
+                forecast_slope=(
+                    None if rates['added'] is None
+                    else rates['added'] - rates['read']))
         except NoDataError:
             return empty_summary(_)
         except Exception:

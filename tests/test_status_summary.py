@@ -334,3 +334,61 @@ def test_status_summary_passes_the_target_on():
     assert 'Bought: 11 this month · target: 2 per month (9 over)' in tooltip
     _text, tooltip = ss.status_summary(GOAL_ROWS, _tr, buy_target=2)
     assert 'Bought' not in tooltip           # goal lines are off
+
+
+# --- Short-term trend ---------------------------------------------------
+
+def test_short_term_trend_is_the_median_of_the_last_full_months():
+    # nets: +10 +2 +8 −1 +21 +5, then the current month (+1, not counted)
+    rows = _month_rows(0, 10, 12, 20, 19, 40, 45, 46)
+    assert ss.short_term_trend(rows) == 6.5            # (5 + 8) / 2
+
+
+def test_short_term_trend_uses_only_the_last_six_months():
+    rows = _month_rows(0, 500, 510, 512, 520, 519, 540, 545, 546)
+    assert ss.short_term_trend(rows) == 6.5            # the +500 is too old
+
+
+def test_short_term_trend_needs_three_full_months():
+    assert ss.short_term_trend(_month_rows(0, 10, 12, 20)) is None
+    assert ss.short_term_trend(_month_rows(0, 10, 12, 20, 19)) == 8
+    assert ss.short_term_trend([(date(2026, 11, 3), 10, 2, 8)]) is None
+
+
+@pytest.mark.parametrize('value, expected', [
+    (8.5, '+8.5'), (-2, '−2.0'), (0, '±0.0'), (0.04, '±0.0'),
+    (-0.04, '±0.0'), (4.94, '+4.9'),
+])
+def test_signed_decimal(value, expected):
+    assert ss._signed_decimal(value) == expected
+
+
+def test_signed_decimal_decimal_separator():
+    assert ss._signed_decimal(8.5, ',') == '+8,5'
+
+
+def test_trend_lines_compare_with_the_forecast():
+    rows = _month_rows(0, 10, 12, 20, 19, 40, 45, 46)
+    assert ss.trend_lines(rows, _tr, 4.94) == [
+        'Last 6 months: +6.5 per month (typical) · forecast: +4.9']
+    assert ss.trend_lines(rows, _tr, -1.26, ',') == [
+        'Last 6 months: +6,5 per month (typical) · forecast: −1,3']
+
+
+def test_trend_lines_without_forecast_or_trend():
+    rows = _month_rows(0, 10, 12, 20, 19, 40, 45, 46)
+    assert ss.trend_lines(rows, _tr) == [
+        'Last 6 months: +6.5 per month (typical)']
+    assert ss.trend_lines(_month_rows(0, 10), _tr, 4.9) == []
+
+
+def test_status_summary_puts_the_trend_below_the_12_month_change():
+    rows = _month_rows(*range(100, 120))                # 20 rising months
+    _text, tooltip = ss.status_summary(rows, _tr, month_goal=True,
+                                       forecast_slope=2.0)
+    lines = tooltip.split('\n')
+    at = next(i for i, x in enumerate(lines) if 'months ago' in x)
+    assert lines[at + 1] == (
+        'Last 6 months: +1.0 per month (typical) · forecast: +2.0')
+    _text, tooltip = ss.status_summary(rows, _tr, forecast_slope=2.0)
+    assert 'Last 6 months' not in tooltip               # goal lines are off

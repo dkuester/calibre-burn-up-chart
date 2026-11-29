@@ -2,6 +2,17 @@
 
 ### Hinzugefügt
 
+- **Kurzfristiger Trend neben der Prognose:** Unter der Veränderung
+  gegenüber vor 12 Monaten zeigt der Statusleisten-Tooltip „Letzte 6 Monate:
+  +8,5 pro Monat (typisch) · Prognose: +4,9“. Der erste Wert ist der Median
+  der monatlichen Netto-Änderungen des SuB über die letzten sechs vollen
+  Monate, ein einzelner Sammelmonat verschiebt ihn kaum; der zweite ist die
+  Steigung der Prognose (typische Käufe minus typisch Gelesenes pro
+  Monat). Die Prognose beruht auf 24 Monaten und hinkt einer
+  Verhaltensänderung hinterher – der kurzfristige Wert zeigt sie früher. Er
+  braucht drei volle Monate, lässt den Prognoseteil weg, wenn es keine
+  Prognose gibt, und die Einstellung für das Monatsziel blendet ihn ebenfalls
+  aus.
 - **Bücher in Arbeit:** Mit einer Statusspalte zählt der
   Statusleisten-Tooltip unter dem Anteil des SuB die Bücher, die gelesen
   werden, pausiert oder angelesen sind, z. B. „In Arbeit: 5 · pausiert: 4 ·

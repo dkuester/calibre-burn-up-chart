@@ -95,6 +95,12 @@ msgstr "erreicht"
 msgid "missed"
 msgstr "verfehlt"
 
+msgid "Last {months} months: {trend} per month (typical)"
+msgstr "Letzte {months} Monate: {trend} pro Monat (typisch)"
+
+msgid " · forecast: {forecast}"
+msgstr " · Prognose: {forecast}"
+
 msgid "{months} months ago: {backlog} ({change})"
 msgstr "Vor {months} Monaten: {backlog} ({change})"
 
