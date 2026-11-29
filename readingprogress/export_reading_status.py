@@ -13,6 +13,7 @@ log_path is passed explicitly.
 import csv
 import math
 import os
+import statistics
 import warnings
 from calendar import monthrange
 from collections import defaultdict
@@ -235,6 +236,50 @@ def full_months(rates, exclude=None):
             continue
         months.append((added - exclude.get((day.year, day.month), 0), read))
     return months
+
+
+# Outlier months: books added or read far above the surrounding months.
+# A month is one if it exceeds the median of the OUTLIER_HALF_WINDOW months
+# on each side (a local median, as the purchase behaviour changes over the
+# years) by OUTLIER_MAD_FACTOR robust standard deviations and by at least
+# OUTLIER_MIN_EXCESS books, so only real bulk months count – not a few
+# books above a quiet median, nor a strong reading month. Fewer than
+# OUTLIER_MIN_MONTHS months in the window: none.
+OUTLIER_HALF_WINDOW = 12
+OUTLIER_MAD_FACTOR = 3.0
+OUTLIER_MIN_EXCESS = 20
+OUTLIER_MIN_MONTHS = 6
+
+
+def outlier_months(rates):
+    """The complete months with far more books added, or read, than the
+    months around them.
+
+    ``rates`` is the list from :func:`compute_rates`; the first month
+    (the initial stock) and the current, unfinished one are left out, as
+    in :func:`full_months`.
+
+    :return: ``{"added": set of dates, "read": set of dates}``, the
+        dates being those of ``rates``.
+    """
+    months = [(day, added, read) for i, (day, added, read, *_)
+              in enumerate(rates)
+              if i and day >= month_end(day.year, day.month)]
+    result = {"added": set(), "read": set()}
+    for key, column in (("added", 1), ("read", 2)):
+        values = [m[column] for m in months]
+        for i, month in enumerate(months):
+            window = values[max(0, i - OUTLIER_HALF_WINDOW):
+                            i + OUTLIER_HALF_WINDOW + 1]
+            if len(window) < OUTLIER_MIN_MONTHS:
+                continue
+            median = statistics.median(window)
+            mad = statistics.median(abs(v - median) for v in window) * 1.4826
+            limit = median + OUTLIER_MAD_FACTOR * max(mad, 1.0)
+            if month[column] > limit and (
+                    month[column] - median >= OUTLIER_MIN_EXCESS):
+                result[key].add(month[0])
+    return result
 
 
 def trimmed_mean(values, share=TRIM_SHARE):

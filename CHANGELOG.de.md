@@ -2,6 +2,17 @@
 
 ### Hinzugefügt
 
+- **Ausreißermonate im Chart „Kaufrate vs. Leserate“:** Monate mit weit
+  mehr gekauften oder gelesenen Büchern als in den Monaten ringsum sind mit
+  einem grauen Streifen markiert, stehen in der Legende als „Ausreißermonat
+  (weit über dem üblichen)“, und der Hover-Tooltip sagt es ebenfalls. Ein
+  Monat zählt, wenn er den Median der 12 Monate auf jeder Seite um drei
+  robuste Standardabweichungen und um mindestens 20 Bücher übertrifft –
+  ein Sammelkauf oder -import fällt auf, ein paar Bücher über einem ruhigen
+  Median oder ein starker Lesemonat nicht. Der Median ist lokal, weil sich
+  das Kaufniveau über die Jahre ändert. Das erklärt einen Sprung in den
+  12-Monats-Mitteln; die Prognose ändert sich nicht, sie schneidet die
+  Monate nach Rang ab.
 - **Kurzfristiger Trend neben der Prognose:** Unter der Veränderung
   gegenüber vor 12 Monaten zeigt der Statusleisten-Tooltip „Letzte 6 Monate:
   +8,5 pro Monat (typisch) · Prognose: +4,9“. Der erste Wert ist der Median
