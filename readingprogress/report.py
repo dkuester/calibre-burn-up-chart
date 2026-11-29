@@ -260,6 +260,17 @@ def speed_rows(speed, tr, decimal_sep='.'):
     ]
 
 
+def speed_line(speed, tr, decimal_sep='.'):
+    """One line with the reading speed for a chart header, or ``None``
+    if ``speed`` (``export_reading_status.reading_speed()``) is missing or
+    has no figures."""
+    if not speed or speed.get('pages_per_month') is None:
+        return None
+    return tr("Reading speed: {pages} pages/month ({per_day} per day)").format(
+        pages=_number(speed['pages_per_month'], 0, decimal_sep),
+        per_day=_number(speed['pages_per_day'], 0, decimal_sep))
+
+
 def speed_note(speed, tr):
     """Explanation of the reading-speed figures for the report."""
     return tr("Pages read per month, from books with a known page count; "

@@ -41,7 +41,7 @@ from calibre_plugins.readingprogress.export_reading_status import (
     outlier_months,
 )
 from calibre_plugins.readingprogress.localization import _
-from calibre_plugins.readingprogress.report import adherence_text
+from calibre_plugins.readingprogress.report import adherence_text, speed_line
 from qt.core import (
     QColor,
     QDialog,
@@ -90,13 +90,14 @@ class RatesChartWidget(QWidget):
     """
 
     def __init__(self, rates, decimal_sep='.', parent=None, colors=None,
-                 time_range='all', target=None, adherence=None):
+                 time_range='all', target=None, adherence=None, speed=None):
         super().__init__(parent)
         self.rates = rates
         self.decimal_sep = decimal_sep
         self.time_range = time_range
         self.target = target
         self.adherence = adherence
+        self.speed = speed
         self.chrome = chrome_for(self)
         bg = self.chrome['background']
         series = build_series_colors(
@@ -127,8 +128,16 @@ class RatesChartWidget(QWidget):
         except Exception as e:
             show_paint_error(self, e)
 
+    def _has_adherence(self):
+        return self.adherence is not None and self.adherence['status'] != 'none'
+
+    def _speed_text(self):
+        """The reading-speed line, or ``None`` without figures."""
+        return speed_line(self.speed, _, self.decimal_sep)
+
     def _plot_rect(self):
-        top = MARGIN_TOP + (24 if self.adherence else 0)
+        top = (MARGIN_TOP + (24 if self._has_adherence() else 0)
+               + (24 if self._speed_text() else 0))
         return QRectF(
             MARGIN_LEFT,
             top,
@@ -256,12 +265,18 @@ class RatesChartWidget(QWidget):
         painter.drawText(QRectF(plot.left(), 50, plot.width(), 22),
                          ALIGN_CENTER, text)
 
-        if self.adherence is not None and self.adherence['status'] != 'none':
-            painter.setPen(self.chrome['text'])
-            painter.drawText(QRectF(plot.left(), 72, plot.width(), 22),
+        y = 72
+        painter.setPen(self.chrome['text'])
+        if self._has_adherence():
+            painter.drawText(QRectF(plot.left(), y, plot.width(), 22),
                              ALIGN_CENTER,
                              adherence_text(self.adherence, _,
                                             self.decimal_sep))
+            y += 22
+        speed = self._speed_text()
+        if speed:
+            painter.drawText(QRectF(plot.left(), y, plot.width(), 22),
+                             ALIGN_CENTER, speed)
 
     def _draw_balance(self, painter, scale):
         """Shades the area between the two averages: read color where
@@ -336,7 +351,7 @@ class RatesChartDialog(QDialog):
 
     def __init__(self, rates, decimal_sep='.', parent=None, colors=None,
                  time_range='all', on_time_range_changed=None, target=None,
-                 adherence=None):
+                 adherence=None, speed=None):
         super().__init__(parent)
         self.setWindowTitle(_("Purchase rate vs. reading rate"))
         self.resize(1200, 750)
@@ -344,7 +359,8 @@ class RatesChartDialog(QDialog):
         layout = QVBoxLayout(self)
         self.chart = RatesChartWidget(rates, decimal_sep, self,
                                       colors=colors, time_range=time_range,
-                                      target=target, adherence=adherence)
+                                      target=target, adherence=adherence,
+                                      speed=speed)
         layout.addWidget(self.chart, 1)
 
         row = QHBoxLayout()

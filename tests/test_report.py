@@ -313,3 +313,20 @@ def test_report_includes_purchase_target_row():
 ])
 def test_percent(part, whole, expected):
     assert report.percent(part, whole) == expected
+
+
+def test_speed_line():
+    speed = {'pages_per_month': 1661.19, 'pages_per_day': 54.58}
+    assert report.speed_line(speed, _tr) == (
+        'Reading speed: 1661 pages/month (55 per day)')
+    assert report.speed_line(speed, _tr, ',') == (
+        'Reading speed: 1661 pages/month (55 per day)')
+    assert report.speed_line({'pages_per_month': 0.0, 'pages_per_day': 0.0},
+                             _tr) == 'Reading speed: 0 pages/month (0 per day)'
+
+
+def test_speed_line_without_figures():
+    assert report.speed_line(None, _tr) is None
+    assert report.speed_line({}, _tr) is None
+    assert report.speed_line({'pages_per_month': None,
+                              'pages_per_day': None}, _tr) is None
