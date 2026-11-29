@@ -18,6 +18,18 @@
   sits next to the rates it belongs to. The line is left out without enough
   data or with an unusable page-count column. The chart in the HTML report
   is unchanged; its table has the figures.
+- **Pages in the TBR:** The report's "Library" section now lists the
+  pages in the TBR and how long they last at the reading speed, e.g. "≈
+  492,000 (page count known for 876 of 1615 books, the rest estimated at
+  256 pages)" and "≈ 24.7 years (1,661 pages/month)", and the header of
+  "Age of the TBR" has one line with both ("≈ 492,000 pages in the TBR · ≈
+  25 years at the reading speed"). The pages come from the page-count
+  column of the settings; unread books without a page count are estimated
+  with the median page count of the library, as the reading speed does for
+  read books. The estimate is rounded to hundreds (below 10,000 pages) or
+  thousands so that it does not look more exact than it is. Without page
+  counts, or without a reading speed, the parts that do not apply are left
+  out.
 - **Local usage counts (off by default):** A new setting, "Count which
   features I use (stays on this computer)". When on, the plugin counts how
   often each menu feature is opened – burn-up chart (and how often via the

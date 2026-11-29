@@ -38,7 +38,7 @@ Python-Installation ist nicht nötig.
 | **Kaufziel** | Optionale Obergrenze für gekaufte Bücher pro Monat. Der Burn-up-Chart zeigt dann die Leserate, die diese Vorgabe impliziert (statt der zwei berechneten Wege), und der Kaufraten-Chart ergänzt eine gestrichelte Ziellinie samt Abweichung (getrimmtes Mittel über rollierende 12 Monate und wie viele Bücher über Plan). |
 | **Lesegeschwindigkeit** | Gelesene Seiten pro Monat und pro Tag im Bericht, aus den Büchern mit bekannter Seitenzahl (nur volle Monate, damit ein Monat mit ein paar dicken Büchern nicht verzerrt). Er nennt, bei wie vielen gelesenen Büchern eine Seitenzahl vorlag; Bücher ohne werden mit der mittleren Seitenzahl geschätzt. |
 | **Spalte „Tage im SuB“** | Ein Klick in den Einstellungen legt eine calibre-Spalte mit den Tagen jedes Buchs im SuB an, immer aktuell und sortierbar. |
-| **Altersverteilung des SuB** | Ungelesene Bücher nach ganzen Jahren seit der Aufnahme; ein Klick auf einen Balken zeigt diese Bücher in calibre. |
+| **Altersverteilung des SuB** | Ungelesene Bücher nach ganzen Jahren seit der Aufnahme; ein Klick auf einen Balken zeigt diese Bücher in calibre. Die Kopfzeile nennt außerdem die Seiten im SuB (Seitenzahlen seiner Bücher, der Rest mit dem Median geschätzt) und wie lange sie beim Lesetempo reichen. Der Abschnitt „Bibliothek“ des Berichts hat dieselben zwei Zahlen. |
 | **Angefangene Reihen** | Angefangene, aber nicht beendete Reihen mit Fortschritt, dem nächsten ungelesenen Band und wann zuletzt aus der Reihe gelesen wurde, liegengebliebene zuerst; zeigt den nächsten Band in calibre. |
 | **SuB nach Reihen** | Die 20 Reihen mit den meisten ungelesenen Büchern als Balken, mit ihrem Anteil am SuB; ein Klick auf einen Balken zeigt die ungelesenen Bücher der Reihe in calibre. |
 | **SuB in der Statusleiste** | Dauerhaft „SuB: 1652 ▲172“ mit der Veränderung gegenüber vor 12 Monaten; Tooltip mit gelesen/gesamt, Büchern in Arbeit, Monatsziel, Meilenstein, Rekorden, kurzfristigem Trend und nötigem Tempo, Klick öffnet das Burn-up-Chart. Abschaltbar. |
@@ -84,7 +84,7 @@ Der Knopf in der Werkzeugleiste öffnet ein Menü mit fünf Charts (sechs mit �
 - **Zeit zwischen Kauf und Lesen**: die Leseverzögerung pro Buch.
 - **Kaufrate vs. Leserate**: Zugänge und gelesene Bücher pro Monat.
 - **Bücher pro Jahr**: gelesene Bücher pro Kalenderjahr; ein Klick auf einen Balken zeigt die Bücher des Jahres in calibre.
-- **Altersverteilung des SuB**: ungelesene Bücher nach Jahren seit der Aufnahme.
+- **Altersverteilung des SuB**: ungelesene Bücher nach Jahren seit der Aufnahme, mit den Seiten im SuB in der Kopfzeile.
 - **Angefangene Reihen**: angefangene, aber nicht beendete Reihen mit dem nächsten Band.
 - **SuB nach Reihen**: die Reihen mit den meisten ungelesenen Büchern.
 - **Datenqualität prüfen**: gelesene Bücher ohne brauchbares Lesedatum und Auffälligkeiten bei Reihen (mehrere Namen, doppelte Bandnummern, Lücken) sowie Sammel-Import-Tage, um sie in calibre zu korrigieren; Reihen unter mehreren Namen lassen sich dort zusammenfassen.

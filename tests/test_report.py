@@ -330,3 +330,69 @@ def test_speed_line_without_figures():
     assert report.speed_line({}, _tr) is None
     assert report.speed_line({'pages_per_month': None,
                               'pages_per_day': None}, _tr) is None
+
+
+# --- Pages in the TBR ---------------------------------------------------
+
+TBR_PAGES = {'books': 1615, 'known_books': 876, 'known_pages': 302680,
+             'median_pages': 256.0, 'estimated_pages': 491864.0}
+SPEED = {'pages_per_month': 1661.19, 'pages_per_day': 54.58}
+
+
+def test_tbr_years():
+    assert report.tbr_years(TBR_PAGES, SPEED) == pytest.approx(
+        491864 / 1661.19 / 12)
+    assert report.tbr_years(None, SPEED) is None
+    assert report.tbr_years(TBR_PAGES, None) is None
+    assert report.tbr_years(TBR_PAGES, {'pages_per_month': None}) is None
+    assert report.tbr_years(TBR_PAGES, {'pages_per_month': 0}) is None
+
+
+@pytest.mark.parametrize('value, expected', [
+    (491864, 492000), (9949, 9900), (9950, 10000), (230, 200), (0, 0)])
+def test_round_pages_to_hundreds_below_ten_thousand_else_thousands(
+        value, expected):
+    assert report._round_pages(value) == expected
+
+
+def test_grouped_numbers_follow_the_decimal_separator():
+    assert report._grouped(491864) == '491,864'
+    assert report._grouped(491864, ',') == '491.864'
+    assert report._grouped(900, ',') == '900'
+
+
+def test_tbr_pages_rows():
+    assert report.tbr_pages_rows(TBR_PAGES, SPEED, _tr) == [
+        ('Pages in the TBR', '≈ 492,000 (page count known for 876 of 1615 '
+                             'books, the rest estimated at 256 pages)'),
+        ('At the reading speed', '≈ 24.7 years (1,661 pages/month)')]
+    german = report.tbr_pages_rows(TBR_PAGES, SPEED, _tr, ',')
+    assert german[0][1].startswith('≈ 492.000 (') and (
+        german[1][1] == '≈ 24,7 years (1.661 pages/month)')
+
+
+def test_tbr_pages_rows_without_speed_or_pages():
+    rows = report.tbr_pages_rows(TBR_PAGES, None, _tr)
+    assert [label for label, _ in rows] == ['Pages in the TBR']
+    assert report.tbr_pages_rows(None, SPEED, _tr) == []
+
+
+def test_tbr_pages_line():
+    assert report.tbr_pages_line(TBR_PAGES, SPEED, _tr) == (
+        '≈ 492,000 pages in the TBR · ≈ 25 years at the reading speed')
+    assert report.tbr_pages_line(TBR_PAGES, None, _tr) == (
+        '≈ 492,000 pages in the TBR')
+    assert report.tbr_pages_line(None, SPEED, _tr) is None
+
+
+def test_library_section_lists_the_pages_in_the_tbr():
+    speed = dict(SPEED, status='ok', months=24, read_books=151,
+                 known_books=132, median_pages=256.0)
+    data = _data(tbr_pages=TBR_PAGES, speed=speed)
+    text = report.build_report(data, report.MARKDOWN, _tr, '%d.%m.%Y', ',',
+                               title='Report')
+    assert '| Pages in the TBR | ≈ 492.000 (page count known for 876' in text
+    assert '| At the reading speed | ≈ 24,7 years (1.661 pages/month) |' in text
+    plain = report.build_report(_data(), report.MARKDOWN, _tr, '%d.%m.%Y',
+                                ',', title='Report')
+    assert 'Pages in the TBR' not in plain

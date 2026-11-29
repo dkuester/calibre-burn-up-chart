@@ -664,6 +664,39 @@ def median_pages(pages):
     return (values[mid - 1] + values[mid]) / 2
 
 
+def tbr_pages(db_api, read_column=None, pages_column=None):
+    """Pages in the TBR, from the page counts of its books.
+
+    The TBR is the unread books with a date added, as the burn-up chart
+    counts it. A book without a page count is estimated with the median
+    page count of the library (as :func:`reading_speed` does for read
+    books); nothing is written to the database.
+
+    :return: dict with ``books`` (books in the TBR), ``known_books`` (with
+        a page count), ``known_pages`` (their pages), ``median_pages``
+        (the estimate used for the others) and ``estimated_pages`` (all
+        books); ``None`` for an empty TBR or a library without any page
+        count.
+    """
+    if read_column is None:
+        read_column = READ_COLUMN
+    ids = db_api.all_book_ids()
+    added_map = db_api.all_field_for("timestamp", ids)
+    read_map = db_api.all_field_for(read_column, ids)
+    pages = book_pages(db_api, pages_column)
+    median = median_pages(pages)
+    unread = [b for b in ids if to_date(added_map.get(b)) is not None
+              and read_map.get(b) is not True]
+    if median is None or not unread:
+        return None
+    known = [pages[b] for b in unread if b in pages]
+    known_pages = sum(known)
+    return {"books": len(unread), "known_books": len(known),
+            "known_pages": known_pages, "median_pages": median,
+            "estimated_pages": known_pages + (len(unread) - len(known))
+            * median}
+
+
 def reading_speed(db_api, read_column=None, last_read_column=None,
                   pages_column=None, today=None, months=FORECAST_MAX_MONTHS):
     """Pages read per month and per day, from books with a known page count.
@@ -1149,6 +1182,7 @@ def collect_report_data(db_api, read_column, last_read_column, target_date,
                       if target_buy_rate is not None else None),
         "speed": reading_speed(db_api, read_column, last_read_column,
                                pages_column, today=today),
+        "tbr_pages": tbr_pages(db_api, read_column, pages_column),
         "delay": compute_reading_time(
             db_api, read_column, last_read_column)["statistics"],
         "age": {
