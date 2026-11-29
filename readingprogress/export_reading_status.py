@@ -823,6 +823,68 @@ def backlog_ages(db_api, read_column=None, today=None):
     return ages
 
 
+def _status_values(value):
+    """The lower-cased status values of one book: a single value, or the
+    values of a column that holds several."""
+    if value is None:
+        return set()
+    if isinstance(value, (tuple, list, set)):
+        return {str(v).strip().lower() for v in value if v is not None}
+    return {str(value).strip().lower()}
+
+
+def reading_status(db_api, status_column, reading_values, paused_values,
+                   read_column=None, progress_column=None):
+    """How many unread books are being read, are paused or were begun.
+
+    ``status_column`` holds a status such as "SuB" or "wird gelesen" per
+    book (an enumeration or text column, or one with several values);
+    ``reading_values`` and ``paused_values`` are the sets of lower-cased
+    values that mean "being read" and "paused" (see
+    ``config_helpers.parse_status_values``). Books marked as read are
+    left out. A book counts as ``started`` when its status is neither of
+    them but its ``progress_column`` (a number, in percent) is above 0 –
+    begun without the status saying so.
+
+    :return: dict with ``reading``, ``paused`` and ``started`` counts, or
+        ``None`` if there is no ``status_column`` or it does not exist.
+    """
+    if not status_column:
+        return None
+    if read_column is None:
+        read_column = READ_COLUMN
+    ids = db_api.all_book_ids()
+    try:
+        status_map = db_api.all_field_for(status_column, ids)
+    except (KeyError, ValueError):
+        return None
+    read_map = db_api.all_field_for(read_column, ids)
+    progress_map = {}
+    if progress_column:
+        try:
+            progress_map = db_api.all_field_for(progress_column, ids)
+        except (KeyError, ValueError):
+            progress_map = {}
+
+    counts = {"reading": 0, "paused": 0, "started": 0}
+    for book_id in ids:
+        if read_map.get(book_id) is True:
+            continue
+        values = _status_values(status_map.get(book_id))
+        if values & reading_values:
+            counts["reading"] += 1
+        elif values & paused_values:
+            counts["paused"] += 1
+        else:
+            try:
+                progress = float(progress_map.get(book_id))
+            except (TypeError, ValueError):
+                continue
+            if progress > 0:
+                counts["started"] += 1
+    return counts
+
+
 # Books at least this many years old share the last age bucket
 MAX_AGE_YEARS = 10
 

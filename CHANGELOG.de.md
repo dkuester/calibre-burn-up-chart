@@ -2,6 +2,19 @@
 
 ### Hinzugefügt
 
+- **Bücher in Arbeit:** Mit einer Statusspalte zählt der
+  Statusleisten-Tooltip unter dem Anteil des SuB die Bücher, die gelesen
+  werden, pausiert oder angelesen sind, z. B. „In Arbeit: 5 · pausiert: 4 ·
+  angelesen: 6“. Vier neue, optionale Einstellungen: die Statusspalte
+  (Standard `#status`; leer schaltet die Zeile ab), die Statuswerte für „in
+  Arbeit“ und „pausiert“ (durch Kommas getrennt, Groß-/Kleinschreibung egal;
+  die Vorbelegung deckt Deutsch und Englisch ab) und eine Fortschrittsspalte
+  in Prozent (Standard `#reading_progress`). Angelesen heißt: nicht gelesen,
+  der Status ist keiner der beiden, aber der Fortschritt liegt über 0 % –
+  begonnen, ohne dass der Status es sagt. Aufzählungs-, Text- und
+  Spalten mit mehreren Werten funktionieren; eine fehlende oder anders
+  getypte Spalte lässt die Zeile einfach weg. Die Bücher zählen weiter zum
+  SuB.
 - **Kaufbremse:** Ist ein Kaufziel gesetzt, vergleicht der
   Statusleisten-Tooltip die in diesem Monat gekauften Bücher damit, neben
   den gelesenen: „Gekauft: 6 in diesem Monat · Ziel: 2 pro Monat (4

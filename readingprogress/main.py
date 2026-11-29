@@ -12,12 +12,17 @@ from calibre_plugins.readingprogress.chart_common import (
     all_colors_are_light_defaults,
 )
 from calibre_plugins.readingprogress.config_helpers import (
+    DEFAULT_PROGRESS_COLUMN,
+    DEFAULT_STATUS_COLUMN,
+    DEFAULT_STATUS_PAUSED,
+    DEFAULT_STATUS_READING,
     column_problems,
     custom_column_types,
     date_format,
     decimal_separator,
     describe_column_problems,
     migrate_legacy_keys,
+    parse_status_values,
 )
 from calibre_plugins.readingprogress.localization import _
 from qt.core import QIcon, QMenu, QPixmap, QTimer, QToolButton, pyqtSignal
@@ -42,6 +47,10 @@ def _setup_config():
     config.defaults['time_range'] = 'all'
     config.defaults['show_status_tbr'] = True
     config.defaults['show_month_goal'] = True
+    config.defaults['status_column'] = DEFAULT_STATUS_COLUMN
+    config.defaults['status_reading'] = DEFAULT_STATUS_READING
+    config.defaults['status_paused'] = DEFAULT_STATUS_PAUSED
+    config.defaults['progress_column'] = DEFAULT_PROGRESS_COLUMN
     # Series names counted as one series: list of lists, first displayed
     config.defaults['series_merge'] = []
     for color_key in DEFAULT_COLORS:
@@ -310,12 +319,31 @@ class ReadingProgressAction(InterfaceAction):
                     _decimal_separator()),
                 month_goal=bool(config['show_month_goal']),
                 buy_target=config['target_buy_rate'],
-                decimal_sep=_decimal_separator())
+                decimal_sep=_decimal_separator(),
+                reading=self._reading_status(db_api, read_column))
         except NoDataError:
             return empty_summary(_)
         except Exception:
             traceback.print_exc()
             return error_summary(_)
+
+    @staticmethod
+    def _reading_status(db_api, read_column):
+        """Counts of the books being read, paused and begun for the
+        tooltip, or ``None``: no status column set or usable. Never
+        raises – the rest of the tooltip must not depend on it."""
+        from calibre_plugins.readingprogress.export_reading_status import (
+            reading_status,
+        )
+        try:
+            return reading_status(
+                db_api, config['status_column'].strip(),
+                parse_status_values(config['status_reading']),
+                parse_status_values(config['status_paused']),
+                read_column, config['progress_column'].strip() or None)
+        except Exception:
+            traceback.print_exc()
+            return None
 
     # ------------------------------------------------------------------
     # Shared helpers

@@ -40,7 +40,7 @@ Python-Installation ist nicht nötig.
 | **Altersverteilung des SuB** | Ungelesene Bücher nach ganzen Jahren seit der Aufnahme; ein Klick auf einen Balken zeigt diese Bücher in calibre. |
 | **Angefangene Reihen** | Angefangene, aber nicht beendete Reihen mit Fortschritt, dem nächsten ungelesenen Band und wann zuletzt aus der Reihe gelesen wurde, liegengebliebene zuerst; zeigt den nächsten Band in calibre. |
 | **SuB nach Reihen** | Die 20 Reihen mit den meisten ungelesenen Büchern als Balken, mit ihrem Anteil am SuB; ein Klick auf einen Balken zeigt die ungelesenen Bücher der Reihe in calibre. |
-| **SuB in der Statusleiste** | Dauerhaft „SuB: 1652 ▲172“ mit der Veränderung gegenüber vor 12 Monaten; Tooltip mit gelesen/gesamt, Monatsziel, Meilenstein und Rekorden und nötigem Tempo, Klick öffnet das Burn-up-Chart. Abschaltbar. |
+| **SuB in der Statusleiste** | Dauerhaft „SuB: 1652 ▲172“ mit der Veränderung gegenüber vor 12 Monaten; Tooltip mit gelesen/gesamt, Büchern in Arbeit, Monatsziel, Meilenstein und Rekorden und nötigem Tempo, Klick öffnet das Burn-up-Chart. Abschaltbar. |
 | **Reihen zusammenfassen** | Eine Reihe unter mehreren Namen, z. B. mal auf Deutsch, mal auf Englisch gelesen (`Die Nebelgeborenen = Mistborn`), zählt in den Reihen-Auswertungen als eine; ein in einer Sprache gelesener Band gilt als gelesen. Gruppen aus der Datenqualität lassen sich mit einem Klick übernehmen. Die Seriennamen in calibre bleiben unverändert. |
 | **Bericht** | Speichert die Kennzahlen als Markdown oder als einzelne HTML-Seite mit Burn-up- und Raten-Chart, mit „Reading Goal“ auch mit Jahresziel. |
 | **Datenqualität** | Listet gelesene Bücher ohne Lesedatum oder mit Lesedatum vor der Aufnahme sowie Auffälligkeiten bei Reihen: eine Reihe unter mehreren Namen, doppelte Bandnummern und Lücken (ein früherer Band ungelesen, obwohl ein späterer gelesen ist), dazu Tage, die nach einem Sammel-Import aussehen (viele Bücher aus vielen Reihen und von vielen Autoren) und deren Aufnahmedatum vermutlich falsch ist. Zeigt die Bücher zum Korrigieren in der Bücherliste von calibre an. |
@@ -102,6 +102,12 @@ diesem Monat gelesenen Bücher mit dem besten Monat der letzten 24. Ist ein Kauf
 Zeile daneben die in diesem Monat gekauften Bücher damit, z. B. „Gekauft: 6 in
 diesem Monat · Ziel: 2 pro Monat (4 darüber)“.
 
+Hat die Bibliothek eine Statusspalte (z. B. „SuB“, „wird gelesen“, „pausiert“), zählt der Tooltip
+auch die Bücher in Arbeit, pausierte und *angelesene*, z. B. „In Arbeit: 5 · pausiert: 4 ·
+angelesen: 6“. Angelesen heißt: nicht gelesen, der Status ist keiner der beiden, aber die
+Fortschrittsspalte zeigt mehr als 0 % – begonnen, ohne dass der Status es sagt. Die Zeile zeigt
+nur Teile über 0, und die Bücher zählen weiter zum SuB.
+
 ## Einstellungen
 
 *Einstellungen → Erweitert → Erweiterungen → Reading Progress → Erweiterung anpassen*:
@@ -112,6 +118,9 @@ diesem Monat · Ziel: 2 pro Monat (4 darüber)“.
 | Sanfter Abbau (Faktor) | Anteil des SuB, der am Zieldatum übrig ist. `0.50` heißt: bis dahin halbiert. |
 | Prognoselinie anzeigen | Zeichnet die Prognoselinie mit Unsicherheitsband und Hinweis (standardmäßig an). |
 | SuB in der Statusleiste anzeigen | Zeigt den SuB der ganzen Bibliothek rechts in der Statusleiste von calibre (standardmäßig an). |
+| Statusspalte (optional) | Spalte mit dem Status eines Buchs (Aufzählung oder Text, Standard `#status`). Zählt die Bücher in Arbeit im Tooltip der Statusleiste; leer schaltet es ab. |
+| Werte für „in Arbeit“ / „pausiert“ | Die Statuswerte für „wird gelesen“ und „pausiert“, durch Kommas getrennt, Groß-/Kleinschreibung egal. Die Vorbelegung deckt Deutsch und Englisch ab. |
+| Fortschrittsspalte (optional) | Spalte mit dem Lesefortschritt in Prozent (Standard `#reading_progress`), für die Zahl „angelesen“; leer schaltet es ab. |
 | Monatsziel und Rekorde im Tooltip anzeigen | Ergänzt den Tooltip um das Monatsziel, die Abbau-Serie, den nächsten Meilenstein und die gelesenen Bücher im Vergleich zum Rekord (standardmäßig an). |
 | Farben | Farbe jeder Datenreihe und Referenzlinie. Leer heißt „dem Theme folgen“; *Farben auf Theme-Standard zurücksetzen* entfernt alle eigenen Farben. |
 | Benutzerdefinierte Spalte „gelesen“ / „zuletzt gelesen“ | Suchnamen der beiden Spalten, falls deine anders heißen. |

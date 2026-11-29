@@ -39,7 +39,7 @@ Python installation is needed.
 | **Age of the TBR** | Unread books by whole years since they were added; click a bar to show those books in calibre. |
 | **Started series** | Series begun but not finished, with progress, the next unread volume and when the series was last read, stalled ones first; shows the next volume in calibre. |
 | **TBR by series** | The 20 series with the most unread books as bars, with their share of the TBR; click a bar to show the series' unread books in calibre. |
-| **TBR in the status bar** | Permanently "TBR: 1652 ▲172" with the change against 12 months ago; tooltip with read/total, the monthly goal, milestone and records and the required pace, click opens the burn-up chart. Can be turned off. |
+| **TBR in the status bar** | Permanently "TBR: 1652 ▲172" with the change against 12 months ago; tooltip with read/total, books in progress, the monthly goal, milestone and records and the required pace, click opens the burn-up chart. Can be turned off. |
 | **Merge series names** | One series under several names, e.g. read partly in German and partly in English (`Die Nebelgeborenen = Mistborn`), counts as one in the series analyses; a volume read in one language counts as read. Groups from the data quality check can be taken over with one click. The series names in calibre stay unchanged. |
 | **Report** | Saves the key figures as Markdown or as a single HTML page with the burn-up and rate charts, plus the yearly goal with Reading Goal. |
 | **Data quality check** | Lists read books without a read date or read before being added, and series problems: one series under several names, duplicate volume numbers and gaps (an earlier volume unread although a later one is read), plus days that look like a bulk import (many books from many series and authors), whose date added is probably wrong. Shows the books in calibre's book list for fixing. |
@@ -99,6 +99,12 @@ books read this month with the best of the last 24 months. With a target purchas
 rate set, a line next to it compares the books bought this month with it,
 e.g. "Bought: 6 this month · target: 2 per month (4 over)".
 
+If the library has a status column (e.g. "TBR", "reading", "paused"), the tooltip also counts
+the books being read, paused and *started*, e.g. "In progress: 5 · paused: 4 · started: 6". A
+book counts as started if it is not read, its status is neither of the two and its progress
+column shows more than 0 % – begun without the status saying so. The line only appears for
+non-zero parts and the books are still counted in the TBR.
+
 ## Configuration
 
 *Preferences → Advanced → Plugins → Reading Progress → Customize plugin*:
@@ -109,6 +115,9 @@ e.g. "Bought: 6 this month · target: 2 per month (4 over)".
 | Gentle reduction (factor) | Share of the TBR left on the target date. `0.50` means the TBR is halved by then. |
 | Show forecast line | Draws the forecast line with its uncertainty band and note (on by default). |
 | Show the TBR in the status bar | Shows the whole library's TBR on the right of calibre's status bar (on by default). |
+| Status column (optional) | Column with the status of a book (enumeration or text, default `#status`). Counts the books in progress in the status-bar tooltip; empty turns it off. |
+| Values for "in progress" / "paused" | The status values that mean "being read" and "paused", comma separated, case does not matter. Defaults cover German and English. |
+| Progress column (optional) | Column with the reading progress in percent (default `#reading_progress`), for the "started" count; empty turns it off. |
 | Show the monthly goal and records in its tooltip | Adds the monthly goal, the reduction streak, the next milestone and the books read against the record to the tooltip (on by default). |
 | Colors | Color of each series and reference line. Empty means "follow the theme"; *Reset colors to theme defaults* clears all custom colors. |
 | Custom column "read" / "last read" | Lookup names of the two columns, if yours are named differently. |
