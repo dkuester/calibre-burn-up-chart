@@ -1,3 +1,18 @@
+## [Unveröffentlicht]
+
+### Geändert
+
+- **Prognoseband:** Das schattierte Unsicherheitsband ist jetzt 1,6-mal
+  so breit und enthält den tatsächlichen SuB damit wirklich in etwa
+  80 % der Fälle. Ein Rückblick über fünf Jahre (monatliche Prognosen
+  einer Bibliothek, 3, 6 und 12 Monate voraus) zeigte, dass das alte
+  Band ihn nur in etwa 65 % der Fälle enthielt: Die Prognosefehler
+  wachsen schneller, als das Band annahm, weil sich Kauf- und Leserate
+  selbst ändern. Prognoselinie und typischer Monat bleiben gleich; frühestes
+  und spätestes Datum für SuB = 0 rücken weiter auseinander. Der Faktor
+  heißt `BAND_CALIBRATION`; für verschiedene Zeiträume ergab der
+  Rückblick 1,25 bis 1,86.
+
 ## [1.9.0] – 2026-11-29
 
 ### Hinzugefügt

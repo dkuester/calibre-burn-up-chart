@@ -194,6 +194,16 @@ PURCHASE_WINDOW = 12
 # Months scanned for the zero dates of the band (100 years)
 FORECAST_HORIZON = 1200
 
+# The band of forecast_at() is multiplied by this factor. A backtest over
+# the five years before 1.10.0 (monthly forecasts from the owner's
+# library, 3, 6 and 12 months ahead, ~160 forecasts) showed that the
+# unscaled band held the actual TBR in only about 65 % of the cases, not
+# 80 %: the forecast errors grow faster than √(t + t²/n) because the
+# purchase and reading rates themselves drift. 1.6 is the pooled 80 %
+# quantile of the errors in units of the unscaled band; calibrated on
+# different periods it ranges from 1.25 to 1.86.
+BAND_CALIBRATION = 1.6
+
 # Statuses of robust_rates() and forecast_backlog()
 FORECAST_NONE = "none"
 FORECAST_PRELIMINARY = "preliminary"
@@ -291,9 +301,11 @@ def forecast_backlog(rows, rates=None, exclude=None):
     :func:`export_snapshots`) by ``slope`` = typical purchase rate −
     typical reading rate per month (:func:`robust_rates`; ``rates``
     defaults to :func:`compute_rates` of ``rows``). After ``t`` months
-    the band reaches ``± q · spread · √(t + t²/n)``: monthly noise plus
-    the uncertainty of a rate estimated from ``n`` months, with ``q``
-    from Student's t distribution – few months give a wide band.
+    the band reaches ``± c · q · spread · √(t + t²/n)``: monthly noise
+    plus the uncertainty of a rate estimated from ``n`` months, with
+    ``q`` from Student's t distribution – few months give a wide band –
+    and ``c`` = :data:`BAND_CALIBRATION`, which widens it to hold the
+    actual TBR in 80 % of the cases.
 
     :return: the :func:`robust_rates` dict plus ``ok`` (a forecast
         exists), ``slope`` (books per month), ``anchor`` (today),
@@ -335,7 +347,7 @@ def forecast_at(fc, months):
     """``(low, mid, high)`` TBR of forecast ``fc`` after ``months``
     months (not cut off at 0)."""
     mid = fc["start"] + fc["slope"] * months
-    width = fc["quantile"] * fc["spread"] * math.sqrt(
+    width = BAND_CALIBRATION * fc["quantile"] * fc["spread"] * math.sqrt(
         months + months * months / fc["months"])
     return mid - width, mid, mid + width
 

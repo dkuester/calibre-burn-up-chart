@@ -165,9 +165,20 @@ def test_forecast_band_brackets_the_line():
     assert fc['slope'] == -2
     assert fc['zero_early'] < fc['zero_date'] < fc['zero_late']
     low, mid, high = ers.forecast_at(fc, 12)
-    width = fc['quantile'] * fc['spread'] * math.sqrt(12 + 144 / 20)
+    width = (ers.BAND_CALIBRATION * fc['quantile'] * fc['spread']
+             * math.sqrt(12 + 144 / 20))
     assert mid == 100 - 24
     assert (low, high) == pytest.approx((mid - width, mid + width))
+
+
+def test_forecast_band_is_calibrated():
+    # The raw band is widened by BAND_CALIBRATION; the line is not.
+    fc = _fc([(2, r) for r in (2, 3, 4, 5, 6) * 4], 100)
+    low, mid, high = ers.forecast_at(fc, 12)
+    raw = fc['quantile'] * fc['spread'] * math.sqrt(12 + 144 / 20)
+    assert ers.BAND_CALIBRATION > 1
+    assert (high - low) / 2 == pytest.approx(ers.BAND_CALIBRATION * raw)
+    assert mid == 100 + fc['slope'] * 12
 
 
 def test_forecast_pessimistic_edge_never_reaches_zero():
