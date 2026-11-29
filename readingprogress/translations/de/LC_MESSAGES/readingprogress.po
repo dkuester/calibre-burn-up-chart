@@ -65,6 +65,15 @@ msgstr "Nächster Meilenstein: SuB {milestone} (noch {count})"
 msgid "Read: {count} this month · record ({months} months): {record}"
 msgstr "Gelesen: {count} in diesem Monat · Rekord ({months} Mon.): {record}"
 
+msgid "In progress: {count}"
+msgstr "In Arbeit: {count}"
+
+msgid "paused: {count}"
+msgstr "pausiert: {count}"
+
+msgid "started: {count}"
+msgstr "angelesen: {count}"
+
 msgid "Bought: {count} this month · target: {target} per month ({result})"
 msgstr "Gekauft: {count} in diesem Monat · Ziel: {target} pro Monat ({result})"
 
@@ -107,6 +116,30 @@ msgstr "Prognoselinie anzeigen"
 
 msgid "Show the TBR in the status bar"
 msgstr "SuB in der Statusleiste anzeigen"
+
+msgid "Status column (optional):"
+msgstr "Statusspalte (optional):"
+
+msgid "Column with the status of a book (an enumeration or text column, e.g. \"TBR\", \"reading\", \"paused\"). The tooltip of the status bar then counts the books in progress. Leave it empty to turn this off."
+msgstr "Spalte mit dem Status eines Buchs (eine Aufzählungs- oder Textspalte, z. B. „SuB“, „wird gelesen“, „pausiert“). Der Tooltip der Statusleiste zählt dann die Bücher in Arbeit. Leer lassen schaltet das ab."
+
+msgid "Values for \"in progress\":"
+msgstr "Werte für „in Arbeit“:"
+
+msgid "Status values that mean \"being read\", separated by commas. Upper and lower case do not matter."
+msgstr "Statuswerte, die „wird gelesen“ bedeuten, durch Kommas getrennt. Groß- und Kleinschreibung spielen keine Rolle."
+
+msgid "Values for \"paused\":"
+msgstr "Werte für „pausiert“:"
+
+msgid "Status values that mean \"paused\", separated by commas. Upper and lower case do not matter."
+msgstr "Statuswerte, die „pausiert“ bedeuten, durch Kommas getrennt. Groß- und Kleinschreibung spielen keine Rolle."
+
+msgid "Progress column (optional):"
+msgstr "Fortschrittsspalte (optional):"
+
+msgid "Column with the reading progress in percent. Books with a progress above 0 whose status is neither \"in progress\" nor \"paused\" are counted as \"started\". Leave it empty to turn this off."
+msgstr "Spalte mit dem Lesefortschritt in Prozent. Bücher mit einem Fortschritt über 0, deren Status weder „in Arbeit“ noch „pausiert“ ist, zählen als „angelesen“. Leer lassen schaltet das ab."
 
 msgid "Show the monthly goal and records in its tooltip"
 msgstr "Monatsziel und Rekorde in dessen Tooltip anzeigen"

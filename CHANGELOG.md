@@ -2,6 +2,17 @@
 
 ### Added
 
+- **Books in progress:** With a status column set, the status-bar
+  tooltip counts the books being read, paused and started below the share
+  of the TBR, e.g. "In progress: 5 · paused: 4 · started: 6". Four new
+  optional settings: the status column (default `#status`; empty turns the
+  line off), the status values that mean "in progress" and "paused" (comma
+  separated, case-insensitive; defaults cover German and English) and a
+  progress column in percent (default `#reading_progress`). A book is
+  "started" if it is not read, its status is neither of the two and its
+  progress is above 0 % – begun without the status saying so. Enumeration,
+  text and multi-valued columns work; a missing column or one of another
+  type simply leaves the line out. The books still count in the TBR.
 - **Purchase brake:** With a target purchase rate set, the status-bar
   tooltip compares the books bought this month with it, next to the books
   read: "Bought: 6 this month · target: 2 per month (4 over)" – or "(2

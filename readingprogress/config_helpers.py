@@ -78,6 +78,23 @@ DEFAULT_PAGES_COLUMN = "pages"
 PAGES_DATATYPES = ("int", "float")
 
 
+# Defaults of the optional reading-status settings: the column holding a
+# book's status, the values that mean "reading" and "paused" (comma
+# separated, case does not matter) and the column with the reading progress
+DEFAULT_STATUS_COLUMN = "#status"
+DEFAULT_STATUS_READING = "wird gelesen, currently reading, reading"
+DEFAULT_STATUS_PAUSED = "pausiert, paused, on hold"
+DEFAULT_PROGRESS_COLUMN = "#reading_progress"
+
+
+def parse_status_values(text):
+    """The set of values in a comma-separated ``text``, lower-cased and
+    stripped; empty entries are dropped. Calibre does not allow commas in
+    the values of an enumeration column, so a comma never splits one."""
+    return {part.strip().lower() for part in (text or "").split(",")
+            if part.strip()}
+
+
 def custom_column_types(db_api):
     """``{lookup name: datatype}`` of the library's custom columns."""
     fm = db_api.field_metadata
