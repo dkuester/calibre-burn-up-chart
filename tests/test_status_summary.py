@@ -131,9 +131,9 @@ def test_month_goal_lines_reached_and_missed():
     assert ss.month_goal_lines(GOAL_ROWS, _tr) == [
         'This month: −3 · monthly goal reached',
         'Last month: +8 · monthly goal missed',
+        'Read: 14 this month · record (24 months): 14',
         'Reduction streak: 1 month · record: 1',
-        'Next milestone: TBR 1600 (15 to go)',
-        'Read: 14 this month · record (24 months): 14']
+        'Next milestone: TBR 1600 (15 to go)']
 
 
 def test_month_goal_lines_counts_books_to_go():
@@ -158,8 +158,9 @@ def test_status_summary_adds_month_goal_only_when_asked():
     assert 'monthly goal' not in plain
     _text, tooltip = ss.status_summary(GOAL_ROWS, _tr, month_goal=True)
     lines = tooltip.split('\n')
-    assert lines[2:5] == ['This month: −3 · monthly goal reached',
+    assert lines[2:6] == ['This month: −3 · monthly goal reached',
                           'Last month: +8 · monthly goal missed',
+                          'Read: 14 this month · record (24 months): 14',
                           'Reduction streak: 1 month · record: 1']
     assert lines[0].startswith('2081 books')
     assert lines[-1] == HINT
@@ -269,20 +270,67 @@ def test_monthly_reads_window_leaves_out_old_months():
     assert len(past) == ss.RECORD_MONTHS and 40 not in past
 
 
-def test_record_lines():
+def test_read_and_milestone_lines():
     rows = _read_rows(0, 3, 4, 10, 12)
-    assert ss.record_lines(rows, _tr) == [
-        'Next milestone: TBR 50 (50 to go)',
+    assert ss.milestone_lines(rows, _tr) == [
+        'Next milestone: TBR 50 (50 to go)']
+    assert ss.read_lines(rows, _tr) == [
         'Read: 2 this month · record (24 months): 6']
 
 
-def test_record_lines_new_record_equals_this_month():
+def test_read_line_new_record_equals_this_month():
     rows = _read_rows(0, 3, 4, 10, 20)
-    assert ss.record_lines(rows, _tr)[1] == (
-        'Read: 10 this month · record (24 months): 10')
+    assert ss.read_lines(rows, _tr) == [
+        'Read: 10 this month · record (24 months): 10']
 
 
-def test_record_lines_without_reads_or_tbr():
-    assert ss.record_lines(_read_rows(0, 0, 0), _tr)[1:] == []
+def test_read_and_milestone_lines_without_reads_or_tbr():
+    assert ss.read_lines(_read_rows(0, 0, 0), _tr) == []
     rows = [(date(2026, 10, 31), 10, 10, 0), (date(2026, 11, 3), 10, 10, 0)]
-    assert ss.record_lines(rows, _tr) == []
+    assert ss.milestone_lines(rows, _tr) == []
+    assert ss.read_lines([(date(2026, 11, 3), 10, 2, 8)], _tr) == []
+
+
+# --- Purchase target ----------------------------------------------------
+
+def test_purchases_this_month():
+    assert ss.purchases_this_month(GOAL_ROWS) == 11      # 2081 − 2070
+    assert ss.purchases_this_month([(date(2026, 11, 3), 10, 2, 8)]) is None
+
+
+@pytest.mark.parametrize('target, expected', [
+    (2, 'Bought: 11 this month · target: 2 per month (9 over)'),
+    (11, 'Bought: 11 this month · target: 11 per month (on target)'),
+    (15, 'Bought: 11 this month · target: 15 per month (4 left)'),
+    (12.5, 'Bought: 11 this month · target: 12.5 per month (1.5 left)'),
+    (0, 'Bought: 11 this month · target: 0 per month (11 over)'),
+])
+def test_buy_lines(target, expected):
+    assert ss.buy_lines(GOAL_ROWS, _tr, target) == [expected]
+
+
+def test_buy_lines_decimal_separator():
+    assert ss.buy_lines(GOAL_ROWS, _tr, 12.5, ',') == [
+        'Bought: 11 this month · target: 12,5 per month (1,5 left)']
+
+
+def test_buy_lines_need_a_target_and_a_month_to_compare():
+    assert ss.buy_lines(GOAL_ROWS, _tr, None) == []
+    assert ss.buy_lines([(date(2026, 11, 3), 10, 2, 8)], _tr, 2) == []
+
+
+def test_month_goal_lines_put_purchases_below_the_reads():
+    lines = ss.month_goal_lines(GOAL_ROWS, _tr, buy_target=2)
+    assert lines[2:4] == [
+        'Read: 14 this month · record (24 months): 14',
+        'Bought: 11 this month · target: 2 per month (9 over)']
+    assert not any(x.startswith('Bought') for x in
+                   ss.month_goal_lines(GOAL_ROWS, _tr))
+
+
+def test_status_summary_passes_the_target_on():
+    _text, tooltip = ss.status_summary(GOAL_ROWS, _tr, month_goal=True,
+                                       buy_target=2, decimal_sep=',')
+    assert 'Bought: 11 this month · target: 2 per month (9 over)' in tooltip
+    _text, tooltip = ss.status_summary(GOAL_ROWS, _tr, buy_target=2)
+    assert 'Bought' not in tooltip           # goal lines are off

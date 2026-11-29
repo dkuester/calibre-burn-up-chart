@@ -2,6 +2,14 @@
 
 ### Added
 
+- **Purchase brake:** With a target purchase rate set, the status-bar
+  tooltip compares the books bought this month with it, next to the books
+  read: "Bought: 6 this month · target: 2 per month (4 over)" – or "(2
+  left)" while there is room, "(on target)" at the target. It uses the
+  existing target purchase rate from the settings, no new option; without
+  a target the line is left out. The lines for the monthly goal now read
+  this month's net, last month, books read, books bought, the reduction
+  streak and the next milestone, in that order.
 - **Milestone and record:** Two more lines in the status-bar tooltip.
   "Next milestone: TBR 1600 (15 to go)" names the next round TBR below
   today's (steps of 100 from a TBR of 500, of 50 from 100, of 10 below;

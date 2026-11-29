@@ -95,7 +95,9 @@ books as you add, reaches the goal. Below it, the reduction streak counts the
 months in a row in which the TBR fell (the current month counts once it is
 below 0), with your record. Two more lines name the next milestone (a round TBR
 below today's, in steps of 100) and how many books are to go, and compare the
-books read this month with the best of the last 24 months.
+books read this month with the best of the last 24 months. With a target purchase
+rate set, a line next to it compares the books bought this month with it,
+e.g. "Bought: 6 this month · target: 2 per month (4 over)".
 
 ## Configuration
 

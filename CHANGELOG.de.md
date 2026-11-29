@@ -2,6 +2,14 @@
 
 ### Hinzugefügt
 
+- **Kaufbremse:** Ist ein Kaufziel gesetzt, vergleicht der
+  Statusleisten-Tooltip die in diesem Monat gekauften Bücher damit, neben
+  den gelesenen: „Gekauft: 6 in diesem Monat · Ziel: 2 pro Monat (4
+  darüber)“ – oder „(noch 2 frei)“, solange noch Platz ist, „(im Soll)“ auf
+  dem Ziel. Sie nutzt das vorhandene Kaufziel aus den Einstellungen, keine
+  neue Option; ohne Ziel entfällt die Zeile. Die Zeilen zum Monatsziel
+  stehen jetzt in der Reihenfolge Netto dieses Monats, Vormonat,
+  gelesene Bücher, gekaufte Bücher, Abbau-Serie und nächster Meilenstein.
 - **Meilenstein und Rekord:** Zwei weitere Zeilen im Statusleisten-Tooltip.
   „Nächster Meilenstein: SuB 1600 (noch 15)“ nennt den nächsten runden SuB
   unter dem heutigen (100er-Schritte ab einem SuB von 500, 50er ab 100,
