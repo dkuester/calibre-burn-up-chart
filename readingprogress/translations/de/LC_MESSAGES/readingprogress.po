@@ -1165,3 +1165,61 @@ msgstr "Zusammengefasst als „{name}“"
 
 msgid "Counted as one series the next time the check runs."
 msgstr "Zählt ab der nächsten Prüfung als eine Reihe."
+
+# Forecast in hindsight (forecast_dialog.py)
+msgid "Forecast in hindsight"
+msgstr "Prognose im Rückblick"
+
+msgid "Not enough history yet to compare forecasts with what followed."
+msgstr "Noch nicht genug Verlauf, um Prognosen mit dem zu vergleichen, was danach kam."
+
+msgid "Hit rate: {rate} ({inside} of {total} forecasts)"
+msgstr "Trefferquote: {rate} ({inside} von {total} Prognosen)"
+
+msgid "Too few forecasts so far to judge the band (from {n} on)."
+msgstr "Noch zu wenige Prognosen, um das Band zu beurteilen (ab {n})."
+
+msgid "{h} months ahead: {rate}, mean error {error} books"
+msgstr "{h} Monate voraus: {rate}, mittlerer Fehler {error} Bücher"
+
+msgid "Forecast from"
+msgstr "Prognose vom"
+
+msgid "For"
+msgstr "Für"
+
+msgid "Band"
+msgstr "Band"
+
+msgid "Actual TBR"
+msgstr "Tatsächlicher SuB"
+
+msgid "Compared with band"
+msgstr "Im Vergleich zum Band"
+
+msgid "Source"
+msgstr "Quelle"
+
+msgid "recorded"
+msgstr "aufgezeichnet"
+
+msgid "calculated"
+msgstr "berechnet"
+
+msgid "below"
+msgstr "darunter"
+
+msgid "above"
+msgstr "darüber"
+
+msgid "inside"
+msgstr "im Band"
+
+msgid "The band was too narrow: the actual TBR was inside it less often than {share} % of the time. Treat the band as optimistic."
+msgstr "Das Band war zu schmal: Der tatsächliche SuB lag seltener als in {share} % der Fälle darin. Nimm das Band als optimistisch."
+
+msgid "The band was very wide: the actual TBR was inside it more often than {share} % of the time."
+msgstr "Das Band war sehr breit: Der tatsächliche SuB lag öfter als in {share} % der Fälle darin."
+
+msgid "Forecasts from earlier months are calculated afterwards from the monthly counts with today's method (a look back). Since this version the plugin also records the forecast of each month, which then replaces the calculated one. {recorded} of {total} comparisons are from recorded forecasts. Only forecasts for 3, 6 and 12 months ahead are compared; the band should hold the actual TBR {target} % of the time."
+msgstr "Prognosen früherer Monate werden nachträglich aus den Monatsständen mit dem heutigen Verfahren berechnet (ein Rückblick). Seit dieser Version zeichnet das Plugin außerdem die Prognose jedes Monats auf, die dann die berechnete ersetzt. {recorded} von {total} Vergleichen stammen aus aufgezeichneten Prognosen. Verglichen werden nur Prognosen für 3, 6 und 12 Monate voraus; das Band soll den tatsächlichen SuB in {target} % der Fälle halten."
