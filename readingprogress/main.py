@@ -25,6 +25,7 @@ from calibre_plugins.readingprogress.config_helpers import (
     parse_status_values,
 )
 from calibre_plugins.readingprogress.localization import _
+from calibre_plugins.readingprogress.usage_stats import record
 from qt.core import QIcon, QMenu, QPixmap, QTimer, QToolButton, pyqtSignal
 
 
@@ -51,6 +52,10 @@ def _setup_config():
     config.defaults['status_reading'] = DEFAULT_STATUS_READING
     config.defaults['status_paused'] = DEFAULT_STATUS_PAUSED
     config.defaults['progress_column'] = DEFAULT_PROGRESS_COLUMN
+    # Local counting of opened features: off unless the user turns it on,
+    # never sent anywhere (see usage_stats.py)
+    config.defaults['count_usage'] = False
+    config.defaults['usage_counts'] = {}
     # Series names counted as one series: list of lists, first displayed
     config.defaults['series_merge'] = []
     for color_key in DEFAULT_COLORS:
@@ -218,13 +223,34 @@ class ReadingProgressAction(InterfaceAction):
             print(f'ReadingProgress: PopupMode error: {e}')
 
     # ------------------------------------------------------------------
+    # Local usage counts
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _count(feature):
+        """Counts one opening of ``feature`` if the user turned counting
+        on (settings: "Count which features I use"). Only a number per
+        feature and month is kept, on this computer. Never raises."""
+        try:
+            if not config['count_usage']:
+                return
+            from datetime import date
+            config['usage_counts'] = record(
+                config['usage_counts'], feature, date.today())
+        except Exception:
+            traceback.print_exc()
+
+    def _status_clicked(self):
+        self._count('status_bar')
+        self.show_chart()
+
+    # ------------------------------------------------------------------
     # TBR in the status bar
     # ------------------------------------------------------------------
     def initialization_complete(self):
         try:
             button = QToolButton(self.gui.status_bar)
             button.setAutoRaise(True)
-            button.clicked.connect(self.show_chart)
+            button.clicked.connect(self._status_clicked)
             self.gui.status_bar.addPermanentWidget(button)
             self._status_button = button
             self._listen_to(self.gui.current_db)
@@ -429,6 +455,7 @@ class ReadingProgressAction(InterfaceAction):
     # Actions
     # ------------------------------------------------------------------
     def show_chart(self):
+        self._count('burn_up_chart')
         from calibre_plugins.readingprogress.chart_dialog import ChartDialog
         from calibre_plugins.readingprogress.export_reading_status import (
             export_snapshots,
@@ -456,6 +483,7 @@ class ReadingProgressAction(InterfaceAction):
                     target_buy_rate=config['target_buy_rate']).exec()
 
     def show_goal(self):
+        self._count('reading_goal')
         from datetime import date
 
         from calibre_plugins.readingprogress.goal_dialog import YearGoalDialog
@@ -477,6 +505,7 @@ class ReadingProgressAction(InterfaceAction):
                        on_show=self._show_in_library).exec()
 
     def show_delay(self):
+        self._count('delay')
         from calibre_plugins.readingprogress.delay_dialog import DelayChartDialog
         from calibre_plugins.readingprogress.export_reading_status import (
             compute_reading_time,
@@ -511,6 +540,7 @@ class ReadingProgressAction(InterfaceAction):
             on_show=self._show_in_library).exec()
 
     def show_rates(self):
+        self._count('rates')
         from calibre_plugins.readingprogress.export_reading_status import (
             compute_rates,
             export_snapshots,
@@ -534,6 +564,7 @@ class ReadingProgressAction(InterfaceAction):
             target=target, adherence=adherence).exec()
 
     def show_years(self):
+        self._count('books_per_year')
         from calibre_plugins.readingprogress.export_reading_status import (
             compute_rates,
             export_snapshots,
@@ -565,6 +596,7 @@ class ReadingProgressAction(InterfaceAction):
                         on_show=self._show_in_library).exec()
 
     def show_quality(self):
+        self._count('quality')
         from calibre_plugins.readingprogress.export_reading_status import (
             find_date_problems,
         )
@@ -616,6 +648,7 @@ class ReadingProgressAction(InterfaceAction):
                                                   names)
 
     def show_age(self):
+        self._count('age')
         from calibre_plugins.readingprogress.age_dialog import AgeChartDialog
         from calibre_plugins.readingprogress.export_reading_status import (
             MAX_AGE_YEARS,
@@ -643,6 +676,7 @@ class ReadingProgressAction(InterfaceAction):
                        on_show=self._show_in_library).exec()
 
     def show_started(self):
+        self._count('started_series')
         from calibre_plugins.readingprogress.series import (
             collect_series,
             merge_series,
@@ -670,6 +704,7 @@ class ReadingProgressAction(InterfaceAction):
                             on_show=self._show_in_library).exec()
 
     def show_series_backlog(self):
+        self._count('series_backlog')
         from calibre_plugins.readingprogress.export_reading_status import (
             backlog_ages,
         )
@@ -703,6 +738,7 @@ class ReadingProgressAction(InterfaceAction):
                             on_show=self._show_in_library).exec()
 
     def save_report(self):
+        self._count('report')
         from datetime import date
 
         from calibre.gui2 import choose_save_file

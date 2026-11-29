@@ -2,6 +2,21 @@
 
 ### Hinzugefügt
 
+- **Lokale Nutzungszähler (standardmäßig aus):** Eine neue Einstellung,
+  „Zählen, welche Funktionen ich nutze (bleibt auf diesem Computer)“.
+  Eingeschaltet zählt das Plugin, wie oft jede Menü-Funktion geöffnet wird –
+  Burn-up-Chart (und wie oft über die Schaltfläche der Statusleiste),
+  Leseziel, Zeit zwischen Kauf und Lesen, Kaufrate vs. Leserate, Bücher
+  pro Jahr, Alter des SuB, Angefangene Reihen, SuB nach Reihen,
+  Datenqualität und Bericht –, pro Kalendermonat für die letzten 12 Monate,
+  und behält nur diese Zahlen auf diesem Computer. Nichts wird irgendwohin
+  gesendet, das Plugin hat keine Telemetrie; es werden keine Titel, Autoren,
+  Spaltennamen, Zahlen aus der Bibliothek, Pfade, Geräte, Uhrzeiten oder
+  Kennungen gespeichert. „Nutzung anzeigen…“ zeigt alles Gespeicherte als
+  reinen Text, mit „Kopieren“ (zum Einfügen in ein GitHub-Issue, wenn du es
+  teilen möchtest) und „Zähler zurücksetzen“. Ausschalten beendet das Zählen;
+  die Zahlen bleiben, bis sie zurückgesetzt werden. Das README hat einen
+  neuen Abschnitt „Datenschutz“.
 - **Bücher pro Jahr:** Ein neuer Dialog („Bücher pro Jahr“ im
   Plugin-Menü) mit einem Balken pro Kalenderjahr für die gelesenen Bücher.
   Der Teil eines Balkens, dessen Lesedatum nur geschätzt ist – das Buch hat

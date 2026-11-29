@@ -126,6 +126,7 @@ months and belongs to the monthly-goal setting.
 | Status column (optional) | Column with the status of a book (enumeration or text, default `#status`). Counts the books in progress in the status-bar tooltip; empty turns it off. |
 | Values for "in progress" / "paused" | The status values that mean "being read" and "paused", comma separated, case does not matter. Defaults cover German and English. |
 | Progress column (optional) | Column with the reading progress in percent (default `#reading_progress`), for the "started" count; empty turns it off. |
+| Count which features I use | Off by default. Counts how often each feature is opened (per month, last 12 months) and keeps only these numbers on this computer – see [Privacy](#privacy). "Show usage…" shows, copies and deletes them. |
 | Show the monthly goal and records in its tooltip | Adds the monthly goal, the reduction streak, the next milestone and the books read against the record to the tooltip (on by default). |
 | Colors | Color of each series and reference line. Empty means "follow the theme"; *Reset colors to theme defaults* clears all custom colors. |
 | Custom column "read" / "last read" | Lookup names of the two columns, if yours are named differently. |
@@ -219,6 +220,20 @@ The plugin follows [Semantic Versioning](https://semver.org/). The version is th
 4. CI builds `ReadingProgress-<version>.zip` and publishes the release.
 
 </details>
+
+## Privacy
+
+The plugin sends nothing anywhere: it opens no connection of its own and has no
+telemetry. One optional setting, **Count which features I use**, is off by default.
+When you turn it on, the plugin counts on your computer how often each of its menu
+features is opened, per calendar month for the last 12 months, and keeps only those
+numbers in its calibre settings. It keeps no titles, authors, column names, figures
+from your library (such as the size of the TBR), paths, devices, times of day or
+identifiers. **Show usage…** in the settings shows everything that is kept as plain
+text, which you can copy – for example to paste it into a GitHub issue if you want to
+tell the maintainer which features you use – and delete. Turning the setting off stops
+the counting; the numbers stay until you delete them there. They live in the plugin's
+settings file, `plugins/readingprogress.json` in calibre's configuration folder.
 
 ## Support
 

@@ -129,6 +129,7 @@ Wert zeigt sie früher. Er braucht drei volle Monate und gehört zur Einstellung
 | Statusspalte (optional) | Spalte mit dem Status eines Buchs (Aufzählung oder Text, Standard `#status`). Zählt die Bücher in Arbeit im Tooltip der Statusleiste; leer schaltet es ab. |
 | Werte für „in Arbeit“ / „pausiert“ | Die Statuswerte für „wird gelesen“ und „pausiert“, durch Kommas getrennt, Groß-/Kleinschreibung egal. Die Vorbelegung deckt Deutsch und Englisch ab. |
 | Fortschrittsspalte (optional) | Spalte mit dem Lesefortschritt in Prozent (Standard `#reading_progress`), für die Zahl „angelesen“; leer schaltet es ab. |
+| Zählen, welche Funktionen ich nutze | Standardmäßig aus. Zählt, wie oft jede Funktion geöffnet wird (pro Monat, letzte 12 Monate), und behält nur diese Zahlen auf diesem Computer – siehe [Datenschutz](#datenschutz). „Nutzung anzeigen…“ zeigt, kopiert und löscht sie. |
 | Monatsziel und Rekorde im Tooltip anzeigen | Ergänzt den Tooltip um das Monatsziel, die Abbau-Serie, den nächsten Meilenstein und die gelesenen Bücher im Vergleich zum Rekord (standardmäßig an). |
 | Farben | Farbe jeder Datenreihe und Referenzlinie. Leer heißt „dem Theme folgen“; *Farben auf Theme-Standard zurücksetzen* entfernt alle eigenen Farben. |
 | Benutzerdefinierte Spalte „gelesen“ / „zuletzt gelesen“ | Suchnamen der beiden Spalten, falls deine anders heißen. |
@@ -223,6 +224,22 @@ Tupel `__version__` in `readingprogress/__init__.py`.
 4. Die CI baut `ReadingProgress-<version>.zip` und veröffentlicht das Release.
 
 </details>
+
+## Datenschutz
+
+Das Plugin sendet nichts irgendwohin: Es baut keine eigene Verbindung auf und hat
+keine Telemetrie. Eine optionale Einstellung, **Zählen, welche Funktionen ich nutze**,
+ist standardmäßig aus. Wenn du sie einschaltest, zählt das Plugin auf deinem Computer,
+wie oft jede seiner Menü-Funktionen geöffnet wird, pro Kalendermonat für die letzten
+12 Monate, und behält nur diese Zahlen in seinen calibre-Einstellungen. Es speichert
+keine Titel, Autoren, Spaltennamen, Zahlen aus deiner Bibliothek (wie die Größe des
+SuB), Pfade, Geräte, Uhrzeiten oder Kennungen. **Nutzung anzeigen…** in den
+Einstellungen zeigt alles, was gespeichert ist, als reinen Text, den du kopieren
+kannst – zum Beispiel um ihn in ein GitHub-Issue einzufügen, wenn du dem
+Maintainer sagen möchtest, welche Funktionen du nutzt – und löschen. Ausschalten
+beendet das Zählen; die Zahlen bleiben, bis du sie dort löschst. Sie liegen in der
+Einstellungsdatei des Plugins, `plugins/readingprogress.json` im Konfigurationsordner
+von calibre.
 
 ## Support
 

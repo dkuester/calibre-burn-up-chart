@@ -93,6 +93,22 @@ class ConfigWidget(QWidget):
         self.month_goal_check.setChecked(bool(config['show_month_goal']))
         layout.addRow(self.month_goal_check)
 
+        # --- Local usage counts: off by default, never sent anywhere ---
+        self.count_usage_check = QCheckBox(_(
+            'Count which features I use (stays on this computer)'))
+        self.count_usage_check.setChecked(bool(config['count_usage']))
+        self.count_usage_check.setToolTip(_(
+            'Off by default. When on, the plugin counts how often each of '
+            'its features is opened, per month for the last 12 months, and '
+            'keeps only those numbers on this computer: no titles, no '
+            'library data, nothing is sent anywhere. "Show usage…" shows '
+            'all of it and can copy or delete it. Turning this off stops '
+            'the counting; the numbers stay until you delete them there.'))
+        layout.addRow(self.count_usage_check)
+        self.usage_btn = QPushButton(_('Show usage…'))
+        self.usage_btn.clicked.connect(self._show_usage)
+        layout.addRow(self.usage_btn)
+
         # --- Colors (keys come from chart_common.DEFAULT_COLORS) ---
         self._color_buttons = {}
         self._color_modified = {key: False for key in DEFAULT_COLORS}
@@ -258,6 +274,7 @@ class ConfigWidget(QWidget):
         config['show_forecast'] = bool(self.forecast_check.isChecked())
         config['show_status_tbr'] = bool(self.status_tbr_check.isChecked())
         config['show_month_goal'] = bool(self.month_goal_check.isChecked())
+        config['count_usage'] = bool(self.count_usage_check.isChecked())
         for key, btn in self._color_buttons.items():
             config[f'color_{key}'] = (
                 btn.text() if self._color_modified[key] else ''
@@ -284,6 +301,10 @@ class ConfigWidget(QWidget):
         self._warn_about_columns()
         self._refresh_status_tbr()
         self._warn_about_series_groups(groups)
+
+    def _show_usage(self):
+        from calibre_plugins.readingprogress.usage_dialog import UsageDialog
+        UsageDialog(self).exec()
 
     @staticmethod
     def _refresh_status_tbr():

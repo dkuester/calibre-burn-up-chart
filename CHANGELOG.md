@@ -2,6 +2,19 @@
 
 ### Added
 
+- **Local usage counts (off by default):** A new setting, "Count which
+  features I use (stays on this computer)". When on, the plugin counts how
+  often each menu feature is opened – burn-up chart (and how often via the
+  status-bar button), reading goal, time between purchase and reading, purchase
+  rate vs. reading rate, books per year, age of the TBR, started series, TBR by
+  series, data quality check and report – per calendar month for the last 12
+  months, and keeps only those numbers on this computer. Nothing is sent
+  anywhere and the plugin has no telemetry; no titles, authors, column
+  names, figures from the library, paths, devices, times of day or identifiers
+  are kept. "Show usage…" shows everything that is kept as plain text, with
+  "Copy" (to paste into a GitHub issue if you want to share it) and "Reset
+  counts". Turning the setting off stops the counting; the numbers stay until
+  they are reset. The README has a new "Privacy" section.
 - **Books per year:** A new dialog ("Books per year" in the plugin menu)
   with one bar per calendar year for the books read. The part of a bar whose
   read date is only estimated – the book has no last-read date, so the
