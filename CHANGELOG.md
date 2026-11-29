@@ -1,3 +1,17 @@
+## [Unreleased]
+
+### Changed
+
+- **Forecast band:** The shaded uncertainty band is now 1.6 times as
+  wide, so it really holds the actual TBR in about 80 % of the cases. A
+  backtest over five years (monthly forecasts of one library, 3, 6 and
+  12 months ahead) showed that the old band held it in only about 65 %
+  of the cases: the forecast errors grow faster than the band assumed,
+  because the purchase and reading rates themselves change. The forecast
+  line and the typical month are unchanged; the earliest and latest date
+  for TBR = 0 move further apart. The factor is `BAND_CALIBRATION`; for
+  different periods the backtest gave 1.25 to 1.86.
+
 ## [1.9.0] – 2026-11-29
 
 ### Added
