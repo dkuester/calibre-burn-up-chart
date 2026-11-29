@@ -867,8 +867,8 @@ msgstr "{read} Bücher/Monat lesen (Kaufen bleibt bei {added}) oder höchstens {
 msgid "read {read} books/month (buying stays at {added}) or buy nothing and still read {reduction} books/month"
 msgstr "{read} Bücher/Monat lesen (Kaufen bleibt bei {added}) oder nichts mehr kaufen und trotzdem {reduction} Bücher/Monat lesen"
 
-msgid "The purchase and reading rates are a typical month: the trimmed mean of the last {months} full months, without the 20 % highest and lowest months, so bulk imports barely count."
-msgstr "Kauf- und Leserate sind ein typischer Monat: das getrimmte Mittel der letzten {months} vollen Monate, ohne die 20 % höchsten und niedrigsten Monate, damit Sammel-Importe kaum zählen."
+msgid "The purchase and reading rates are a typical month: the capped mean of the last {months} full months, where the 10 % highest and lowest months count only as much as their neighbours, so bulk imports barely count."
+msgstr "Kauf- und Leserate sind ein typischer Monat: das begrenzte Mittel der letzten {months} vollen Monate, wobei die 10 % höchsten und niedrigsten Monate nur so viel zählen wie ihre Nachbarn, damit Sammel-Importe kaum zählen."
 
 msgid "Currently that is {added} bought / {read} read per month."
 msgstr "Aktuell sind das {added} gekauft / {read} gelesen pro Monat."
@@ -924,8 +924,8 @@ msgstr " Bücher/Monat"
 msgid "Required pace (TBR = {tbr})"
 msgstr "Nötiges Tempo (SuB = {tbr})"
 
-msgid "Required pace at the typical purchase rate ({added}) and reading rate ({read}) per month: mean of the last {months} full months without the 20 % highest and lowest months, so bulk imports barely count. The forecast uses the same rates."
-msgstr "Nötiges Tempo bei der typischen Kaufrate ({added}) und Leserate ({read}) pro Monat: Mittel der letzten {months} vollen Monate ohne die 20 % höchsten und niedrigsten Monate, damit Sammel-Importe kaum zählen. Die Prognose nutzt dieselben Raten."
+msgid "Required pace at the typical purchase rate ({added}) and reading rate ({read}) per month: mean of the last {months} full months, where the 10 % highest and lowest months count only as much as their neighbours, so bulk imports barely count. The forecast uses the same rates."
+msgstr "Nötiges Tempo bei der typischen Kaufrate ({added}) und Leserate ({read}) pro Monat: Mittel der letzten {months} vollen Monate, wobei die 10 % höchsten und niedrigsten Monate nur so viel zählen wie ihre Nachbarn, damit Sammel-Importe kaum zählen. Die Prognose nutzt dieselben Raten."
 
 # Yearly reading goal (data of the Reading Goal plugin)
 msgid "Reading goal"

@@ -20,12 +20,3 @@ lesen) und sehen, wann die Prognose nach unten zeigt und wann der SuB 0
 erreicht. Die Tabelle zum nötigen Tempo beantwortet die umgekehrte
 Frage; Prognose und Tempo-Berechnung gibt es schon, es fehlen die
 Eingabe und die Berechnung, wann die Linie kippt. Aufwand: mittel.
-
-### Begrenztes Mittel für die Prognose *(optional)*
-
-Die höchsten und niedrigsten Monate des typischen Monats an ihren
-Nachbarn begrenzen, statt sie wegzulassen. Ein Rückblick-Test
-(`tools/backtest_forecast.py`) ergab etwa 8 % weniger Fehler nach 12
-Monaten und weniger Verzerrung, aber der Gewinn ist klein, und
-`BAND_CALIBRATION` müsste neu kalibriert werden. Lohnt sich nur zusammen
-mit anderer Arbeit an der Prognose. Aufwand: klein.

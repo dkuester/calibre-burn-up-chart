@@ -20,12 +20,3 @@ see when the forecast turns downward and when the TBR would reach 0. The
 required-pace table answers the reverse question; the forecast and
 required-pace code exist, what is missing is the input and the
 calculation of when the line turns. Effort: medium.
-
-### Capped mean for the forecast *(optional)*
-
-Cap the highest and lowest months of the typical month at their
-neighbours instead of dropping them. A back-test
-(`tools/backtest_forecast.py`) found about 8 % less error after 12 months
-and less bias, but the gain is small and `BAND_CALIBRATION` would have to
-be calibrated again. Worth doing only together with other work on the
-forecast. Effort: small.

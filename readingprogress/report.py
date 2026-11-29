@@ -151,9 +151,9 @@ def pace_help(rates, tr, decimal_sep='.'):
     calculated, for the burn-up chart's info button. ``rates`` is the
     ``export_reading_status.robust_rates()`` dict."""
     parts = [tr("The purchase and reading rates are a typical month: the "
-                "trimmed mean of the last {months} full months, without "
-                "the 20 % highest and lowest months, so bulk imports "
-                "barely count.").format(months=rates.get('months', 24))]
+                "capped mean of the last {months} full months, where the "
+                "10 % highest and lowest months count only as much as "
+                "their neighbours, so bulk imports barely count.").format(months=rates.get('months', 24))]
     if rates.get('added') is not None and rates.get('read') is not None:
         parts.append(tr("Currently that is {added} bought / {read} read "
                         "per month.").format(
@@ -601,8 +601,9 @@ def build_sections(data, tr, date_format, decimal_sep='.'):
     else:
         note = tr("Required pace at the typical purchase rate ({added}) "
                   "and reading rate ({read}) per month: mean of the last "
-                  "{months} full months without the 20 % highest and "
-                  "lowest months, so bulk imports barely count. The "
+                  "{months} full months, where the 10 % highest and "
+                  "lowest months count only as much as their "
+                  "neighbours, so bulk imports barely count. The "
                   "forecast uses the same rates.").format(
             added=pace_number(pace['added_rate'], decimal_sep),
             read=pace_number(pace['read_rate'], decimal_sep),
