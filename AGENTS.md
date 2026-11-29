@@ -34,6 +34,12 @@ Calibre danach neu starten. Das Plugin wird nicht hot-reloaded.
   nicht im Release-ZIP, nicht im Coverage-Gate, aber getestet
   (`tests/test_backtest_tool.py`).
 
+- `tests/test_dialog_renderer_calls.py` liest die Dialog-Quellen mit `ast` und
+  prüft, dass jeder Aufruf auf einen Renderer aus `chart_dialog.py`
+  (`self._annotation.draw_…` usw.) eine Methode trifft, die es gibt. Die
+  Dialoge sind ohne Qt nicht importierbar; so fällt eine entfernte Methode auf
+  (der Jahresziel-Dialog war von 1.8.0 bis 1.9.1 deshalb kaputt).
+
 ## Dateien nicht anfassen
 
 - `.DS_Store` – macOS-Systemdatei
