@@ -308,7 +308,9 @@ class ReadingProgressAction(InterfaceAction):
                 rows, _, pace_tooltip_lines(
                     goals, config['target_buy_rate'], _,
                     _decimal_separator()),
-                month_goal=bool(config['show_month_goal']))
+                month_goal=bool(config['show_month_goal']),
+                buy_target=config['target_buy_rate'],
+                decimal_sep=_decimal_separator())
         except NoDataError:
             return empty_summary(_)
         except Exception:

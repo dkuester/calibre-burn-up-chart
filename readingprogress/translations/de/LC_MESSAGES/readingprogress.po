@@ -65,6 +65,15 @@ msgstr "Nächster Meilenstein: SuB {milestone} (noch {count})"
 msgid "Read: {count} this month · record ({months} months): {record}"
 msgstr "Gelesen: {count} in diesem Monat · Rekord ({months} Mon.): {record}"
 
+msgid "Bought: {count} this month · target: {target} per month ({result})"
+msgstr "Gekauft: {count} in diesem Monat · Ziel: {target} pro Monat ({result})"
+
+msgid "{diff} over"
+msgstr "{diff} darüber"
+
+msgid "{diff} left"
+msgstr "noch {diff} frei"
+
 msgid "{count} month"
 msgstr "{count} Monat"
 

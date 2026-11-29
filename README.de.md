@@ -98,7 +98,9 @@ zählt die Abbau-Serie die Monate in Folge, in denen der SuB gesunken ist (der
 laufende Monat zählt, sobald er unter 0 liegt), mit deinem Rekord. Zwei weitere
 Zeilen nennen den nächsten Meilenstein (ein runder SuB unter dem heutigen, in
 100er-Schritten) mit der Zahl der noch fehlenden Bücher und vergleichen die in
-diesem Monat gelesenen Bücher mit dem besten Monat der letzten 24.
+diesem Monat gelesenen Bücher mit dem besten Monat der letzten 24. Ist ein Kaufziel gesetzt, vergleicht eine
+Zeile daneben die in diesem Monat gekauften Bücher damit, z. B. „Gekauft: 6 in
+diesem Monat · Ziel: 2 pro Monat (4 darüber)“.
 
 ## Einstellungen
 

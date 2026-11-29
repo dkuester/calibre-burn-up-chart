@@ -166,10 +166,12 @@ def _months(tr, count):
     return tr("{count} months").format(count=count)
 
 
-def month_goal_lines(rows, tr):
+def month_goal_lines(rows, tr, buy_target=None, decimal_sep='.'):
     """Tooltip lines for the monthly goal "read at least as many books as
-    you add" (net change of the TBR ≤ 0): this month and last month, and
-    the reduction streak once there is one or a record to beat."""
+    you add" (net change of the TBR ≤ 0): this month and last month, the
+    books read and – with a ``buy_target`` – bought this month, the
+    reduction streak once there is one or a record to beat, and the next
+    TBR milestone."""
     current, previous = month_nets(rows)
     lines = []
     if current is not None:
@@ -183,42 +185,82 @@ def month_goal_lines(rows, tr):
         lines.append(tr("Last month: {net} · monthly goal {result}").format(
             net=_signed(previous),
             result=tr("reached") if previous <= 0 else tr("missed")))
+    lines.extend(read_lines(rows, tr))
+    lines.extend(buy_lines(rows, tr, buy_target, decimal_sep))
     streak, record = reduction_streak(rows)
     if record:
         lines.append(tr("Reduction streak: {streak} · record: {record}")
                      .format(streak=_months(tr, streak), record=record))
-    return lines + record_lines(rows, tr)
+    lines.extend(milestone_lines(rows, tr))
+    return lines
 
 
-def record_lines(rows, tr):
-    """Tooltip lines for the next TBR milestone and for the books read
-    this month against the best month of the last
-    :data:`RECORD_MONTHS` months (the current month counts too)."""
-    lines = []
+def milestone_lines(rows, tr):
+    """The line for the next TBR milestone (see :func:`milestone`)."""
     goal = milestone(rows[-1][3])
-    if goal is not None:
-        lines.append(tr("Next milestone: TBR {milestone} ({count} to go)")
-                     .format(milestone=goal[0], count=goal[1]))
+    if goal is None:
+        return []
+    return [tr("Next milestone: TBR {milestone} ({count} to go)").format(
+        milestone=goal[0], count=goal[1])]
+
+
+def read_lines(rows, tr):
+    """The line for the books read this month against the best month of
+    the last :data:`RECORD_MONTHS` months (the current month counts too);
+    none while nothing has been read."""
     current, past = monthly_reads(rows)
     record = max(past + [current] if current is not None else past,
                  default=0)
-    if current is not None and record:
-        lines.append(tr("Read: {count} this month · record ({months} "
-                        "months): {record}").format(
-            count=current, months=RECORD_MONTHS, record=record))
-    return lines
+    if current is None or not record:
+        return []
+    return [tr("Read: {count} this month · record ({months} months): "
+               "{record}").format(count=current, months=RECORD_MONTHS,
+                                  record=record)]
+
+
+def purchases_this_month(rows):
+    """Books added in the current month so far, or ``None`` if the
+    library has no snapshot before this month to compare with."""
+    start = _value_at(rows, _months_back(rows[-1][0], 1), 1)
+    return None if start is None else rows[-1][1] - start
+
+
+def _number(value, decimal_sep):
+    return '{:g}'.format(value).replace('.', decimal_sep)
+
+
+def buy_lines(rows, tr, target, decimal_sep='.'):
+    """The line for the books bought this month against the monthly
+    purchase ``target``; none without a target or a month to compare."""
+    count = purchases_this_month(rows)
+    if target is None or count is None:
+        return []
+    if count > target:
+        result = tr("{diff} over").format(
+            diff=_number(count - target, decimal_sep))
+    elif count == target:
+        result = tr("on target")
+    else:
+        result = tr("{diff} left").format(
+            diff=_number(target - count, decimal_sep))
+    return [tr("Bought: {count} this month · target: {target} per month "
+               "({result})").format(count=count,
+                                    target=_number(target, decimal_sep),
+                                    result=result)]
 
 
 def _hint(tr):
     return tr("Whole library · click to open the burn-up chart")
 
 
-def status_summary(rows, tr, pace_lines=(), month_goal=False):
+def status_summary(rows, tr, pace_lines=(), month_goal=False,
+                   buy_target=None, decimal_sep='.'):
     """``(text, tooltip)`` for the snapshots ``rows`` (see
     :func:`backlog_trend`). ``pace_lines`` are the required-pace
     sentences of the burn-up chart, appended to the tooltip;
     ``month_goal`` adds the monthly-goal lines (:func:`month_goal_lines`)
-    after the share of the TBR."""
+    after the share of the TBR; ``buy_target`` (books per month, or
+    ``None``) adds the purchase line to them."""
     _day, total, read, backlog = rows[-1]
     text = tr("TBR: {backlog}").format(backlog=backlog)
     lines = [tr("{total} books, {read} of them read ({percent} %)").format(
@@ -226,7 +268,7 @@ def status_summary(rows, tr, pace_lines=(), month_goal=False):
         tr("TBR: {backlog} ({percent} % of the library)").format(
             backlog=backlog, percent=_share(backlog, total))]
     if month_goal:
-        lines.extend(month_goal_lines(rows, tr))
+        lines.extend(month_goal_lines(rows, tr, buy_target, decimal_sep))
     trend = backlog_trend(rows)
     if trend is not None:
         then, change = trend
