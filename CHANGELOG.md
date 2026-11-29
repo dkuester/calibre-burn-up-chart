@@ -1,5 +1,14 @@
 ## [Unreleased]
 
+### Changed
+
+- **More compact status-bar tooltip:** With everything on, the tooltip had
+  grown to about thirteen lines. Related lines are now one: this and last
+  month's goal ("This month: −3 (goal reached) · last month: +8 (goal
+  missed)"), and the books read and bought this month ("Read this month: 9
+  (24-month record: 16) · Bought: 6 (target 2: 4 over)"). Two lines fewer
+  and nothing dropped; the settings are unchanged.
+
 ### Added
 
 - **Reading speed in the purchase-rate chart:** The header of "Purchase

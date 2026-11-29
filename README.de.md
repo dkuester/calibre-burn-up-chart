@@ -93,16 +93,16 @@ Der Knopf in der Werkzeugleiste öffnet ein Menü mit fünf Charts (sechs mit �
 Rechts in der Statusleiste steht dauerhaft der SuB, z. B. „SuB: 1652 ▲172“
 (Pfeil: Veränderung gegenüber vor 12 Monaten). Der Tooltip nennt
 gelesen/gesamt und das nötige Tempo, ein Klick öffnet das Burn-up-Chart.
-Dazu kommt das Monatsziel: die Netto-Änderung des SuB in diesem und im
-letzten Monat (SuB heute minus SuB am Ende des Vormonats). Höchstens 0, also
-mindestens so viele Bücher lesen, wie dazukommen, erreicht das Ziel. Darunter
-zählt die Abbau-Serie die Monate in Folge, in denen der SuB gesunken ist (der
-laufende Monat zählt, sobald er unter 0 liegt), mit deinem Rekord. Zwei weitere
-Zeilen nennen den nächsten Meilenstein (ein runder SuB unter dem heutigen, in
-100er-Schritten) mit der Zahl der noch fehlenden Bücher und vergleichen die in
-diesem Monat gelesenen Bücher mit dem besten Monat der letzten 24. Ist ein Kaufziel gesetzt, vergleicht eine
-Zeile daneben die in diesem Monat gekauften Bücher damit, z. B. „Gekauft: 6 in
-diesem Monat · Ziel: 2 pro Monat (4 darüber)“.
+Dazu kommt das Monatsziel in einer Zeile, z. B. „Dieser Monat: −3 (Ziel erreicht) ·
+Vormonat: +8 (Ziel verfehlt)“: die Netto-Änderung des SuB (SuB heute minus SuB am
+Ende des Vormonats). Höchstens 0, also mindestens so viele Bücher lesen, wie
+dazukommen, erreicht das Ziel. Eine zweite Zeile vergleicht die in diesem Monat
+gelesenen Bücher mit dem besten Monat der letzten 24 und, wenn ein Kaufziel gesetzt
+ist, die gekauften Bücher damit, z. B. „Diesen Monat gelesen: 9 (24-Monats-Rekord:
+16) · Gekauft: 6 (Ziel 2: 4 darüber)“. Darunter zählt die Abbau-Serie die Monate in
+Folge, in denen der SuB gesunken ist (der laufende Monat zählt, sobald er unter 0
+liegt), mit deinem Rekord, und der nächste Meilenstein (ein runder SuB unter dem
+heutigen, in 100er-Schritten) nennt die Zahl der noch fehlenden Bücher.
 
 Hat die Bibliothek eine Statusspalte (z. B. „SuB“, „wird gelesen“, „pausiert“), zählt der Tooltip
 auch die Bücher in Arbeit, pausierte und *angelesene*, z. B. „In Arbeit: 5 · pausiert: 4 ·

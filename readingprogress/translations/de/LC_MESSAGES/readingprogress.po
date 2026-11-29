@@ -47,23 +47,32 @@ msgstr "{total} Bücher, davon {read} gelesen ({percent} %)"
 msgid "TBR: {backlog} ({percent} % of the library)"
 msgstr "SuB: {backlog} ({percent} % der Bibliothek)"
 
-msgid "This month: {net} · monthly goal reached"
-msgstr "Dieser Monat: {net} · Monatsziel erreicht"
+msgid "This month: {net} ({status})"
+msgstr "Dieser Monat: {net} ({status})"
 
-msgid "This month: {net} · {count} to go"
-msgstr "Dieser Monat: {net} · noch {count} bis zum Ziel"
+msgid "{count} to go"
+msgstr "noch {count} bis zum Ziel"
 
-msgid "Last month: {net} · monthly goal {result}"
-msgstr "Vormonat: {net} · Monatsziel {result}"
+msgid "last month: {net} ({result})"
+msgstr "Vormonat: {net} ({result})"
+
+msgid "goal missed"
+msgstr "Ziel verfehlt"
+
+msgid "Read this month: {count} ({months}-month record: {record})"
+msgstr "Diesen Monat gelesen: {count} ({months}-Monats-Rekord: {record})"
+
+msgid "Bought this month: {count} (target {target}: {result})"
+msgstr "Diesen Monat gekauft: {count} (Ziel {target}: {result})"
+
+msgid "Bought: {count} (target {target}: {result})"
+msgstr "Gekauft: {count} (Ziel {target}: {result})"
 
 msgid "Reduction streak: {streak} · record: {record}"
 msgstr "Abbau-Serie: {streak} · Rekord: {record}"
 
 msgid "Next milestone: TBR {milestone} ({count} to go)"
 msgstr "Nächster Meilenstein: SuB {milestone} (noch {count})"
-
-msgid "Read: {count} this month · record ({months} months): {record}"
-msgstr "Gelesen: {count} in diesem Monat · Rekord ({months} Mon.): {record}"
 
 msgid "In progress: {count}"
 msgstr "In Arbeit: {count}"
@@ -73,9 +82,6 @@ msgstr "pausiert: {count}"
 
 msgid "started: {count}"
 msgstr "angelesen: {count}"
-
-msgid "Bought: {count} this month · target: {target} per month ({result})"
-msgstr "Gekauft: {count} in diesem Monat · Ziel: {target} pro Monat ({result})"
 
 msgid "{diff} over"
 msgstr "{diff} darüber"
@@ -88,12 +94,6 @@ msgstr "{count} Monat"
 
 msgid "{count} months"
 msgstr "{count} Monate"
-
-msgid "reached"
-msgstr "erreicht"
-
-msgid "missed"
-msgstr "verfehlt"
 
 msgid "Last {months} months: {trend} per month (typical)"
 msgstr "Letzte {months} Monate: {trend} pro Monat (typisch)"

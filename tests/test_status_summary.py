@@ -129,22 +129,30 @@ def test_month_nets_gap_uses_last_older_snapshot():
 
 def test_month_goal_lines_reached_and_missed():
     assert ss.month_goal_lines(GOAL_ROWS, _tr) == [
-        'This month: −3 · monthly goal reached',
-        'Last month: +8 · monthly goal missed',
-        'Read: 14 this month · record (24 months): 14',
+        'This month: −3 (goal reached) · last month: +8 (goal missed)',
+        'Read this month: 14 (24-month record: 14)',
         'Reduction streak: 1 month · record: 1',
         'Next milestone: TBR 1600 (15 to go)']
 
 
 def test_month_goal_lines_counts_books_to_go():
     rows = GOAL_ROWS[:3] + [(date(2026, 11, 27), 2090, 458, 1622)]
-    assert ss.month_goal_lines(rows, _tr)[0] == 'This month: +4 · 4 to go'
+    assert ss.month_goal_lines(rows, _tr)[0] == (
+        'This month: +4 (4 to go) · last month: +8 (goal missed)')
 
 
 def test_month_goal_lines_even_counts_as_reached():
     rows = GOAL_ROWS[:3] + [(date(2026, 11, 27), 2070, 452, 1618)]
     assert ss.month_goal_lines(rows, _tr)[0] == (
-        'This month: ±0 · monthly goal reached')
+        'This month: ±0 (goal reached) · last month: +8 (goal missed)')
+
+
+def test_goal_line_leaves_out_what_cannot_be_compared():
+    # only one month of history: no last month to name
+    rows = [(date(2026, 10, 31), 10, 8, 2), (date(2026, 11, 3), 12, 8, 4)]
+    assert ss.goal_lines(rows, _tr) == ['This month: +2 (2 to go)']
+    # younger than a month: nothing
+    assert ss.goal_lines([(date(2026, 11, 3), 10, 2, 8)], _tr) == []
 
 
 def test_month_goal_lines_young_library_has_none():
@@ -155,13 +163,13 @@ def test_month_goal_lines_young_library_has_none():
 
 def test_status_summary_adds_month_goal_only_when_asked():
     _text, plain = ss.status_summary(GOAL_ROWS, _tr)
-    assert 'monthly goal' not in plain
+    assert 'goal' not in plain
     _text, tooltip = ss.status_summary(GOAL_ROWS, _tr, month_goal=True)
     lines = tooltip.split('\n')
-    assert lines[2:6] == ['This month: −3 · monthly goal reached',
-                          'Last month: +8 · monthly goal missed',
-                          'Read: 14 this month · record (24 months): 14',
-                          'Reduction streak: 1 month · record: 1']
+    assert lines[2:5] == [
+        'This month: −3 (goal reached) · last month: +8 (goal missed)',
+        'Read this month: 14 (24-month record: 14)',
+        'Reduction streak: 1 month · record: 1']
     assert lines[0].startswith('2081 books')
     assert lines[-1] == HINT
 
@@ -274,21 +282,21 @@ def test_read_and_milestone_lines():
     rows = _read_rows(0, 3, 4, 10, 12)
     assert ss.milestone_lines(rows, _tr) == [
         'Next milestone: TBR 50 (50 to go)']
-    assert ss.read_lines(rows, _tr) == [
-        'Read: 2 this month · record (24 months): 6']
+    assert ss.read_text(rows, _tr) == (
+        'Read this month: 2 (24-month record: 6)')
 
 
-def test_read_line_new_record_equals_this_month():
+def test_read_text_new_record_equals_this_month():
     rows = _read_rows(0, 3, 4, 10, 20)
-    assert ss.read_lines(rows, _tr) == [
-        'Read: 10 this month · record (24 months): 10']
+    assert ss.read_text(rows, _tr) == (
+        'Read this month: 10 (24-month record: 10)')
 
 
-def test_read_and_milestone_lines_without_reads_or_tbr():
-    assert ss.read_lines(_read_rows(0, 0, 0), _tr) == []
+def test_read_text_and_milestone_without_reads_or_tbr():
+    assert ss.read_text(_read_rows(0, 0, 0), _tr) is None
     rows = [(date(2026, 10, 31), 10, 10, 0), (date(2026, 11, 3), 10, 10, 0)]
     assert ss.milestone_lines(rows, _tr) == []
-    assert ss.read_lines([(date(2026, 11, 3), 10, 2, 8)], _tr) == []
+    assert ss.read_text([(date(2026, 11, 3), 10, 2, 8)], _tr) is None
 
 
 # --- Purchase target ----------------------------------------------------
@@ -299,39 +307,48 @@ def test_purchases_this_month():
 
 
 @pytest.mark.parametrize('target, expected', [
-    (2, 'Bought: 11 this month · target: 2 per month (9 over)'),
-    (11, 'Bought: 11 this month · target: 11 per month (on target)'),
-    (15, 'Bought: 11 this month · target: 15 per month (4 left)'),
-    (12.5, 'Bought: 11 this month · target: 12.5 per month (1.5 left)'),
-    (0, 'Bought: 11 this month · target: 0 per month (11 over)'),
+    (2, 'Bought this month: 11 (target 2: 9 over)'),
+    (11, 'Bought this month: 11 (target 11: on target)'),
+    (15, 'Bought this month: 11 (target 15: 4 left)'),
+    (12.5, 'Bought this month: 11 (target 12.5: 1.5 left)'),
+    (0, 'Bought this month: 11 (target 0: 11 over)'),
 ])
-def test_buy_lines(target, expected):
-    assert ss.buy_lines(GOAL_ROWS, _tr, target) == [expected]
+def test_buy_text(target, expected):
+    assert ss.buy_text(GOAL_ROWS, _tr, target, first=True) == expected
+    # not at the start of the line, "this month" is said by the first part
+    assert ss.buy_text(GOAL_ROWS, _tr, target) == expected.replace(
+        'Bought this month:', 'Bought:')
 
 
-def test_buy_lines_decimal_separator():
-    assert ss.buy_lines(GOAL_ROWS, _tr, 12.5, ',') == [
-        'Bought: 11 this month · target: 12,5 per month (1,5 left)']
+def test_buy_text_decimal_separator():
+    assert ss.buy_text(GOAL_ROWS, _tr, 12.5, ',') == (
+        'Bought: 11 (target 12,5: 1,5 left)')
 
 
-def test_buy_lines_need_a_target_and_a_month_to_compare():
-    assert ss.buy_lines(GOAL_ROWS, _tr, None) == []
-    assert ss.buy_lines([(date(2026, 11, 3), 10, 2, 8)], _tr, 2) == []
+def test_buy_text_needs_a_target_and_a_month_to_compare():
+    assert ss.buy_text(GOAL_ROWS, _tr, None) is None
+    assert ss.buy_text([(date(2026, 11, 3), 10, 2, 8)], _tr, 2) is None
 
 
-def test_month_goal_lines_put_purchases_below_the_reads():
+def test_activity_line_joins_the_reads_and_the_purchases():
     lines = ss.month_goal_lines(GOAL_ROWS, _tr, buy_target=2)
-    assert lines[2:4] == [
-        'Read: 14 this month · record (24 months): 14',
-        'Bought: 11 this month · target: 2 per month (9 over)']
-    assert not any(x.startswith('Bought') for x in
-                   ss.month_goal_lines(GOAL_ROWS, _tr))
+    assert lines[1] == ('Read this month: 14 (24-month record: 14) · '
+                        'Bought: 11 (target 2: 9 over)')
+    assert not any('Bought' in x for x in ss.month_goal_lines(GOAL_ROWS, _tr))
+
+
+def test_activity_line_with_only_purchases_or_nothing():
+    # nothing read yet: the purchases start the line and say "this month"
+    rows = [(date(2026, 10, 31), 10, 0, 10), (date(2026, 11, 10), 15, 0, 15)]
+    assert ss.activity_lines(rows, _tr, 2) == [
+        'Bought this month: 5 (target 2: 3 over)']
+    assert ss.activity_lines(rows, _tr) == []
 
 
 def test_status_summary_passes_the_target_on():
     _text, tooltip = ss.status_summary(GOAL_ROWS, _tr, month_goal=True,
                                        buy_target=2, decimal_sep=',')
-    assert 'Bought: 11 this month · target: 2 per month (9 over)' in tooltip
+    assert 'Bought: 11 (target 2: 9 over)' in tooltip
     _text, tooltip = ss.status_summary(GOAL_ROWS, _tr, buy_target=2)
     assert 'Bought' not in tooltip           # goal lines are off
 
