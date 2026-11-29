@@ -486,8 +486,26 @@ msgstr "Datenqualität prüfen"
 msgid "Data quality"
 msgstr "Datenqualität"
 
-msgid "All read books have a usable read date, and no series problems or bulk imports were found."
-msgstr "Alle gelesenen Bücher haben ein brauchbares Lesedatum, und es gibt weder Auffälligkeiten bei den Reihen noch Sammel-Importe."
+msgid "All read books have a usable read date, and no series problems, bulk imports or status problems were found."
+msgstr "Alle gelesenen Bücher haben ein brauchbares Lesedatum, und es gibt weder Auffälligkeiten bei den Reihen noch Sammel-Importe noch Probleme beim Status."
+
+msgid "Read, but status says reading"
+msgstr "Gelesen, Status sagt in Arbeit"
+
+msgid "Begun, status does not say so"
+msgstr "Angelesen, Status sagt es nicht"
+
+msgid "Reading, but no progress"
+msgstr "In Arbeit, aber kein Fortschritt"
+
+msgid "<b>{count} books whose status does not fit:</b> {read} marked as read but with the status \"in progress\" or \"paused\", {started} begun without a matching status, {noprogress} \"in progress\" without any progress."
+msgstr "<b>{count} Bücher, deren Status nicht passt:</b> {read} als gelesen markiert, aber mit dem Status „in Arbeit“ oder „pausiert“, {started} angelesen ohne passenden Status, {noprogress} „in Arbeit“ ohne jeden Fortschritt."
+
+msgid "Begun without a matching status: not read and a progress above 0 %, but the status is neither \"in progress\" nor \"paused\" – the books the status-bar tooltip counts as \"started\". \"In progress\" without progress is harmless if the progress has simply not been synced yet; a paused book without progress is not listed. Double-click a book to show it in calibre."
+msgstr "Angelesen ohne passenden Status: nicht gelesen und ein Fortschritt über 0 %, aber der Status ist weder „in Arbeit“ noch „pausiert“ – die Bücher, die der Tooltip der Statusleiste als „angelesen“ zählt. „In Arbeit“ ohne Fortschritt ist harmlos, wenn der Fortschritt nur noch nicht synchronisiert wurde; ein pausiertes Buch ohne Fortschritt wird nicht aufgeführt. Doppelklick auf ein Buch zeigt es in calibre."
+
+msgid "Book ID"
+msgstr "Buch-ID"
 
 msgid "No read date"
 msgstr "Kein Lesedatum"

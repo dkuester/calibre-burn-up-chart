@@ -30,6 +30,16 @@
   thousands so that it does not look more exact than it is. Without page
   counts, or without a reading speed, the parts that do not apply are left
   out.
+- **Status check in the data quality dialog:** With a status column set,
+  "Check data quality" gets a "Status" tab for books whose status does not
+  fit: marked as read but with the status "in progress" or "paused"; begun
+  (progress above 0 %) without a matching status – the books the tooltip counts
+  as "started"; and "in progress" without any progress (a paused book without
+  progress is not listed, pausing before starting is plausible). It uses the
+  status column, the status values and the progress column of the settings;
+  without a progress column only the first check runs. Sortable, double-click
+  shows the book in calibre, "Show all in calibre" and "Save as CSV…" work as on
+  the other tabs. The message for a clean library now mentions status problems.
 - **Local usage counts (off by default):** A new setting, "Count which
   features I use (stays on this computer)". When on, the plugin counts how
   often each menu feature is opened – burn-up chart (and how often via the
