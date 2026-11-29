@@ -151,6 +151,23 @@ python3 -m venv .venv
 CI runs ruff and pytest (Python 3.10 and 3.12) on every push to `main` and
 every pull request.
 
+**Back-testing the forecast.** `tools/backtest_forecast.py` re-checks the forecast
+against a library's own history: every month end of the last five years is treated
+as "today", the forecast made from the data up to then is compared with the TBR that
+really followed (3, 6 and 12 months ahead) for the plugin's method and a few
+alternatives, and the forecast band is checked against its 80 % target. It prints
+the factor the data suggest for `BAND_CALIBRATION` in `export_reading_status.py`, which
+comes from this kind of run, so it is worth repeating once a year. It needs only the
+monthly snapshots (counts, no book data) as CSV, which the standalone export writes:
+
+```bash
+calibre-debug -e readingprogress/export_reading_status.py       # writes /tmp/readingprogress_log.csv
+.venv/bin/python tools/backtest_forecast.py /tmp/readingprogress_log.csv --years 5
+```
+
+Neighbouring forecasts overlap, so differences of a few books between methods are
+noise. The tool is not part of the release zip.
+
 <details>
 <summary><strong>Project structure</strong></summary>
 
@@ -180,6 +197,7 @@ readingprogress/
 ├── images/icon.png
 └── translations/de/LC_MESSAGES/readingprogress.{po,mo}
 tests/                       # pytest suite
+tools/backtest_forecast.py   # forecast back-test (development only, see below)
 make_icon.py                 # draws images/icon.png (needs matplotlib, development only)
 ```
 
