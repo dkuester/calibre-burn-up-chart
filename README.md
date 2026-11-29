@@ -91,7 +91,9 @@ The right of the status bar permanently shows the TBR, e.g. "TBR: 1652 ▲172"
 required pace; a click opens the burn-up chart. It also shows the monthly
 goal: this month's and last month's net change of the TBR (TBR today minus
 TBR at the end of the month before). At most 0, i.e. reading at least as many
-books as you add, reaches the goal.
+books as you add, reaches the goal. Below it, the reduction streak counts the
+months in a row in which the TBR fell (the current month counts once it is
+below 0), with your record.
 
 ## Configuration
 

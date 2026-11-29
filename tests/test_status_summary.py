@@ -129,7 +129,8 @@ def test_month_nets_gap_uses_last_older_snapshot():
 def test_month_goal_lines_reached_and_missed():
     assert ss.month_goal_lines(GOAL_ROWS, _tr) == [
         'This month: −3 · monthly goal reached',
-        'Last month: +8 · monthly goal missed']
+        'Last month: +8 · monthly goal missed',
+        'Reduction streak: 1 month · record: 1']
 
 
 def test_month_goal_lines_counts_books_to_go():
@@ -152,7 +153,67 @@ def test_status_summary_adds_month_goal_only_when_asked():
     assert 'monthly goal' not in plain
     _text, tooltip = ss.status_summary(GOAL_ROWS, _tr, month_goal=True)
     lines = tooltip.split('\n')
-    assert lines[2:4] == ['This month: −3 · monthly goal reached',
-                          'Last month: +8 · monthly goal missed']
+    assert lines[2:5] == ['This month: −3 · monthly goal reached',
+                          'Last month: +8 · monthly goal missed',
+                          'Reduction streak: 1 month · record: 1']
     assert lines[0].startswith('2081 books')
     assert lines[-1] == HINT
+
+
+# --- Reduction streak ---------------------------------------------------
+
+def _month_rows(*backlogs, today=date(2026, 11, 15)):
+    """One snapshot per month end, oldest first, the last one ``today``;
+    ``backlogs`` are the TBR values, so the first month has no net."""
+    rows = []
+    n = len(backlogs)
+    for i, backlog in enumerate(backlogs):
+        day = ss._months_back(today, n - 1 - i)
+        rows.append((today if i == n - 1 else day, 100 + backlog, 0, backlog))
+    return rows
+
+
+def test_net_series():
+    # first month: no earlier snapshot, so no net
+    assert ss.net_series(_month_rows(50, 48, 55, 40)) == [-2, 7, -15]
+    assert ss.net_series([(date(2026, 11, 3), 10, 2, 8)]) == []
+
+
+def test_streak_counts_months_in_a_row_with_current_month():
+    rows = _month_rows(50, 49, 45, 40, 38)         # four falling months
+    assert ss.reduction_streak(rows) == (4, 4)
+
+
+def test_streak_current_month_does_not_break_a_run():
+    # The current month is still level or up: the run so far stays alive.
+    assert ss.reduction_streak(_month_rows(50, 49, 45, 45)) == (2, 2)
+    assert ss.reduction_streak(_month_rows(50, 49, 45, 47)) == (2, 2)
+
+
+def test_streak_level_month_ends_the_run():
+    # 50 → 49 → 49 (level) → 47 → 46: runs of 1 and 2.
+    assert ss.reduction_streak(_month_rows(50, 49, 49, 47, 46)) == (2, 2)
+    assert ss.reduction_streak(_month_rows(50, 49, 49, 47, 47, 48)) == (0, 1)
+
+
+def test_streak_record_survives_a_broken_run():
+    rows = _month_rows(60, 58, 56, 54, 60, 59)
+    assert ss.reduction_streak(rows) == (1, 3)
+
+
+def test_streak_month_without_events_ends_the_run():
+    rows = [(date(2026, 8, 31), 100, 0, 50), (date(2026, 9, 30), 100, 0, 48),
+            (date(2026, 11, 15), 100, 0, 46)]       # nothing in October
+    assert ss.reduction_streak(rows) == (1, 1)      # Nov falls; Oct is level
+
+
+def test_streak_young_library_and_no_falls():
+    assert ss.reduction_streak([(date(2026, 11, 3), 10, 2, 8)]) == (0, 0)
+    assert ss.reduction_streak(_month_rows(50, 51, 52)) == (0, 0)
+
+
+def test_streak_line_shows_plural_and_zero():
+    lines = ss.month_goal_lines(_month_rows(60, 58, 56, 59, 61), _tr)
+    assert lines[-1] == 'Reduction streak: 0 months · record: 2'
+    lines = ss.month_goal_lines(_month_rows(60, 58, 56, 54), _tr)
+    assert lines[-1] == 'Reduction streak: 3 months · record: 3'
