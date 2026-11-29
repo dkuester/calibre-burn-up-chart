@@ -80,9 +80,59 @@ def month_nets(rows):
     return current, previous
 
 
+def net_series(rows):
+    """Net TBR change of every month from the first snapshot's month to
+    the current one, oldest first; months without an earlier snapshot to
+    compare with are left out. The last entry is the current month."""
+    today = rows[-1][0]
+    nets = []
+    first = rows[0][0].replace(day=1)
+    day = first
+    while (day.year, day.month) <= (today.year, today.month):
+        start = _backlog_at(rows, _months_back(day, 1))
+        if start is not None:
+            nets.append(_backlog_at(rows, _months_back(day, 0)) - start)
+        day = _months_back(day, -1).replace(day=1)
+    return nets
+
+
+def reduction_streak(rows):
+    """Months in a row in which the TBR fell, and the longest such run.
+
+    A month counts if its net change (:func:`net_series`) is below 0, so
+    a month in which the TBR only stayed level – or in which nothing
+    happened – ends the run. The current month counts once it is below 0
+    and does not end a run while it is not (it is not over yet).
+
+    :return: ``(streak, record)``; the record is never below the streak.
+    """
+    nets = net_series(rows)
+    if not nets:
+        return 0, 0
+    record = run = 0
+    for net in nets:
+        run = run + 1 if net < 0 else 0
+        record = max(record, run)
+    streak = 0
+    for net in reversed(nets[:-1]):
+        if net >= 0:
+            break
+        streak += 1
+    if nets[-1] < 0:
+        streak += 1
+    return streak, max(record, streak)
+
+
+def _months(tr, count):
+    if count == 1:
+        return tr("{count} month").format(count=count)
+    return tr("{count} months").format(count=count)
+
+
 def month_goal_lines(rows, tr):
     """Tooltip lines for the monthly goal "read at least as many books as
-    you add" (net change of the TBR ≤ 0): this month and last month."""
+    you add" (net change of the TBR ≤ 0): this month and last month, and
+    the reduction streak once there is one or a record to beat."""
     current, previous = month_nets(rows)
     lines = []
     if current is not None:
@@ -96,6 +146,10 @@ def month_goal_lines(rows, tr):
         lines.append(tr("Last month: {net} · monthly goal {result}").format(
             net=_signed(previous),
             result=tr("reached") if previous <= 0 else tr("missed")))
+    streak, record = reduction_streak(rows)
+    if record:
+        lines.append(tr("Reduction streak: {streak} · record: {record}")
+                     .format(streak=_months(tr, streak), record=record))
     return lines
 
 

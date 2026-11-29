@@ -2,6 +2,14 @@
 
 ### Hinzugefügt
 
+- **Abbau-Serie:** Unter dem Monatsziel zeigt der Statusleisten-Tooltip,
+  wie viele Monate in Folge der SuB gesunken ist, und deinen Rekord, z. B.
+  „Abbau-Serie: 1 Monat · Rekord: 2“. Ein Monat zählt, wenn der SuB am
+  Monatsende unter dem des Vormonats liegt; ein Monat, in dem er nur gleich
+  blieb – oder in dem nichts passierte –, beendet die Serie. Der laufende
+  Monat zählt, sobald er unter 0 liegt, und beendet keine Serie, solange
+  er es nicht tut. Die Zeile erscheint, sobald es eine Serie oder einen
+  Rekord gibt; die Einstellung für das Monatsziel blendet sie ebenfalls aus.
 - **Monatsziel in der Statusleiste:** Der Tooltip des SuB in der
   Statusleiste zeigt jetzt, wie dieser und der letzte Monat gelaufen
   sind: die Netto-Änderung des SuB (SuB heute minus SuB am Ende des

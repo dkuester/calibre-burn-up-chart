@@ -56,6 +56,15 @@ msgstr "Dieser Monat: {net} · noch {count} bis zum Ziel"
 msgid "Last month: {net} · monthly goal {result}"
 msgstr "Vormonat: {net} · Monatsziel {result}"
 
+msgid "Reduction streak: {streak} · record: {record}"
+msgstr "Abbau-Serie: {streak} · Rekord: {record}"
+
+msgid "{count} month"
+msgstr "{count} Monat"
+
+msgid "{count} months"
+msgstr "{count} Monate"
+
 msgid "reached"
 msgstr "erreicht"
 

@@ -2,6 +2,14 @@
 
 ### Added
 
+- **Reduction streak:** Below the monthly goal, the status-bar tooltip
+  shows how many months in a row the TBR fell, and your record, e.g.
+  "Reduction streak: 1 month · record: 2". A month counts if its TBR at
+  the month end is below the month before; a month in which it only
+  stayed level – or in which nothing happened – ends the run. The
+  current month counts once it is below 0 and does not end a run while
+  it is not. The line appears once there is a streak or a record; the
+  setting for the monthly goal turns it off too.
 - **Monthly goal in the status bar:** The tooltip of the TBR in the
   status bar now shows how this month and last month went: the net change
   of the TBR (TBR today minus TBR at the end of the month before), e.g.

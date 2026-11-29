@@ -91,6 +91,11 @@ Der Knopf in der Werkzeugleiste öffnet ein Menü mit fünf Charts (sechs mit �
 Rechts in der Statusleiste steht dauerhaft der SuB, z. B. „SuB: 1652 ▲172“
 (Pfeil: Veränderung gegenüber vor 12 Monaten). Der Tooltip nennt
 gelesen/gesamt und das nötige Tempo, ein Klick öffnet das Burn-up-Chart.
+Dazu kommt das Monatsziel: die Netto-Änderung des SuB in diesem und im
+letzten Monat (SuB heute minus SuB am Ende des Vormonats). Höchstens 0, also
+mindestens so viele Bücher lesen, wie dazukommen, erreicht das Ziel. Darunter
+zählt die Abbau-Serie die Monate in Folge, in denen der SuB gesunken ist (der
+laufende Monat zählt, sobald er unter 0 liegt), mit deinem Rekord.
 
 ## Einstellungen
 
