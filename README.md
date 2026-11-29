@@ -91,15 +91,15 @@ The toolbar button opens a menu with five charts (six with Reading Goal), the st
 The right of the status bar permanently shows the TBR, e.g. "TBR: 1652 ▲172"
 (arrow: change against 12 months ago). The tooltip gives read/total and the
 required pace; a click opens the burn-up chart. It also shows the monthly
-goal: this month's and last month's net change of the TBR (TBR today minus
-TBR at the end of the month before). At most 0, i.e. reading at least as many
-books as you add, reaches the goal. Below it, the reduction streak counts the
-months in a row in which the TBR fell (the current month counts once it is
-below 0), with your record. Two more lines name the next milestone (a round TBR
-below today's, in steps of 100) and how many books are to go, and compare the
-books read this month with the best of the last 24 months. With a target purchase
-rate set, a line next to it compares the books bought this month with it,
-e.g. "Bought: 6 this month · target: 2 per month (4 over)".
+goal in one line, e.g. "This month: −3 (goal reached) · last month: +8 (goal
+missed)": the net change of the TBR (TBR today minus TBR at the end of the month
+before). At most 0, i.e. reading at least as many books as you add, reaches the
+goal. A second line compares the books read this month with the best month of the
+last 24 and, with a target purchase rate set, the books bought with it, e.g.
+"Read this month: 9 (24-month record: 16) · Bought: 6 (target 2: 4 over)". Below
+that, the reduction streak counts the months in a row in which the TBR fell (the
+current month counts once it is below 0), with your record, and the next milestone
+(a round TBR below today's, in steps of 100) says how many books are to go.
 
 If the library has a status column (e.g. "TBR", "reading", "paused"), the tooltip also counts
 the books being read, paused and *started*, e.g. "In progress: 5 · paused: 4 · started: 6". A

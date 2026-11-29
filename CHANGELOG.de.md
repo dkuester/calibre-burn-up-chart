@@ -1,5 +1,15 @@
 ## [Unveröffentlicht]
 
+### Geändert
+
+- **Kompakterer Statusleisten-Tooltip:** Mit allem eingeschaltet war der
+  Tooltip auf etwa dreizehn Zeilen gewachsen. Zusammengehörige Zeilen sind
+  jetzt eine: das Ziel dieses und des letzten Monats („Dieser Monat: −3
+  (Ziel erreicht) · Vormonat: +8 (Ziel verfehlt)“) und die in diesem Monat
+  gelesenen und gekauften Bücher („Diesen Monat gelesen: 9
+  (24-Monats-Rekord: 16) · Gekauft: 6 (Ziel 2: 4 darüber)“). Zwei Zeilen
+  weniger, nichts weggelassen; die Einstellungen bleiben.
+
 ### Hinzugefügt
 
 - **Lesetempo im Kaufraten-Chart:** Die Kopfzeile von „Kaufrate vs.

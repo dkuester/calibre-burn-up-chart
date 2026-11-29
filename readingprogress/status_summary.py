@@ -185,31 +185,50 @@ def _months(tr, count):
 
 def month_goal_lines(rows, tr, buy_target=None, decimal_sep='.'):
     """Tooltip lines for the monthly goal "read at least as many books as
-    you add" (net change of the TBR ≤ 0): this month and last month, the
-    books read and – with a ``buy_target`` – bought this month, the
-    reduction streak once there is one or a record to beat, and the next
-    TBR milestone."""
-    current, previous = month_nets(rows)
-    lines = []
-    if current is not None:
-        if current <= 0:
-            lines.append(tr("This month: {net} · monthly goal reached")
-                         .format(net=_signed(current)))
-        else:
-            lines.append(tr("This month: {net} · {count} to go").format(
-                net=_signed(current), count=current))
-    if previous is not None:
-        lines.append(tr("Last month: {net} · monthly goal {result}").format(
-            net=_signed(previous),
-            result=tr("reached") if previous <= 0 else tr("missed")))
-    lines.extend(read_lines(rows, tr))
-    lines.extend(buy_lines(rows, tr, buy_target, decimal_sep))
+    you add" (net change of the TBR ≤ 0) and what goes with it: this and
+    last month in one line, the books read and – with a ``buy_target`` –
+    bought this month in one line, the reduction streak once there is one
+    or a record to beat, and the next TBR milestone."""
+    lines = goal_lines(rows, tr)
+    lines.extend(activity_lines(rows, tr, buy_target, decimal_sep))
     streak, record = reduction_streak(rows)
     if record:
         lines.append(tr("Reduction streak: {streak} · record: {record}")
                      .format(streak=_months(tr, streak), record=record))
     lines.extend(milestone_lines(rows, tr))
     return lines
+
+
+def goal_lines(rows, tr):
+    """The line for the monthly goal of this and of last month, e.g.
+    "This month: −3 (goal reached) · last month: +8 (goal missed)"; last
+    month is left out where there is nothing to compare with, and the
+    whole line for a library younger than a month."""
+    current, previous = month_nets(rows)
+    parts = []
+    if current is not None:
+        status = (tr("goal reached") if current <= 0
+                  else tr("{count} to go").format(count=current))
+        parts.append(tr("This month: {net} ({status})").format(
+            net=_signed(current), status=status))
+    if previous is not None:
+        parts.append(tr("last month: {net} ({result})").format(
+            net=_signed(previous),
+            result=tr("goal reached") if previous <= 0
+            else tr("goal missed")))
+    return [" · ".join(parts)] if parts else []
+
+
+def activity_lines(rows, tr, buy_target=None, decimal_sep='.'):
+    """The line for the books read this month (against the best month of
+    the last :data:`RECORD_MONTHS` months) and, with a ``buy_target``,
+    the books bought this month (against the target), e.g. "Read this
+    month: 9 (24-month record: 16) · Bought: 6 (target 2: 4 over)". The
+    parts that do not apply are left out, and so is the line."""
+    read = read_text(rows, tr)
+    bought = buy_text(rows, tr, buy_target, decimal_sep, first=read is None)
+    parts = [part for part in (read, bought) if part]
+    return [" · ".join(parts)] if parts else []
 
 
 def short_term_trend(rows, months=SHORT_TREND_MONTHS):
@@ -248,18 +267,18 @@ def milestone_lines(rows, tr):
         milestone=goal[0], count=goal[1])]
 
 
-def read_lines(rows, tr):
-    """The line for the books read this month against the best month of
-    the last :data:`RECORD_MONTHS` months (the current month counts too);
-    none while nothing has been read."""
+def read_text(rows, tr):
+    """The books read this month against the best month of the last
+    :data:`RECORD_MONTHS` months (the current month counts too), or
+    ``None`` while nothing has been read."""
     current, past = monthly_reads(rows)
     record = max(past + [current] if current is not None else past,
                  default=0)
     if current is None or not record:
-        return []
-    return [tr("Read: {count} this month · record ({months} months): "
-               "{record}").format(count=current, months=RECORD_MONTHS,
-                                  record=record)]
+        return None
+    return tr("Read this month: {count} ({months}-month record: "
+              "{record})").format(count=current, months=RECORD_MONTHS,
+                                  record=record)
 
 
 def purchases_this_month(rows):
@@ -273,12 +292,13 @@ def _number(value, decimal_sep):
     return '{:g}'.format(value).replace('.', decimal_sep)
 
 
-def buy_lines(rows, tr, target, decimal_sep='.'):
-    """The line for the books bought this month against the monthly
-    purchase ``target``; none without a target or a month to compare."""
+def buy_text(rows, tr, target, decimal_sep='.', first=False):
+    """The books bought this month against the monthly purchase
+    ``target``, or ``None`` without a target or a month to compare.
+    ``first``: it starts the line and so says "this month" itself."""
     count = purchases_this_month(rows)
     if target is None or count is None:
-        return []
+        return None
     if count > target:
         result = tr("{diff} over").format(
             diff=_number(count - target, decimal_sep))
@@ -287,10 +307,11 @@ def buy_lines(rows, tr, target, decimal_sep='.'):
     else:
         result = tr("{diff} left").format(
             diff=_number(target - count, decimal_sep))
-    return [tr("Bought: {count} this month · target: {target} per month "
-               "({result})").format(count=count,
-                                    target=_number(target, decimal_sep),
-                                    result=result)]
+    template = (tr("Bought this month: {count} (target {target}: {result})")
+                if first else
+                tr("Bought: {count} (target {target}: {result})"))
+    return template.format(count=count, target=_number(target, decimal_sep),
+                           result=result)
 
 
 def reading_status_lines(reading, tr):
