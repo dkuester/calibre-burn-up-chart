@@ -6,6 +6,8 @@ averages, with the area between them shaded by whether the backlog
 shrinks or grows. The raw monthly counts appear in the tooltip.
 """
 
+from datetime import timedelta
+
 from calibre_plugins.readingprogress.chart_common import (
     TIME_RANGES,
     compute_y_axis,
@@ -35,6 +37,9 @@ from calibre_plugins.readingprogress.chart_dialog import (
     chrome_for,
     show_paint_error,
 )
+from calibre_plugins.readingprogress.export_reading_status import (
+    outlier_months,
+)
 from calibre_plugins.readingprogress.localization import _
 from calibre_plugins.readingprogress.report import adherence_text
 from qt.core import (
@@ -58,6 +63,10 @@ MARGIN_TOP = 95
 
 # Alpha of the shaded area between the averages
 FILL_ALPHA = 55
+
+# Alpha of the strip behind an outlier month, and its half width in days
+OUTLIER_ALPHA = 45
+OUTLIER_HALF_DAYS = 15
 
 # Months summed up in the key-figures line
 SUMMARY_MONTHS = 12
@@ -95,6 +104,10 @@ class RatesChartWidget(QWidget):
         self.color_added = series['backlog']
         self.color_read = series['read']
         self.color_target = series['goal']
+        self.color_outlier = _with_alpha(self.chrome['text'], OUTLIER_ALPHA)
+        # Months with far more books added or read than the ones around
+        outliers = outlier_months(rates)
+        self.outlier_days = outliers['added'] | outliers['read']
         self._axes = AxesRenderer()
         self._series = SeriesRenderer()
         self._legend = LegendRenderer()
@@ -165,6 +178,7 @@ class RatesChartWidget(QWidget):
 
         painter.save()
         painter.setClipRect(plot)
+        self._draw_outliers(painter, scale)
         if self.target is not None:
             self._draw_target(painter, scale)
         self._draw_balance(painter, scale)
@@ -182,6 +196,9 @@ class RatesChartWidget(QWidget):
             (_("TBR growing (more added than read)"),
              _with_alpha(self.color_added, FILL_ALPHA), None),
         ]
+        if self.outlier_days:
+            entries.append((_("Outlier month (far above the usual)"),
+                            self.color_outlier, None))
         if self.target is not None:
             entries.append((_("Target purchase rate (≤ {target})").format(
                 target=self._number(self.target)),
@@ -189,6 +206,18 @@ class RatesChartWidget(QWidget):
         self._legend.draw_entries(painter, plot, entries, self.chrome)
 
         painter.end()
+
+    def _draw_outliers(self, painter, scale):
+        """A strip behind every outlier month, one month wide."""
+        plot = scale.plot
+        half = timedelta(days=OUTLIER_HALF_DAYS)
+        painter.setPen(QPen(PEN_NOPEN))
+        painter.setBrush(self.color_outlier)
+        for day in self.outlier_days:
+            left = scale.date_to_x(day - half)
+            right = scale.date_to_x(day + half)
+            painter.drawRect(QRectF(left, plot.top(), right - left,
+                                    plot.height()))
 
     def _draw_target(self, painter, scale):
         """Dashed horizontal line at the target purchase rate."""
@@ -297,6 +326,8 @@ class RatesChartWidget(QWidget):
             month=best[0].strftime('%m/%Y'),
             added=best[1], added_avg=self._number(best[3]),
             read=best[2], read_avg=self._number(best[4]))
+        if best[0] in self.outlier_days:
+            text += "\n" + _("Outlier: far above the usual month")
         QToolTip.showText(_global_pos(event), text, self)
 
 

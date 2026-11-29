@@ -2,6 +2,16 @@
 
 ### Added
 
+- **Outlier months in the purchase-rate chart:** Months with far more
+  books added or read than the months around them are marked with a grey
+  strip, listed in the legend as "Outlier month (far above the usual)",
+  and the hover tooltip says so. A month counts if it exceeds the median
+  of the 12 months on each side by three robust standard deviations and by
+  at least 20 books, so a bulk purchase or import stands out but a few
+  books above a quiet median or a strong reading month do not. The
+  median is local because the purchase level changes over the years.
+  This explains a jump in the 12-month averages; it does not change the
+  forecast, which trims the months by rank.
 - **Short-term trend next to the forecast:** Below the change against 12
   months ago, the status-bar tooltip shows "Last 6 months: +8.5 per month
   (typical) · forecast: +4.9". The first value is the median of the net

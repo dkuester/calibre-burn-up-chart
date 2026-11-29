@@ -147,6 +147,12 @@ msgstr "Fortschrittsspalte (optional):"
 msgid "Column with the reading progress in percent. Books with a progress above 0 whose status is neither \"in progress\" nor \"paused\" are counted as \"started\". Leave it empty to turn this off."
 msgstr "Spalte mit dem Lesefortschritt in Prozent. Bücher mit einem Fortschritt über 0, deren Status weder „in Arbeit“ noch „pausiert“ ist, zählen als „angelesen“. Leer lassen schaltet das ab."
 
+msgid "Outlier month (far above the usual)"
+msgstr "Ausreißermonat (weit über dem üblichen)"
+
+msgid "Outlier: far above the usual month"
+msgstr "Ausreißer: weit über dem üblichen Monat"
+
 msgid "Show the monthly goal and records in its tooltip"
 msgstr "Monatsziel und Rekorde in dessen Tooltip anzeigen"
 
