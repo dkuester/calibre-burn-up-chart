@@ -666,13 +666,25 @@ class ReadingProgressAction(InterfaceAction):
             age_buckets,
             backlog_ages,
             median_age_years,
+            reading_speed,
+            tbr_pages,
         )
+        from calibre_plugins.readingprogress.report import tbr_pages_line
 
-        ages = self._read_library(
-            lambda db_api, read_column, _last_read: backlog_ages(
-                db_api, read_column))
-        if ages is None:
+        def fetch(db_api, read_column, last_read_column):
+            ages = backlog_ages(db_api, read_column)
+            try:
+                pages = tbr_pages(db_api, read_column, config['pages_column'])
+                speed = reading_speed(db_api, read_column, last_read_column,
+                                      config['pages_column'])
+            except (KeyError, ValueError):   # unusable page-count column
+                pages = speed = None
+            return ages, pages, speed
+
+        data = self._read_library(fetch)
+        if data is None:
             return
+        ages, pages, speed = data
         if not ages:
             self.gui.status_bar.show_message(
                 _('No data available for this analysis.'), 8000)
@@ -684,7 +696,9 @@ class ReadingProgressAction(InterfaceAction):
         }
         AgeChartDialog(age_buckets(ages), MAX_AGE_YEARS, summary,
                        _decimal_separator(), self.gui, colors=self._colors(),
-                       on_show=self._show_in_library).exec()
+                       on_show=self._show_in_library,
+                       pages_line=tbr_pages_line(pages, speed, _,
+                                                 _decimal_separator())).exec()
 
     def show_started(self):
         self._count('started_series')

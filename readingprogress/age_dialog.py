@@ -76,9 +76,11 @@ class AgeChartWidget(QWidget):
     """
 
     def __init__(self, buckets, max_years, summary, decimal_sep='.',
-                 parent=None, colors=None, on_bar_clicked=None):
+                 parent=None, colors=None, on_bar_clicked=None,
+                 pages_line=None):
         super().__init__(parent)
         self.buckets = buckets
+        self.pages_line = pages_line
         self.max_years = max_years
         self.summary = summary
         self.decimal_sep = decimal_sep
@@ -176,6 +178,9 @@ class AgeChartWidget(QWidget):
         painter.setPen(self.chrome['muted'])
         painter.drawText(QRectF(plot.left(), 50, plot.width(), 22),
                          ALIGN_CENTER, text)
+        if self.pages_line:
+            painter.drawText(QRectF(plot.left(), 72, plot.width(), 22),
+                             ALIGN_CENTER, self.pages_line)
 
     def _draw_axes(self, painter, plot, y_step, y_max):
         painter.setPen(QPen(self.chrome['axis'], 1))
@@ -282,7 +287,7 @@ class AgeChartDialog(QDialog):
     """
 
     def __init__(self, buckets, max_years, summary, decimal_sep='.',
-                 parent=None, colors=None, on_show=None):
+                 parent=None, colors=None, on_show=None, pages_line=None):
         super().__init__(parent)
         self.on_show = on_show
         self.setWindowTitle(_("Age of the TBR"))
@@ -291,7 +296,8 @@ class AgeChartDialog(QDialog):
         layout = QVBoxLayout(self)
         self.chart = AgeChartWidget(buckets, max_years, summary, decimal_sep,
                                     self, colors=colors,
-                                    on_bar_clicked=self._show)
+                                    on_bar_clicked=self._show,
+                                    pages_line=pages_line)
         layout.addWidget(self.chart, 1)
 
         row = QHBoxLayout()

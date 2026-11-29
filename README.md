@@ -37,7 +37,7 @@ Python installation is needed.
 | **Purchase target** | An optional cap on books bought per month. The burn-up chart then shows the reading rate that target implies (instead of the two computed ways), and the purchase-rate chart adds a dashed target line with the deviation from it (a trimmed average over a rolling 12 months, and how many books over plan). |
 | **Reading speed** | Pages read per month and per day in the report, from the books with a known page count (only full months, so one month with a few long books does not skew it). It says on how many read books a page count was available; books without one are estimated with the median page count. |
 | **Days in TBR column** | One click in the settings adds a calibre column with each book's days in the TBR, always up to date and sortable. |
-| **Age of the TBR** | Unread books by whole years since they were added; click a bar to show those books in calibre. |
+| **Age of the TBR** | Unread books by whole years since they were added; click a bar to show those books in calibre. The header also gives the pages in the TBR (page counts of its books, the rest estimated with the median) and how long they last at your reading speed. The report's "Library" section has the same two figures. |
 | **Started series** | Series begun but not finished, with progress, the next unread volume and when the series was last read, stalled ones first; shows the next volume in calibre. |
 | **TBR by series** | The 20 series with the most unread books as bars, with their share of the TBR; click a bar to show the series' unread books in calibre. |
 | **TBR in the status bar** | Permanently "TBR: 1652 ▲172" with the change against 12 months ago; tooltip with read/total, books in progress, the monthly goal, milestone, records, the short-term trend and the required pace, click opens the burn-up chart. Can be turned off. |
@@ -82,7 +82,7 @@ The toolbar button opens a menu with five charts (six with Reading Goal), the st
 - **Time between purchase and reading**: the reading delay per book.
 - **Purchase rate vs. reading rate**: books added and read per month.
 - **Books per year**: books read per calendar year; a click on a bar shows that year's books in calibre.
-- **Age of the TBR**: unread books by years since they were added.
+- **Age of the TBR**: unread books by years since they were added, with the pages in the TBR and how long they last at your reading speed in the header.
 - **Started series**: series begun but not finished, with the next volume to read.
 - **TBR by series**: the series with the most unread books.
 - **Check data quality**: read books without a usable read date and series problems (several names, duplicate volume numbers, gaps) and bulk-import days, to fix them in calibre; series under several names can be merged from there.

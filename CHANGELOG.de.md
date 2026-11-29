@@ -19,6 +19,17 @@
   Raten steht, zu denen es gehört. Ohne genug Daten oder bei einer
   unbrauchbaren Seitenzahl-Spalte entfällt die Zeile. Das Chart im
   HTML-Bericht bleibt unverändert; seine Tabelle hat die Zahlen.
+- **Seiten im SuB:** Der Abschnitt „Bibliothek“ des Berichts nennt jetzt die
+  Seiten im SuB und wie lange sie beim Lesetempo reichen, z. B. „≈ 492.000
+  (Seitenzahl bekannt für 876 von 1615 Büchern, der Rest geschätzt mit 256
+  Seiten)“ und „≈ 24,7 Jahre (1.661 Seiten/Monat)“, und die Kopfzeile von
+  „Alter des SuB“ hat eine Zeile mit beidem („≈ 492.000 Seiten im SuB · ≈ 25
+  Jahre beim Lesetempo“). Die Seiten stammen aus der Seitenzahl-Spalte der
+  Einstellungen; ungelesene Bücher ohne Seitenzahl werden mit dem Median der
+  Bibliothek geschätzt, wie das Lesetempo es bei gelesenen Büchern tut. Die
+  Schätzung ist auf Hunderter (unter 10.000 Seiten) oder Tausender gerundet,
+  damit sie nicht genauer aussieht, als sie ist. Ohne Seitenzahlen oder ohne
+  Lesetempo entfallen die Teile, die nicht zutreffen.
 - **Lokale Nutzungszähler (standardmäßig aus):** Eine neue Einstellung,
   „Zählen, welche Funktionen ich nutze (bleibt auf diesem Computer)“.
   Eingeschaltet zählt das Plugin, wie oft jede Menü-Funktion geöffnet wird –

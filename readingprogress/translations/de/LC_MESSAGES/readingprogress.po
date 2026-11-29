@@ -218,6 +218,25 @@ msgstr "Zähler zurücksetzen"
 msgid "Delete all counts of opened features? This cannot be undone."
 msgstr "Alle Zähler der geöffneten Funktionen löschen? Das lässt sich nicht rückgängig machen."
 
+# Pages in the TBR (report.py)
+msgid "Pages in the TBR"
+msgstr "Seiten im SuB"
+
+msgid "≈ {pages} (page count known for {known} of {books} books, the rest estimated at {median} pages)"
+msgstr "≈ {pages} (Seitenzahl bekannt für {known} von {books} Büchern, der Rest geschätzt mit {median} Seiten)"
+
+msgid "At the reading speed"
+msgstr "Beim Lesetempo"
+
+msgid "≈ {years} years ({pages} pages/month)"
+msgstr "≈ {years} Jahre ({pages} Seiten/Monat)"
+
+msgid "≈ {pages} pages in the TBR"
+msgstr "≈ {pages} Seiten im SuB"
+
+msgid "≈ {pages} pages in the TBR · ≈ {years} years at the reading speed"
+msgstr "≈ {pages} Seiten im SuB · ≈ {years} Jahre beim Lesetempo"
+
 msgid "Show the monthly goal and records in its tooltip"
 msgstr "Monatsziel und Rekorde in dessen Tooltip anzeigen"
 
