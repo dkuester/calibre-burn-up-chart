@@ -40,6 +40,16 @@
   without a progress column only the first check runs. Sortable, double-click
   shows the book in calibre, "Show all in calibre" and "Save as CSV…" work as on
   the other tabs. The message for a clean library now mentions status problems.
+- **TBR by tag:** A new dialog ("TBR by tag" in the plugin menu) shows which
+  genres pile up: the 20 tags with the most unread books as horizontal bars,
+  unread and – lighter – read, with the unread share. A tag whose share is
+  above the library's average is marked (▲). Tags with fewer than five books
+  are left out; the header says how many of the tags are shown and how many
+  books have none. A book has several tags, so the bars do not add up to the
+  number of books. A click on a bar shows that tag's unread books in calibre.
+  The tag field is calibre's `tags` or a custom column of tags (new setting
+  "Tag column"). The books counted are those of the burn-up chart, those with
+  a date added.
 - **Local usage counts (off by default):** A new setting, "Count which
   features I use (stays on this computer)". When on, the plugin counts how
   often each menu feature is opened – burn-up chart (and how often via the

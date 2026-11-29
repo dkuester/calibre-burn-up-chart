@@ -27,6 +27,7 @@ FEATURES = (
     ("age", "Age of the TBR"),
     ("started_series", "Started series"),
     ("series_backlog", "TBR by series"),
+    ("tags", "TBR by tag"),
     ("quality", "Check data quality"),
     ("report", "Save report"),
 )

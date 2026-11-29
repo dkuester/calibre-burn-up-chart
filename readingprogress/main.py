@@ -12,6 +12,7 @@ from calibre_plugins.readingprogress.chart_common import (
     all_colors_are_light_defaults,
 )
 from calibre_plugins.readingprogress.config_helpers import (
+    DEFAULT_GENRE_COLUMN,
     DEFAULT_PROGRESS_COLUMN,
     DEFAULT_STATUS_COLUMN,
     DEFAULT_STATUS_PAUSED,
@@ -52,6 +53,7 @@ def _setup_config():
     config.defaults['status_reading'] = DEFAULT_STATUS_READING
     config.defaults['status_paused'] = DEFAULT_STATUS_PAUSED
     config.defaults['progress_column'] = DEFAULT_PROGRESS_COLUMN
+    config.defaults['genre_column'] = DEFAULT_GENRE_COLUMN
     # Local counting of opened features: off unless the user turns it on,
     # never sent anywhere (see usage_stats.py)
     config.defaults['count_usage'] = False
@@ -190,6 +192,7 @@ class ReadingProgressAction(InterfaceAction):
         menu.addAction(_('Age of the TBR'), self.show_age)
         menu.addAction(_('Started series'), self.show_started)
         menu.addAction(_('TBR by series'), self.show_series_backlog)
+        menu.addAction(_('TBR by tag'), self.show_tags)
         menu.addSeparator()
         menu.addAction(_('Check data quality'), self.show_quality)
         menu.addAction(_('Save report…'), self.save_report)
@@ -771,6 +774,39 @@ class ReadingProgressAction(InterfaceAction):
         SeriesBacklogDialog(data, backlog, _decimal_separator(), self.gui,
                             colors=self._colors(),
                             on_show=self._show_in_library).exec()
+
+    def show_tags(self):
+        self._count('tags')
+        from calibre_plugins.readingprogress.tag_dialog import TagChartDialog
+        from calibre_plugins.readingprogress.tag_stats import tag_breakdown
+
+        field = config['genre_column'].strip() or DEFAULT_GENRE_COLUMN
+
+        def fetch(db_api, read_column, _last_read):
+            try:
+                return tag_breakdown(db_api, read_column, field)
+            except KeyError:                  # the column does not exist
+                return {'missing': field}
+
+        data = self._read_library(fetch)
+        if data is None:
+            return
+        if 'missing' in data:
+            error_dialog(
+                self.gui, _('Column not usable'),
+                _('The column {column} does not exist in this '
+                  'library.').format(column=field) + '\n\n'
+                + _('You can change the column names in the plugin '
+                    'settings.'), show=True)
+            return
+        if not data['tags']:
+            self.gui.status_bar.show_message(
+                _('No data available for this analysis.'), 8000)
+            return
+
+        TagChartDialog(data, _decimal_separator(), self.gui,
+                       colors=self._colors(),
+                       on_show=self._show_in_library).exec()
 
     def save_report(self):
         self._count('report')

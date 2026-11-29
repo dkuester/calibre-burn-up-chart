@@ -38,6 +38,8 @@ Python installation is needed.
 | **Reading speed** | Pages read per month and per day in the report, from the books with a known page count (only full months, so one month with a few long books does not skew it). It says on how many read books a page count was available; books without one are estimated with the median page count. |
 | **Days in TBR column** | One click in the settings adds a calibre column with each book's days in the TBR, always up to date and sortable. |
 | **Age of the TBR** | Unread books by whole years since they were added; click a bar to show those books in calibre. The header also gives the pages in the TBR (page counts of its books, the rest estimated with the median) and how long they last at your reading speed. The report's "Library" section has the same two figures. |
+| **TBR by tag** | The 20 tags (or genres) with the most unread books as horizontal bars, unread and – lighter – read, with the unread share; a tag whose share is above the library's average is marked (▲), so you see which genres pile up. Tags with fewer than five books are left out. A book has several tags, so the bars do not add up to the number of books; the header says how many books have no tag. A click on a bar shows that tag's unread books in calibre. The tag field is calibre's `tags` or a custom column of tags (setting "Tag column"). |
+| **Age of the TBR** | Unread books by whole years since they were added; click a bar to show those books in calibre. |
 | **Started series** | Series begun but not finished, with progress, the next unread volume and when the series was last read, stalled ones first; shows the next volume in calibre. |
 | **TBR by series** | The 20 series with the most unread books as bars, with their share of the TBR; click a bar to show the series' unread books in calibre. |
 | **TBR in the status bar** | Permanently "TBR: 1652 ▲172" with the change against 12 months ago; tooltip with read/total, books in progress, the monthly goal, milestone, records, the short-term trend and the required pace, click opens the burn-up chart. Can be turned off. |
@@ -83,6 +85,8 @@ The toolbar button opens a menu with five charts (six with Reading Goal), the st
 - **Purchase rate vs. reading rate**: books added and read per month.
 - **Books per year**: books read per calendar year; a click on a bar shows that year's books in calibre.
 - **Age of the TBR**: unread books by years since they were added, with the pages in the TBR and how long they last at your reading speed in the header.
+- **TBR by tag**: the tags (genres) with the most unread books and their unread share; a click shows the books.
+- **Age of the TBR**: unread books by years since they were added.
 - **Started series**: series begun but not finished, with the next volume to read.
 - **TBR by series**: the series with the most unread books.
 - **Check data quality**: read books without a usable read date, series problems (several names, duplicate volume numbers, gaps), bulk-import days and books whose status does not fit, to fix them in calibre; series under several names can be merged from there.
@@ -127,6 +131,7 @@ months and belongs to the monthly-goal setting.
 | Values for "in progress" / "paused" | The status values that mean "being read" and "paused", comma separated, case does not matter. Defaults cover German and English. |
 | Progress column (optional) | Column with the reading progress in percent (default `#reading_progress`), for the "started" count; empty turns it off. |
 | Count which features I use | Off by default. Counts how often each feature is opened (per month, last 12 months) and keeps only these numbers on this computer – see [Privacy](#privacy). "Show usage…" shows, copies and deletes them. |
+| Tag column | The field "TBR by tag" groups the books by: `tags` (calibre's own tags, the default) or a custom column of tags, e.g. a genre column. |
 | Show the monthly goal and records in its tooltip | Adds the monthly goal, the reduction streak, the next milestone and the books read against the record to the tooltip (on by default). |
 | Colors | Color of each series and reference line. Empty means "follow the theme"; *Reset colors to theme defaults* clears all custom colors. |
 | Custom column "read" / "last read" | Lookup names of the two columns, if yours are named differently. |
@@ -189,6 +194,8 @@ readingprogress/
 ├── reading_goal.py          # Qt-free, read-only Reading Goal data
 ├── report.py                # Qt-free Markdown/HTML report
 ├── series.py                # Qt-free series data, merging, series checks, started series, TBR by series
+├── tag_dialog.py            # TBR-by-tag dialog
+├── tag_stats.py             # Qt-free unread and read books per tag
 ├── series_backlog_dialog.py # TBR-by-series chart dialog
 ├── status_summary.py        # Qt-free text and tooltip of the status-bar TBR
 ├── started_dialog.py        # started-series dialog
