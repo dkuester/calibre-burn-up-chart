@@ -2,6 +2,16 @@
 
 ### Hinzugefügt
 
+- **Meilenstein und Rekord:** Zwei weitere Zeilen im Statusleisten-Tooltip.
+  „Nächster Meilenstein: SuB 1600 (noch 15)“ nennt den nächsten runden SuB
+  unter dem heutigen (100er-Schritte ab einem SuB von 500, 50er ab 100,
+  darunter 10er; der letzte ist 0) und wie viele Bücher bis dahin fehlen.
+  „Gelesen: 9 in diesem Monat · Rekord (24 Mon.): 16“ vergleicht die in
+  diesem Monat gelesenen Bücher mit dem besten Monat der letzten 24 Monate –
+  ein Fenster, damit ein Sammelimport von Lesedaten vor Jahren nicht zum
+  unerreichbaren Rekord wird. Die Einstellung für das Monatsziel heißt
+  jetzt „Monatsziel und Rekorde im Tooltip anzeigen“ und blendet diese
+  Zeilen ebenfalls aus.
 - **Abbau-Serie:** Unter dem Monatsziel zeigt der Statusleisten-Tooltip,
   wie viele Monate in Folge der SuB gesunken ist, und deinen Rekord, z. B.
   „Abbau-Serie: 1 Monat · Rekord: 2“. Ein Monat zählt, wenn der SuB am

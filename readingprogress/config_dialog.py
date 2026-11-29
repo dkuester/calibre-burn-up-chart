@@ -87,7 +87,7 @@ class ConfigWidget(QWidget):
 
         # --- Monthly goal in the status-bar tooltip ---
         self.month_goal_check = QCheckBox(
-            _('Show the monthly goal (net TBR change) in its tooltip'))
+            _('Show the monthly goal and records in its tooltip'))
         self.month_goal_check.setChecked(bool(config['show_month_goal']))
         layout.addRow(self.month_goal_check)
 

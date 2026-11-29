@@ -59,6 +59,12 @@ msgstr "Vormonat: {net} · Monatsziel {result}"
 msgid "Reduction streak: {streak} · record: {record}"
 msgstr "Abbau-Serie: {streak} · Rekord: {record}"
 
+msgid "Next milestone: TBR {milestone} ({count} to go)"
+msgstr "Nächster Meilenstein: SuB {milestone} (noch {count})"
+
+msgid "Read: {count} this month · record ({months} months): {record}"
+msgstr "Gelesen: {count} in diesem Monat · Rekord ({months} Mon.): {record}"
+
 msgid "{count} month"
 msgstr "{count} Monat"
 
@@ -93,8 +99,8 @@ msgstr "Prognoselinie anzeigen"
 msgid "Show the TBR in the status bar"
 msgstr "SuB in der Statusleiste anzeigen"
 
-msgid "Show the monthly goal (net TBR change) in its tooltip"
-msgstr "Monatsziel (Netto-Änderung des SuB) in dessen Tooltip anzeigen"
+msgid "Show the monthly goal and records in its tooltip"
+msgstr "Monatsziel und Rekorde in dessen Tooltip anzeigen"
 
 msgid "Total library color:"
 msgstr "Farbe Gesamtbestand:"

@@ -52,11 +52,16 @@ def backlog_trend(rows, months=TREND_MONTHS):
     return then, rows[-1][3] - then
 
 
-def _backlog_at(rows, day):
-    """TBR at the end of ``day`` (the last snapshot at or before it), or
+def _value_at(rows, day, index):
+    """Field ``index`` of the last snapshot at or before ``day``, or
     ``None`` if the library has no snapshot that old."""
     older = [row for row in rows if row[0] <= day]
-    return older[-1][3] if older else None
+    return older[-1][index] if older else None
+
+
+def _backlog_at(rows, day):
+    """TBR at the end of ``day``, or ``None`` (see :func:`_value_at`)."""
+    return _value_at(rows, day, 3)
 
 
 def month_nets(rows):
@@ -123,6 +128,38 @@ def reduction_streak(rows):
     return streak, max(record, streak)
 
 
+RECORD_MONTHS = 24
+
+
+def milestone(backlog):
+    """``(milestone, to_go)``: the next round TBR below ``backlog`` and how
+    many books are needed to reach it (TBR at or below it), or ``None``
+    for an empty TBR. Round means a multiple of 100 from a TBR of 500,
+    of 50 from 100 and of 10 below that, so the last milestone is 0."""
+    if backlog <= 0:
+        return None
+    step = 100 if backlog >= 500 else 50 if backlog >= 100 else 10
+    target = (backlog - 1) // step * step
+    return target, backlog - target
+
+
+def monthly_reads(rows, months=RECORD_MONTHS):
+    """``(current, past)``: books read in the current month so far and in
+    each of the ``months`` months before it (oldest first), from the
+    cumulative read count of ``rows``. Months without an earlier snapshot
+    to compare with are left out (``current`` is then ``None``)."""
+    today = rows[-1][0]
+    counts = []
+    for back in range(months, -1, -1):
+        start = _value_at(rows, _months_back(today, back + 1), 2)
+        if start is None:
+            counts.append(None)
+        else:
+            counts.append(_value_at(rows, _months_back(today, back), 2)
+                          - start)
+    return counts[-1], [c for c in counts[:-1] if c is not None]
+
+
 def _months(tr, count):
     if count == 1:
         return tr("{count} month").format(count=count)
@@ -150,6 +187,25 @@ def month_goal_lines(rows, tr):
     if record:
         lines.append(tr("Reduction streak: {streak} · record: {record}")
                      .format(streak=_months(tr, streak), record=record))
+    return lines + record_lines(rows, tr)
+
+
+def record_lines(rows, tr):
+    """Tooltip lines for the next TBR milestone and for the books read
+    this month against the best month of the last
+    :data:`RECORD_MONTHS` months (the current month counts too)."""
+    lines = []
+    goal = milestone(rows[-1][3])
+    if goal is not None:
+        lines.append(tr("Next milestone: TBR {milestone} ({count} to go)")
+                     .format(milestone=goal[0], count=goal[1]))
+    current, past = monthly_reads(rows)
+    record = max(past + [current] if current is not None else past,
+                 default=0)
+    if current is not None and record:
+        lines.append(tr("Read: {count} this month · record ({months} "
+                        "months): {record}").format(
+            count=current, months=RECORD_MONTHS, record=record))
     return lines
 
 
