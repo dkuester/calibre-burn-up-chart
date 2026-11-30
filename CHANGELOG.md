@@ -2,6 +2,15 @@
 
 ### Added
 
+- **Settings in the toolbar menu:** The settings you change often are now in
+  the menu of the toolbar button, below the report: the switches "Show
+  forecast line", "Show the TBR in the status bar" and "Show the monthly goal
+  in the tooltip" (checkable, they apply at once) and a submenu "Goals" with
+  target date, gentle reduction and target purchase rate, each opening a small
+  input. "Settings…" opens the full settings page, which keeps the columns,
+  status values, subscription/loan setup and colors. Menu and page store the
+  same values.
+
 - **Warning for unusual months:** The data quality check has a new tab
   "Unusual months" for months in the forecast window (the last 24 full months)
   that may skew the rates: months with far more books added than usual (a bulk

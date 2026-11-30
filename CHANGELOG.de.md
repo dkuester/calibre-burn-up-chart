@@ -2,6 +2,15 @@
 
 ### Hinzugefügt
 
+- **Einstellungen im Symbolleisten-Menü:** Die Einstellungen, die du oft
+  änderst, stehen jetzt im Menü des Symbolleisten-Knopfs, unter dem Report: die
+  Schalter „Prognoselinie zeigen“, „SuB in der Statusleiste zeigen“ und
+  „Monatsziel im Tooltip zeigen“ (anhakbar, sie wirken sofort) und ein
+  Untermenü „Ziele“ mit Zieldatum, sanfter Reduktion und Ziel-Kaufrate, die
+  jeweils ein kleines Eingabefeld öffnen. „Einstellungen …“ öffnet die ganze
+  Einstellungsseite, die Spalten, Statuswerte, Abo/Leihe-Einrichtung und Farben
+  behält. Menü und Seite speichern dieselben Werte.
+
 - **Warnung bei auffälligen Monaten:** Die Datenqualität hat einen neuen
   Reiter „Auffällige Monate“ für Monate im Prognosefenster (die letzten 24
   vollen Monate), die die Raten verzerren können: Monate mit weit mehr

@@ -200,6 +200,28 @@ class ReadingProgressAction(InterfaceAction):
         menu.addSeparator()
         menu.addAction(_('Check data quality'), self.show_quality)
         menu.addAction(_('Save report…'), self.save_report)
+        menu.addSeparator()
+        # The settings changed often: switches and the goals in the menu,
+        # the rest (columns, status values, loans, colors) stays in the
+        # settings page. One config key each, so there is one value only.
+        self._switches = {}
+        for key, label in (
+                ('show_forecast', _('Show forecast line')),
+                ('show_status_tbr', _('Show the TBR in the status bar')),
+                ('show_month_goal', _('Show the monthly goal in the '
+                                      'tooltip'))):
+            action = menu.addAction(label)
+            action.setCheckable(True)
+            action.triggered.connect(
+                lambda checked, k=key: self._set_switch(k, checked))
+            self._switches[key] = action
+        goals = menu.addMenu(_('Goals'))
+        goals.addAction(_('Target date…'), self._ask_target_date)
+        goals.addAction(_('Gentle reduction…'), self._ask_factor)
+        goals.addAction(_('Target purchase rate…'),
+                        self._ask_purchase_target)
+        menu.addAction(_('Settings…'), self._open_settings)
+        menu.aboutToShow.connect(self._sync_switches)
         menu.aboutToShow.connect(self._update_goal_action)
         self.qaction.setMenu(menu)
 
@@ -300,6 +322,46 @@ class ReadingProgressAction(InterfaceAction):
                                 EventType.books_removed):
             return
         self._library_edited.emit()
+
+    def _sync_switches(self):
+        """Shows the stored value in each switch of the menu (the settings
+        page may have changed it)."""
+        for key, action in self._switches.items():
+            action.setChecked(bool(config[key]))
+
+    def _set_switch(self, key, checked):
+        config[key] = bool(checked)
+        if key != 'show_forecast':       # the charts read it when opened
+            self.refresh_status_tbr()
+
+    def _ask_target_date(self):
+        from calibre_plugins.readingprogress.quick_settings import (
+            ask_target_date,
+        )
+        value = ask_target_date(self.gui, config['target_date'])
+        if value is not None:
+            config['target_date'] = value
+            self.refresh_status_tbr()
+
+    def _ask_factor(self):
+        from calibre_plugins.readingprogress.quick_settings import ask_factor
+        value = ask_factor(self.gui, config['reduction_factor'])
+        if value is not None:
+            config['reduction_factor'] = value
+            self.refresh_status_tbr()
+
+    def _ask_purchase_target(self):
+        from calibre_plugins.readingprogress.quick_settings import (
+            ask_purchase_target,
+        )
+        answer = ask_purchase_target(self.gui, config['target_buy_rate'])
+        if answer is not None:
+            on, rate = answer
+            config['target_buy_rate'] = rate if on else None
+            self.refresh_status_tbr()
+
+    def _open_settings(self):
+        self.interface_action_base_plugin.do_user_config(self.gui)
 
     def refresh_status_tbr(self):
         """Recounts the TBR in the status bar (or hides it)."""

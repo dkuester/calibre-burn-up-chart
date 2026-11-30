@@ -125,6 +125,14 @@ Wert zeigt sie früher. Er braucht drei volle Monate und gehört zur Einstellung
 
 ## Einstellungen
 
+Was du oft änderst, steht im Menü des Symbolleisten-Knopfs unter dem Report:
+die Schalter *Prognoselinie zeigen*, *SuB in der Statusleiste zeigen* und
+*Monatsziel im Tooltip zeigen* sowie das Untermenü *Ziele* (Zieldatum, sanfte
+Reduktion, Ziel-Kaufrate), das jeweils ein kleines Eingabefeld öffnet.
+*Einstellungen …* öffnet die ganze Seite. Menü und Seite speichern dieselben
+Werte. Die Spalten, die Statuswerte, die Abo/Leihe-Einrichtung und die Farben
+bleiben auf der Seite.
+
 *Einstellungen → Erweitert → Erweiterungen → Reading Progress → Erweiterung anpassen*:
 
 | Einstellung | Bedeutung |
@@ -205,6 +213,7 @@ readingprogress/
 ├── report.py                # Qt-freier Markdown-/HTML-Bericht
 ├── series.py                # Qt-frei, Reihen-Daten, Reihen zusammenfassen, Reihen-Prüfung, angefangene Reihen, SuB nach Reihen
 ├── tag_dialog.py            # Dialog für SuB nach Schlagwort
+├── quick_settings.py        # kleine Eingabedialoge für die Menü-Einstellungen
 ├── tag_stats.py             # Qt-frei, ungelesene und gelesene Bücher je Schlagwort
 ├── series_backlog_dialog.py # Dialog für SuB nach Reihen
 ├── status_summary.py        # Qt-frei, Text und Tooltip des SuB in der Statusleiste
