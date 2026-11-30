@@ -20,9 +20,10 @@ from qt.core import (
 )
 
 
-def _ask(parent, title, widgets, hint=None):
-    """Shows ``widgets`` as ``(label, widget)`` rows with OK/Cancel;
-    ``True`` if the user accepted."""
+def _ask(parent, title, widgets, read, hint=None):
+    """Shows ``widgets`` as ``(label, widget)`` rows with OK/Cancel and
+    returns ``read()`` if the user accepted, else ``None``. ``read`` runs
+    while the dialog still exists (its widgets die with it)."""
     dialog = QDialog(parent)
     dialog.setWindowTitle(title)
     outer = QVBoxLayout(dialog)
@@ -43,7 +44,9 @@ def _ask(parent, title, widgets, hint=None):
     buttons.accepted.connect(dialog.accept)
     buttons.rejected.connect(dialog.reject)
     outer.addWidget(buttons)
-    return dialog.exec() == QDialog.DialogCode.Accepted
+    if dialog.exec() != QDialog.DialogCode.Accepted:
+        return None
+    return read()
 
 
 def ask_target_date(parent, iso_date):
@@ -59,11 +62,12 @@ def ask_target_date(parent, iso_date):
     # a stored date in the past stays selectable, as on the settings page
     edit.setMinimumDate(min(stored, QDate.currentDate()))
     edit.setDate(stored)
-    if not _ask(parent, _('Target date'), [(_('Target date:'), edit)],
-                _('The day the backlog (TBR) should reach 0.')):
-        return None
-    chosen = edit.date()
-    return f'{chosen.year():04d}-{chosen.month():02d}-{chosen.day():02d}'
+    def read():
+        chosen = edit.date()
+        return f'{chosen.year():04d}-{chosen.month():02d}-{chosen.day():02d}'
+
+    return _ask(parent, _('Target date'), [(_('Target date:'), edit)], read,
+                _('The day the backlog (TBR) should reach 0.'))
 
 
 def ask_factor(parent, factor):
@@ -73,12 +77,11 @@ def ask_factor(parent, factor):
     spin.setSingleStep(0.05)
     spin.setDecimals(2)
     spin.setValue(float(factor))
-    if not _ask(parent, _('Gentle reduction'),
+    return _ask(parent, _('Gentle reduction'),
                 [(_('Gentle reduction (factor):'), spin)],
+                lambda: float(spin.value()),
                 _('Share of the TBR left on the target date: 0.50 means '
-                  'the TBR is halved by then.')):
-        return None
-    return float(spin.value())
+                  'the TBR is halved by then.'))
 
 
 def ask_purchase_target(parent, rate):
@@ -94,7 +97,6 @@ def ask_purchase_target(parent, rate):
     spin.setSuffix(_(' books/month'))
     spin.setEnabled(check.isChecked())
     check.toggled.connect(spin.setEnabled)
-    if not _ask(parent, _('Target purchase rate'),
-                [(None, check), (_('Target purchase rate:'), spin)]):
-        return None
-    return check.isChecked(), float(spin.value())
+    return _ask(parent, _('Target purchase rate'),
+                [(None, check), (_('Target purchase rate:'), spin)],
+                lambda: (check.isChecked(), float(spin.value())))
