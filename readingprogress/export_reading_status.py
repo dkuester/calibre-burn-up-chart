@@ -1297,8 +1297,10 @@ def collect_report_data(db_api, read_column, last_read_column, target_date,
                              if target_buy_rate is not None else None),
         "adherence": (purchase_adherence(rates, target_buy_rate)
                       if target_buy_rate is not None else None),
-        "speed": reading_speed(db_api, read_column, last_read_column,
-                               pages_column, today=today),
+        # every book read counts for the speed, a borrowed one too (the
+        # stock view of loans.py keeps the whole library in ``full``)
+        "speed": reading_speed(getattr(db_api, "full", db_api), read_column,
+                               last_read_column, pages_column, today=today),
         "tbr_pages": tbr_pages(db_api, read_column, pages_column),
         "delay": compute_reading_time(
             db_api, read_column, last_read_column)["statistics"],

@@ -2,6 +2,24 @@
 
 ### Added
 
+- **Subscription and library books:** Books from Kindle Unlimited, Skoobe,
+  Onleihe or a library, kept as placeholders in calibre, count as read but no
+  longer as bought. Off by default (setting "Count subscription/loan books as
+  read only"). A Yes/No column marks them (the settings can create it,
+  `#abo_leihe`), and optionally a source column such as `#quelle` with the
+  values that mean "borrowed" and aliases for other spellings. A borrowed book
+  leaves the whole stock calculation: total, read, books added, purchase rate
+  and adherence, forecast, reading delay, age of the TBR, the status-bar TBR
+  and the series and tag analyses. Taking it out of the total alone would
+  make the TBR too small, so it leaves read as well. Books per year (the
+  tooltip), the year in review ("n of them borrowed"), pages and reading speed
+  still count it. The data quality check has a new tab "Subscription/loan"
+  with likely placeholders (read, added on the day it was read or the day
+  before, no file) and a button that marks the selected ones after you
+  confirm; it is the only place where the plugin writes to book data. A tab
+  "Sources" lists the values of the source column, so uneven spellings show.
+  Everything is calculated locally.
+
 - **Warning for unusual months:** The data quality check has a new tab
   "Unusual months" for months in the forecast window (the last 24 full months)
   that may skew the rates: months with far more books added than usual (a bulk
