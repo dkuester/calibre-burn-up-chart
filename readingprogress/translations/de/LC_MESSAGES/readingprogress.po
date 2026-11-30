@@ -1318,6 +1318,35 @@ msgstr "Die Prognose nutzt den typischen Monat der letzten 24 vollen Monate. Ein
 msgid "Unusual months in the forecast: {count} – see Data quality"
 msgstr "Auffällige Monate in der Prognose: {count} – siehe Datenqualität"
 
+msgid "Show the monthly goal in the tooltip"
+msgstr "Monatsziel im Tooltip zeigen"
+
+msgid "Goals"
+msgstr "Ziele"
+
+msgid "Target date…"
+msgstr "Zieldatum …"
+
+msgid "Gentle reduction…"
+msgstr "Sanfte Reduktion …"
+
+msgid "Target purchase rate…"
+msgstr "Ziel-Kaufrate …"
+
+msgid "Settings…"
+msgstr "Einstellungen …"
+
+msgid "Target date"
+msgstr "Zieldatum"
+
+msgid "Target purchase rate"
+msgstr "Ziel-Kaufrate"
+
+msgid "The day the backlog (TBR) should reach 0."
+msgstr "Der Tag, an dem der SuB 0 erreichen soll."
+
+msgid "Share of the TBR left on the target date: 0.50 means the TBR is halved by then."
+msgstr "Anteil des SuB, der am Zieldatum übrig sein soll: 0,50 heißt, der SuB ist dann halbiert."
 msgid "({n} of them borrowed)"
 msgstr "({n} davon geliehen)"
 

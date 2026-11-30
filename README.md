@@ -124,6 +124,13 @@ months and belongs to the monthly-goal setting.
 
 ## Configuration
 
+The settings you change often are in the toolbar menu, below the report: the
+switches *Show forecast line*, *Show the TBR in the status bar* and *Show the
+monthly goal in the tooltip*, and the submenu *Goals* (target date, gentle
+reduction, target purchase rate), each of which opens a small input. *Settings…*
+opens the full page. Menu and page store the same values. The columns, the
+status values, the subscription/loan setup and the colors stay on the page.
+
 *Preferences → Advanced → Plugins → Reading Progress → Customize plugin*:
 
 | Setting | Meaning |
@@ -204,6 +211,7 @@ readingprogress/
 ├── report.py                # Qt-free Markdown/HTML report
 ├── series.py                # Qt-free series data, merging, series checks, started series, TBR by series
 ├── tag_dialog.py            # TBR-by-tag dialog
+├── quick_settings.py        # small input dialogs for the menu settings
 ├── loans.py                 # Qt-free: borrowed books left out of the stock
 ├── tag_stats.py             # Qt-free unread and read books per tag
 ├── series_backlog_dialog.py # TBR-by-series chart dialog

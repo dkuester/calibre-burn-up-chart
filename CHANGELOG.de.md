@@ -2,6 +2,15 @@
 
 ### Hinzugefügt
 
+- **Einstellungen im Symbolleisten-Menü:** Die Einstellungen, die du oft
+  änderst, stehen jetzt im Menü des Symbolleisten-Knopfs, unter dem Report: die
+  Schalter „Prognoselinie zeigen“, „SuB in der Statusleiste zeigen“ und
+  „Monatsziel im Tooltip zeigen“ (anhakbar, sie wirken sofort) und ein
+  Untermenü „Ziele“ mit Zieldatum, sanfter Reduktion und Ziel-Kaufrate, die
+  jeweils ein kleines Eingabefeld öffnen. „Einstellungen …“ öffnet die ganze
+  Einstellungsseite, die Spalten, Statuswerte, Abo/Leihe-Einrichtung und Farben
+  behält. Menü und Seite speichern dieselben Werte.
+
 - **Abo- und Leihbücher:** Bücher aus Kindle Unlimited, Skoobe, Onleihe oder
   einer Bücherei, die in calibre als Platzhalter stehen, zählen als gelesen,
   aber nicht mehr als gekauft. Standardmäßig aus (Einstellung „Abo-/Leihbücher
@@ -37,6 +46,7 @@
   herausgenommen, und Monate außerhalb des Fensters, starke Lesemonate und
   ruhige Monate stehen nicht in der Liste. In der Bibliothek des Autors sind
   es zwei Monate (Januar und September 2026). Alles wird lokal berechnet.
+
 - **Jahresrückblick:** Ein neuer Dialog (Menüeintrag nach „Bücher pro Jahr“)
   mit den Zahlen eines Kalenderjahrs: gelesene Bücher und Vorjahresvergleich
   (ein laufendes Jahr gegen dieselben Monate des Vorjahrs), gelesene Seiten,
@@ -46,6 +56,7 @@
   Bücher des Jahres in calibre. Jahre mit geschätzten Lesedaten oder fehlenden
   Seitenzahlen sagen das in einer Notiz. Alles wird lokal aus den vorhandenen
   Zahlen berechnet.
+
 - **Prognose im Rückblick:** Ein neuer Dialog prüft die Prognose gegen das,
   was danach kam. Er zeigt, wie oft der tatsächliche SuB 3, 6 und 12 Monate
   später im Prognoseband lag (das Band soll ihn zu 80 % halten), den mittleren
@@ -77,6 +88,7 @@
   Steigung der Prognose von +4,9 auf +6,3 Bücher pro Monat, die Prognose ist
   also pessimistischer. Kaufziel-Auswertung und Lesetempo nutzen weiter das
   getrimmte Mittel.
+
 - **Prognoseband neu kalibriert:** `BAND_CALIBRATION` ist 1,4 (vorher 1,6): Mit
   dem begrenzten Mittel hält das Band den tatsächlichen SuB in 79 % / 84 % /
   73 % der Fälle nach 3 / 6 / 12 Monaten (vorher 81 % / 82 % / 71 %); die Daten
@@ -112,6 +124,7 @@
   Raten steht, zu denen es gehört. Ohne genug Daten oder bei einer
   unbrauchbaren Seitenzahl-Spalte entfällt die Zeile. Das Chart im
   HTML-Bericht bleibt unverändert; seine Tabelle hat die Zahlen.
+
 - **Seiten im SuB:** Der Abschnitt „Bibliothek“ des Berichts nennt jetzt die
   Seiten im SuB und wie lange sie beim Lesetempo reichen, z. B. „≈ 492.000
   (Seitenzahl bekannt für 876 von 1615 Büchern, der Rest geschätzt mit 256
@@ -123,6 +136,7 @@
   Schätzung ist auf Hunderter (unter 10.000 Seiten) oder Tausender gerundet,
   damit sie nicht genauer aussieht, als sie ist. Ohne Seitenzahlen oder ohne
   Lesetempo entfallen die Teile, die nicht zutreffen.
+
 - **Statusprüfung im Dialog „Datenqualität“:** Mit einer Statusspalte bekommt
   „Datenqualität prüfen“ einen Reiter „Status“ für Bücher, deren Status nicht
   passt: als gelesen markiert, aber mit dem Status „in Arbeit“ oder
@@ -135,6 +149,7 @@
   das Buch in calibre, „Alle in calibre zeigen“ und „Als CSV speichern…“
   funktionieren wie auf den anderen Reitern. Die Meldung für eine saubere
   Bibliothek nennt jetzt auch Probleme beim Status.
+
 - **SuB nach Schlagwort:** Ein neuer Dialog („SuB nach Schlagwort“ im
   Plugin-Menü) zeigt, welche Genres sich stapeln: die 20 Schlagwörter mit den
   meisten ungelesenen Büchern als waagerechte Balken, ungelesen und – heller –
@@ -148,6 +163,7 @@
   benutzerdefinierte Spalte mit Schlagwörtern (neue Einstellung
   „Schlagwort-Spalte“). Gezählt werden die Bücher des Burn-up-Charts, also
   die mit Datum des Hinzufügens.
+
 - **Lokale Nutzungszähler (standardmäßig aus):** Eine neue Einstellung,
   „Zählen, welche Funktionen ich nutze (bleibt auf diesem Computer)“.
   Eingeschaltet zählt das Plugin, wie oft jede Menü-Funktion geöffnet wird –
@@ -163,6 +179,7 @@
   teilen möchtest) und „Zähler zurücksetzen“. Ausschalten beendet das Zählen;
   die Zahlen bleiben, bis sie zurückgesetzt werden. Das README hat einen
   neuen Abschnitt „Datenschutz“.
+
 - **Bücher pro Jahr:** Ein neuer Dialog („Bücher pro Jahr“ im
   Plugin-Menü) mit einem Balken pro Kalenderjahr für die gelesenen Bücher.
   Der Teil eines Balkens, dessen Lesedatum nur geschätzt ist – das Buch hat
@@ -175,6 +192,7 @@
   Ausreißermonat (siehe Kaufraten-Chart), und ein Klick auf einen Balken
   zeigt die Bücher des Jahres in calibres Bücherliste. Bücher ohne Datum
   des Hinzufügens bleiben außen vor.
+
 - **Ausreißermonate im Chart „Kaufrate vs. Leserate“:** Monate mit weit
   mehr gekauften oder gelesenen Büchern als in den Monaten ringsum sind mit
   einem grauen Streifen markiert, stehen in der Legende als „Ausreißermonat
@@ -186,6 +204,7 @@
   das Kaufniveau über die Jahre ändert. Das erklärt einen Sprung in den
   12-Monats-Mitteln; die Prognose ändert sich nicht, sie schneidet die
   Monate nach Rang ab.
+
 - **Kurzfristiger Trend neben der Prognose:** Unter der Veränderung
   gegenüber vor 12 Monaten zeigt der Statusleisten-Tooltip „Letzte 6 Monate:
   +8,5 pro Monat (typisch) · Prognose: +4,9“. Der erste Wert ist der Median
@@ -197,6 +216,7 @@
   braucht drei volle Monate, lässt den Prognoseteil weg, wenn es keine
   Prognose gibt, und die Einstellung für das Monatsziel blendet ihn ebenfalls
   aus.
+
 - **Bücher in Arbeit:** Mit einer Statusspalte zählt der
   Statusleisten-Tooltip unter dem Anteil des SuB die Bücher, die gelesen
   werden, pausiert oder angelesen sind, z. B. „In Arbeit: 5 · pausiert: 4 ·
@@ -210,6 +230,7 @@
   Spalten mit mehreren Werten funktionieren; eine fehlende oder anders
   getypte Spalte lässt die Zeile einfach weg. Die Bücher zählen weiter zum
   SuB.
+
 - **Kaufbremse:** Ist ein Kaufziel gesetzt, vergleicht der
   Statusleisten-Tooltip die in diesem Monat gekauften Bücher damit, neben
   den gelesenen: „Gekauft: 6 in diesem Monat · Ziel: 2 pro Monat (4
@@ -218,6 +239,7 @@
   neue Option; ohne Ziel entfällt die Zeile. Die Zeilen zum Monatsziel
   stehen jetzt in der Reihenfolge Netto dieses Monats, Vormonat,
   gelesene Bücher, gekaufte Bücher, Abbau-Serie und nächster Meilenstein.
+
 - **Meilenstein und Rekord:** Zwei weitere Zeilen im Statusleisten-Tooltip.
   „Nächster Meilenstein: SuB 1600 (noch 15)“ nennt den nächsten runden SuB
   unter dem heutigen (100er-Schritte ab einem SuB von 500, 50er ab 100,
@@ -228,6 +250,7 @@
   unerreichbaren Rekord wird. Die Einstellung für das Monatsziel heißt
   jetzt „Monatsziel und Rekorde im Tooltip anzeigen“ und blendet diese
   Zeilen ebenfalls aus.
+
 - **Abbau-Serie:** Unter dem Monatsziel zeigt der Statusleisten-Tooltip,
   wie viele Monate in Folge der SuB gesunken ist, und deinen Rekord, z. B.
   „Abbau-Serie: 1 Monat · Rekord: 2“. Ein Monat zählt, wenn der SuB am
@@ -236,6 +259,7 @@
   Monat zählt, sobald er unter 0 liegt, und beendet keine Serie, solange
   er es nicht tut. Die Zeile erscheint, sobald es eine Serie oder einen
   Rekord gibt; die Einstellung für das Monatsziel blendet sie ebenfalls aus.
+
 - **Monatsziel in der Statusleiste:** Der Tooltip des SuB in der
   Statusleiste zeigt jetzt, wie dieser und der letzte Monat gelaufen
   sind: die Netto-Änderung des SuB (SuB heute minus SuB am Ende des
@@ -303,6 +327,7 @@
   Ziel). Der Info-Knopf erklärt die Berechnung; die Tabelle bleibt auch
   in der 5- und 2-Jahres-Ansicht stehen. Der Bericht zeigt dieselben
   Zahlen unter „Ziel und Prognose“.
+
 - **Lesegeschwindigkeit:** Der Bericht bekommt einen Abschnitt
   „Lesegeschwindigkeit“: gelesene Seiten pro Monat und pro Tag, aus den
   Büchern mit bekannter Seitenzahl (nur volle Monate, als getrimmtes
@@ -313,12 +338,14 @@
   standardmäßig calibres eigenes Feld `pages` oder eine benutzerdefinierte
   Spalte (z. B. aus dem Plugin „Count Pages“), die auch von Hand ergänzte
   Zahlen für Papierbücher aufnehmen kann.
+
 - **Kaufziel:** Optionale Obergrenze für gekaufte Bücher pro Monat
   (Einstellungen). Ist sie gesetzt, ersetzt der Burn-up-Chart die zwei
   berechneten Wege durch die Leserate, die diese Vorgabe impliziert, und
   der Chart „Kaufrate vs. Leserate“ zeichnet eine gestrichelte Ziellinie
   und nennt die Abweichung über rollierende 12 Monate (getrimmtes Mittel
   und Bücher über Plan) im Kopf und im Bericht.
+
 - **Jahresziel (mit dem Plugin „Reading Goal“):** Hat das separat
   installierte Plugin „Reading Goal“ Daten für die aktuelle Bibliothek,
   bekommt das Menü den Eintrag „Jahresziel“. Das Ziel ist dort eine
@@ -333,6 +360,7 @@
   bekommt dieselben Zahlen, dazu die Monate, weitere Challenges, alle
   Zieljahre und wie viele Listenbücher aus dem SuB kamen. Die Dateien
   von „Reading Goal“ werden nur gelesen, nie geschrieben.
+
 - **Reihen-Prüfung in der Datenqualität:** „Datenqualität prüfen“
   bekommt neben dem Lesedatum einen Tab „Reihen“. Er listet Reihen unter
   mehreren Namen („Expanse“, „The Expanse“, „The Expanse-Serie“; Namen,
@@ -343,6 +371,7 @@
   Bücher in calibre, der Tab lässt sich als CSV speichern. Der Bericht
   zählt die drei Arten im Abschnitt „Datenqualität“. Es wird nichts
   geändert.
+
 - **Sammel-Import-Tage in der Datenqualität:** Ein Tab „Sammel-Importe“
   listet Tage, an denen mindestens 20 Bücher aus mindestens 15
   verschiedenen Reihen oder von verschiedenen Autoren (Reihe, ohne
@@ -356,6 +385,7 @@
   zeigt die Bücher des Tages in calibre, der Tab lässt sich als CSV
   speichern. Der Tab zum Lesedatum sagt, wie viele seiner Fälle an
   einem solchen Tag aufgenommen wurden. Es wird nichts geändert.
+
 - **Angefangene Reihen:** Ein neuer Menüeintrag listet die angefangenen,
   aber nicht beendeten Reihen (mindestens zwei Bücher, teils gelesen,
   teils ungelesen): Fortschritt („60/76“), den nächsten ungelesenen Band
@@ -365,6 +395,7 @@
   gelesenen. Ein Doppelklick zeigt den nächsten Band in calibre; Knöpfe
   zeigen den nächsten Band oder die ganze Reihe, und die Liste lässt
   sich als CSV speichern.
+
 - **SuB nach Reihen:** Ein neues Chart zeigt die 20 Reihen mit den
   meisten ungelesenen Büchern als liegende Balken. Der Kopf sagt, wie
   viele ungelesene Bücher überhaupt zu einer Reihe gehören und welchen
@@ -372,6 +403,7 @@
   gelesen/gesamt und den Anteil am SuB; ein Klick auf einen Balken zeigt
   die ungelesenen Bücher der Reihe in calibre. PNG-/Zwischenablage-Export
   wie in den anderen Charts.
+
 - **SuB in der Statusleiste:** Rechts in der Statusleiste von calibre
   steht dauerhaft der aktuelle SuB mit der Veränderung gegenüber vor
   12 Monaten, z. B. „SuB: 1652 ▲172“. Der Tooltip nennt gelesen/gesamt,
@@ -381,6 +413,7 @@
   als gelesen markierten Büchern sowie beim Bibliothekswechsel. Sind die
   Spalten nicht nutzbar, steht dort „SuB: –“ mit dem Grund im Tooltip.
   Abschaltbar in den Einstellungen.
+
 - **Reihen zusammenfassen:** Wer eine Reihe mal auf Deutsch, mal auf
   Englisch liest, hat sie unter zwei Namen. In den Einstellungen fasst
   das Feld „Reihen zusammenfassen“ solche Namen zusammen, eine Reihe pro
@@ -399,6 +432,7 @@
 - **Setzt calibre 9.3.1 oder neuer voraus**, die erste Version mit einer
   fehlerbereinigten eingebauten Spalte „Pages“, die eine geplante
   Seitenzahl-Auswertung nutzen wird.
+
 - **Robuste Prognose mit Unsicherheitsband:** Die Prognose fittet keine
   Regression über die letzten 12 Monate mehr, die Sammel-Importe und
   große Käufe stark kippten. Sie schreibt jetzt den heutigen SuB mit dem
@@ -415,6 +449,7 @@
   Prognose, sondern einen Hinweis; unter 12 Monaten ist sie als
   vorläufig gekennzeichnet. „Prognoselinie anzeigen“ schaltet Linie,
   Band und Hinweis.
+
 - **Legende des Burn-up-Charts aus dem Weg:** Die Legende steht jetzt
   links oben, wo die kumulierten Linien meist niedrig beginnen, und
   verdeckt so keine steigende Prognose mehr. Würde sie dort mehr
@@ -437,28 +472,33 @@
   „In Zwischenablage kopieren“ in allen Chart-Dialogen. Sie erfassen
   das Chart so, wie es gerade zu sehen ist, also mit Zoom, Verschiebung
   und aktivem Theme.
+
 - **Bericht:** „Bericht speichern…“ im Menü der Werkzeugleiste schreibt
   die Kennzahlen (Bibliothek, letzte 12 Monate, Ziel und Prognose,
   Leseverzögerung, Altersverteilung des SuB, Datenqualität) als
   Markdown oder als einzelne HTML-Seite, die zusätzlich das Burn-up-
   und das Kaufraten-Chart enthält.
+
 - **Altersverteilung des SuB:** Ein neues Chart zeigt die ungelesenen
   Bücher nach ganzen Jahren seit der Aufnahme (ab 10 Jahren in einem
   gemeinsamen Balken), mit Anzahl, Anteil und Median-Alter. Ein Klick
   auf einen Balken zeigt dessen Bücher in der Bücherliste von calibre.
   PNG-/Zwischenablage-Export wie bei den anderen Charts.
+
 - **Datenqualität prüfen:** Ein neuer Menüeintrag listet gelesene
   Bücher, deren Lesedatum die Charts nicht nutzen können (kein
   Lesedatum oder gelesen vor der Aufnahme), sortierbar nach
   Aufnahmedatum, um Sammel-Importe zu erkennen. Ausgewählte oder alle
   lassen sich in der Bücherliste von calibre anzeigen oder als CSV
   speichern. In der Bibliothek wird nichts verändert.
+
 - **Spalte „Tage im SuB“:** Ein Knopf in den Plugin-Einstellungen legt
   eine calibre-Spalte `#days_in_tbr` an, die calibre selbst aus
   Aufnahmedatum und den Lese-Spalten berechnet: bei gelesenen Büchern
   die Tage zwischen Aufnahme und Lesen, bei ungelesenen die Tage seit
   der Aufnahme. Sie ist immer aktuell, sortiert numerisch und verändert
   keine Buchdaten.
+
 - **Kaufrate vs. Leserate:** Ein drittes Chart, aufrufbar über das
   Menü am Werkzeugleisten-Knopf. Es zeigt Zugänge und gelesene Bücher
   pro Monat als Mittel über 12 Monate und färbt die Fläche dazwischen
@@ -466,6 +506,7 @@
   die letzten 12 Monate zusammen, der Tooltip zeigt die Werte jedes
   Monats. Zeitraum-Auswahl und PNG-/Zwischenablage-Export wie beim
   Burn-up-Chart.
+
 - **Zeitraum (Burn-up-Chart):** Eine Auswahl „Zeitraum“ im
   Chart-Dialog: „Alles", „Letzte 5 Jahre", „Letzte 2 Jahre". Die
   begrenzten Zeiträume enden heute, damit der jüngere Verlauf das Chart
@@ -481,8 +522,10 @@
   berechnet Median und Mittelwert für diesen Zeitraum neu, die Punkte
   nutzen die einstellbare Farbe von „Gelesen“, und das Chart lässt sich
   als PNG speichern oder in die Zwischenablage kopieren.
+
 - **Setzt calibre 8.0 oder neuer voraus.** Das Plugin nutzt nur noch
   Qt 6; der Kompatibilitätscode für Qt 5 ist entfallen.
+
 - **Klarere Fehlermeldungen:** Fehlt die Spalte „gelesen“ oder
   „zuletzt gelesen“ oder hat sie den falschen Typ, nennen die Charts
   die Spalte und wo man sie ändert, statt einer kurzen Meldung in der
@@ -542,10 +585,13 @@
   realistischen Datums, an dem der SuB 0 erreicht – neben dem
   Wunsch-Zieldatum. Abschaltbar über „Prognoselinie anzeigen"
   (standardmäßig an).
+
 - **Interaktive Tooltips:** Beim Überfahren eines Datenpunkts erscheinen
   Datum und Gesamt/Gelesen/SuB.
+
 - **Zoom und Pan:** Mausrad zoomt um den Cursor, Ziehen verschiebt,
   Doppelklick setzt die Ansicht zurück.
+
 - **Konfigurierbare Farben:** Jede Datenreihe und Referenzlinie lässt
   sich in den Plugin-Einstellungen umfärben.
 - Unit-Test-Suite (`pytest`, 34 Tests) für die
