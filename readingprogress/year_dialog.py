@@ -90,8 +90,10 @@ class YearChartWidget(QWidget):
     """
 
     def __init__(self, years, summary, outliers=None, decimal_sep='.',
-                 parent=None, colors=None, on_bar_clicked=None, today=None):
+                 parent=None, colors=None, on_bar_clicked=None, today=None,
+                 loans=None):
         super().__init__(parent)
+        self.loans = loans or {}
         self.years = years
         self.summary = summary
         self.outliers = outliers or {}
@@ -320,6 +322,9 @@ class YearChartWidget(QWidget):
         if self._estimated(year):
             lines.append(_("{count} of them with an estimated date").format(
                 count=self._estimated(year)))
+        if self.loans.get(year):
+            lines.append(_("{count} of them borrowed").format(
+                count=len(self.loans[year])))
         for month, count in self.outliers.get(year, []):
             lines.append(_("{count} of them in the outlier month "
                            "{month}").format(
@@ -361,7 +366,7 @@ class YearChartDialog(QDialog):
     """
 
     def __init__(self, years, summary, outliers=None, decimal_sep='.',
-                 parent=None, colors=None, on_show=None):
+                 parent=None, colors=None, on_show=None, loans=None):
         super().__init__(parent)
         self.on_show = on_show
         self.setWindowTitle(_("Books per year"))
@@ -370,7 +375,8 @@ class YearChartDialog(QDialog):
         layout = QVBoxLayout(self)
         self.chart = YearChartWidget(years, summary, outliers, decimal_sep,
                                      self, colors=colors,
-                                     on_bar_clicked=self._show)
+                                     on_bar_clicked=self._show,
+                                     loans=loans)
         layout.addWidget(self.chart, 1)
 
         row = QHBoxLayout()

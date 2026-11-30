@@ -200,3 +200,28 @@ def test_sections_without_figures():
     assert rest == []
     assert _values(reading) == {"Books read": "0"}
     assert reading["note"] is None
+
+
+def test_borrowed_books_count_as_read_but_not_in_the_stock_figures():
+    # the stock rows hold 5 books fewer read in 2026 than the whole library
+    stock = [(d, t - 3 * (d.year == 2026), r - 3 * (d.year == 2026),
+              b) for d, t, r, b in ROWS]
+    whole = ROWS
+    rv = yr.review(stock, YEARS, PAGES, 250, TITLES, {}, 2026, TODAY,
+                   read_rows=whole, loans={2026: [10, 11], 2025: [4]})
+    assert rv["loans"] == 2
+    # books read and the comparison come from the whole library ...
+    assert rv["previous"] == {"current": 17, "books": 15, "through": 4}
+    # ... the TBR figures from the stock rows
+    assert rv["backlog"] == yr.review(
+        stock, YEARS, PAGES, 250, TITLES, {}, 2026, TODAY)["backlog"]
+    assert yr.review(ROWS, YEARS, PAGES, 250, TITLES, {}, 2026,
+                     TODAY)["loans"] == 0
+
+
+def test_the_books_line_names_the_borrowed_ones():
+    rv = _review(2025, outliers={2025: [(12, 15)]})
+    rv["loans"] = 2
+    reading, _tbr = rp.year_review_sections(rv, tr, ".")
+    assert _values(reading)["Books read"] == (
+        "6 (1 of them with an estimated year) (2 of them borrowed)")

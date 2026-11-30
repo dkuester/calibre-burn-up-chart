@@ -696,6 +696,8 @@ def year_review_sections(rv, tr, decimal_sep='.'):
     if rv['estimated']:
         books += ' ' + tr("({n} of them with an estimated year)").format(
             n=rv['estimated'])
+    if rv.get('loans'):
+        books += ' ' + tr("({n} of them borrowed)").format(n=rv['loans'])
     reading.append((tr("Books read"), books))
     prev = rv['previous']
     if prev is not None:

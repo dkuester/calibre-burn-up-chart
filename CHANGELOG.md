@@ -11,6 +11,24 @@
   status values, subscription/loan setup and colors. Menu and page store the
   same values.
 
+- **Subscription and library books:** Books from Kindle Unlimited, Skoobe,
+  Onleihe or a library, kept as placeholders in calibre, count as read but no
+  longer as bought. Off by default (setting "Count subscription/loan books as
+  read only"). A Yes/No column marks them (the settings can create it,
+  `#abo_leihe`), and optionally a source column such as `#quelle` with the
+  values that mean "borrowed" and aliases for other spellings. A borrowed book
+  leaves the whole stock calculation: total, read, books added, purchase rate
+  and adherence, forecast, reading delay, age of the TBR, the status-bar TBR
+  and the series and tag analyses. Taking it out of the total alone would
+  make the TBR too small, so it leaves read as well. Books per year (the
+  tooltip), the year in review ("n of them borrowed"), pages and reading speed
+  still count it. The data quality check has a new tab "Subscription/loan"
+  with likely placeholders (read, added on the day it was read or the day
+  before, no file) and a button that marks the selected ones after you
+  confirm; it is the only place where the plugin writes to book data. A tab
+  "Sources" lists the values of the source column, so uneven spellings show.
+  Everything is calculated locally.
+
 - **Warning for unusual months:** The data quality check has a new tab
   "Unusual months" for months in the forecast window (the last 24 full months)
   that may skew the rates: months with far more books added than usual (a bulk
@@ -24,6 +42,7 @@
   is excluded from the forecast, and months outside the window, strong reading
   months and quiet months are not listed. On the owner's library two months
   (January and September 2026) are listed. Everything is calculated locally.
+
 - **Year in review:** A new dialog (menu entry after "Books per year") with the
   figures of one calendar year: books read and the previous-year comparison
   (a running year against the same months of the year before), pages read,
@@ -32,6 +51,7 @@
   saved as HTML or Markdown; a button shows the year's books in calibre. Years
   with estimated read dates or missing page counts say so in a note. Everything
   is calculated locally from the existing figures.
+
 - **Forecast in hindsight:** A new dialog checks the forecast against what
   followed. It shows how often the actual TBR stayed inside the forecast band
   3, 6 and 12 months later (the band is meant to hold it 80 % of the time),
@@ -61,6 +81,7 @@
   slope rises from +4.9 to +6.3 books per month, so the forecast is more
   pessimistic. The purchase-target evaluation and the reading speed still use
   the trimmed mean.
+
 - **Forecast band recalibrated:** `BAND_CALIBRATION` is 1.4 (before 1.6): with
   the capped mean the band holds the actual TBR in 79 % / 84 % / 73 % of the
   cases 3 / 6 / 12 months ahead (before 81 % / 82 % / 71 %); the data suggest
@@ -94,6 +115,7 @@
   sits next to the rates it belongs to. The line is left out without enough
   data or with an unusable page-count column. The chart in the HTML report
   is unchanged; its table has the figures.
+
 - **Pages in the TBR:** The report's "Library" section now lists the
   pages in the TBR and how long they last at the reading speed, e.g. "≈
   492,000 (page count known for 876 of 1615 books, the rest estimated at
@@ -106,6 +128,7 @@
   thousands so that it does not look more exact than it is. Without page
   counts, or without a reading speed, the parts that do not apply are left
   out.
+
 - **Status check in the data quality dialog:** With a status column set,
   "Check data quality" gets a "Status" tab for books whose status does not
   fit: marked as read but with the status "in progress" or "paused"; begun
@@ -116,6 +139,7 @@
   without a progress column only the first check runs. Sortable, double-click
   shows the book in calibre, "Show all in calibre" and "Save as CSV…" work as on
   the other tabs. The message for a clean library now mentions status problems.
+
 - **TBR by tag:** A new dialog ("TBR by tag" in the plugin menu) shows which
   genres pile up: the 20 tags with the most unread books as horizontal bars,
   unread and – lighter – read, with the unread share. A tag whose share is
@@ -126,6 +150,7 @@
   The tag field is calibre's `tags` or a custom column of tags (new setting
   "Tag column"). The books counted are those of the burn-up chart, those with
   a date added.
+
 - **Local usage counts (off by default):** A new setting, "Count which
   features I use (stays on this computer)". When on, the plugin counts how
   often each menu feature is opened – burn-up chart (and how often via the
@@ -139,6 +164,7 @@
   "Copy" (to paste into a GitHub issue if you want to share it) and "Reset
   counts". Turning the setting off stops the counting; the numbers stay until
   they are reset. The README has a new "Privacy" section.
+
 - **Books per year:** A new dialog ("Books per year" in the plugin menu)
   with one bar per calendar year for the books read. The part of a bar whose
   read date is only estimated – the book has no last-read date, so the
@@ -149,6 +175,7 @@
   the books with an estimated date and any outlier month (see the
   purchase-rate chart), and a click on a bar shows that year's books in
   calibre's book list. Books without a date added are left out.
+
 - **Outlier months in the purchase-rate chart:** Months with far more
   books added or read than the months around them are marked with a grey
   strip, listed in the legend as "Outlier month (far above the usual)",
@@ -159,6 +186,7 @@
   median is local because the purchase level changes over the years.
   This explains a jump in the 12-month averages; it does not change the
   forecast, which trims the months by rank.
+
 - **Short-term trend next to the forecast:** Below the change against 12
   months ago, the status-bar tooltip shows "Last 6 months: +8.5 per month
   (typical) · forecast: +4.9". The first value is the median of the net
@@ -168,6 +196,7 @@
   24 months and so lags behind a change in behaviour – the short-term value
   shows it sooner. It needs three full months, drops the forecast part if
   there is no forecast, and the setting for the monthly goal hides it too.
+
 - **Books in progress:** With a status column set, the status-bar
   tooltip counts the books being read, paused and started below the share
   of the TBR, e.g. "In progress: 5 · paused: 4 · started: 6". Four new
@@ -179,6 +208,7 @@
   progress is above 0 % – begun without the status saying so. Enumeration,
   text and multi-valued columns work; a missing column or one of another
   type simply leaves the line out. The books still count in the TBR.
+
 - **Purchase brake:** With a target purchase rate set, the status-bar
   tooltip compares the books bought this month with it, next to the books
   read: "Bought: 6 this month · target: 2 per month (4 over)" – or "(2
@@ -187,6 +217,7 @@
   a target the line is left out. The lines for the monthly goal now read
   this month's net, last month, books read, books bought, the reduction
   streak and the next milestone, in that order.
+
 - **Milestone and record:** Two more lines in the status-bar tooltip.
   "Next milestone: TBR 1600 (15 to go)" names the next round TBR below
   today's (steps of 100 from a TBR of 500, of 50 from 100, of 10 below;
@@ -196,6 +227,7 @@
   of read dates years ago does not become an unreachable record. The
   setting for the monthly goal is now "Show the monthly goal and records
   in its tooltip" and hides these lines too.
+
 - **Reduction streak:** Below the monthly goal, the status-bar tooltip
   shows how many months in a row the TBR fell, and your record, e.g.
   "Reduction streak: 1 month · record: 2". A month counts if its TBR at
@@ -204,6 +236,7 @@
   current month counts once it is below 0 and does not end a run while
   it is not. The line appears once there is a streak or a record; the
   setting for the monthly goal turns it off too.
+
 - **Monthly goal in the status bar:** The tooltip of the TBR in the
   status bar now shows how this month and last month went: the net change
   of the TBR (TBR today minus TBR at the end of the month before), e.g.
@@ -268,6 +301,7 @@
   rate at that target). The info button explains the calculation; the
   table stays in the 5- and 2-year views. The report shows the same
   figures in "Goal and forecast".
+
 - **Reading speed:** The report gains a "Reading speed" section: pages
   read per month and per day, from the books with a known page count
   (only full months, as a trimmed mean, so one month with a few long
@@ -277,12 +311,14 @@
   is configurable: calibre's own `pages` field by default, or a custom
   column (e.g. from the Count Pages plugin), which can also hold counts
   you add by hand for paper books.
+
 - **Purchase target:** An optional cap on books bought per month
   (settings). If set, the burn-up chart replaces the two computed ways
   with the reading rate that target implies, and the "Purchase rate vs.
   reading rate" chart draws a dashed target line and shows the deviation
   over a rolling 12 months (a trimmed average and the books over plan) in
   its header and in the report.
+
 - **Yearly reading goal (with the Reading Goal plugin):** If the
   separately installed "Reading Goal" plugin has data for the current
   library, the menu gets "Reading goal". Its goal is a yearly list of
@@ -296,6 +332,7 @@
   complete it. The report gets the same figures plus the months, other
   challenges, all goal years and how many list books came from the TBR.
   Reading Goal's files are only read, never written.
+
 - **Series checks in the data quality dialog:** "Check data quality"
   gets a "Series" tab next to the read dates. It lists series under
   several names ("Expanse", "The Expanse", "The Expanse-Serie"; names
@@ -305,6 +342,7 @@
   Double-clicking a row shows its books in calibre; the tab can be saved
   as CSV. The report's "Data quality" section counts the three kinds.
   Nothing is changed.
+
 - **Bulk-import days in the data quality dialog:** a "Bulk imports" tab
   lists days on which at least 20 books from at least 15 different
   series or authors (series, or first author without one) were added,
@@ -317,6 +355,7 @@
   Double-clicking a day shows its books in calibre; the tab can be saved
   as CSV. The read-dates tab says how many of its cases were added on
   such a day. Nothing is changed.
+
 - **Started series:** A new menu entry lists the series begun but not
   finished (at least two books, some read, some unread): progress
   ("60/76"), the next unread volume with number and title and when
@@ -325,12 +364,14 @@
   shows the first volume after the highest read one. Double-clicking a
   row shows the next volume in calibre; buttons show the next volume or
   the whole series, and the list can be saved as CSV.
+
 - **TBR by series:** A new chart shows the 20 series with the most
   unread books as horizontal bars. The header says how many unread books
   belong to a series at all and which share of the TBR the 20 largest
   make up. The tooltip adds read/total and the share of the TBR;
   clicking a bar shows the series' unread books in calibre. PNG/clipboard
   export as in the other charts.
+
 - **TBR in the status bar:** calibre's status bar permanently shows the
   current TBR on the right with its change against 12 months ago, e.g.
   "TBR: 1652 ▲172". The tooltip gives read/total, the TBR 12 months ago
@@ -339,6 +380,7 @@
   after books are added, deleted or marked as read, and when switching
   libraries. If the columns are unusable it shows "TBR: –" with the
   reason in the tooltip. Can be turned off in the settings.
+
 - **Merge series names:** Reading a series partly in German and partly
   in English leaves it under two names. The setting "Merge series"
   joins such names, one series per line, e.g.
@@ -356,6 +398,7 @@
 
 - **Requires calibre 9.3.1 or newer**, the first version with a fixed
   built-in "Pages" column, which a planned page-count analysis will use.
+
 - **Robust forecast with an uncertainty band:** The forecast no longer
   fits a regression over the last 12 months, which bulk imports and big
   purchases tilted badly. It now continues today's TBR with the
@@ -370,6 +413,7 @@
   holds the initial library, and the current month do not count) there
   is no forecast but a note; below 12 months it is marked as
   preliminary. "Show forecast line" switches line, band and note.
+
 - **Burn-up legend out of the way:** The legend now sits in the top
   left corner, where the cumulative lines usually start low, so it no
   longer hides a rising forecast. If it would hide more lines there
@@ -391,31 +435,37 @@
 - **PNG export and clipboard:** "Save as PNG…" and "Copy to clipboard"
   buttons in all chart dialogs. They capture the chart as currently
   shown, including zoom, pan and the active theme.
+
 - **Report:** "Save report…" in the toolbar menu writes the key figures
   (library, last 12 months, goal and forecast, reading delay, age of the
   TBR, data quality) as Markdown, or as a single HTML page that also
   embeds the burn-up and purchase-rate charts.
+
 - **Age of the TBR:** A new chart shows the unread books by whole years
   since they were added (books of 10 years and more share one bar),
   with counts, shares and the median age. Clicking a bar shows its
   books in calibre's book list. PNG/clipboard export as in the other
   charts.
+
 - **Data quality check:** A new menu entry lists read books whose read
   date the charts cannot use (no read date, or read before being added),
   sortable by date added to spot bulk imports. Selected or all of them
   can be shown in calibre's book list, or saved as CSV. Nothing in the
   library is changed.
+
 - **"Days in TBR" column:** A button in the plugin settings creates a
   calibre column `#days_in_tbr` that calibre computes itself from the
   date added and the read columns: days between adding and reading for
   read books, days since adding for unread ones. It is always up to
   date, sorts numerically and changes no book data.
+
 - **Purchase rate vs. reading rate:** A third chart, opened from the
   toolbar menu. It shows books added and books read per month as
   12-month averages and shades the area between them by whether the
   backlog shrinks or grows. A key-figures line sums up the last 12
   months, and the tooltip shows each month's counts. Time range
   selector and PNG/clipboard export as in the burn-up chart.
+
 - **Time range (burn-up chart):** A "Time range" selector in the chart
   dialog: "All time", "Last 5 years", "Last 2 years". The limited
   ranges end today, so recent history fills the chart; the title then
@@ -429,8 +479,10 @@
   and dragging pans, a time range selector recomputes median and mean
   for that range, points use the configurable read color, and the
   chart can be saved as PNG or copied to the clipboard.
+
 - **Requires calibre 8.0 or newer.** The plugin now uses Qt 6 only; the
   Qt 5 compatibility code is gone.
+
 - **Clearer errors:** if the "read" or "last read" column does not
   exist or has the wrong type, the charts say which column and where to
   change it, instead of a short status-bar message. The settings warn
@@ -484,10 +536,13 @@
   backlog (TBR), drawn as a dashed line and annotating the realistic
   date the TBR reaches 0, next to the desired target date. Toggleable
   via "Show forecast line" (on by default).
+
 - **Interactive tooltips:** Hovering over a data point shows its date
   and the total/read/backlog values.
+
 - **Zoom and pan:** Mouse wheel zooms around the cursor, dragging pans,
   and a double-click resets the view.
+
 - **Configurable colors:** Every data series and reference line can be
   recolored in the plugin settings.
 - Unit test suite (`pytest`, 34 tests) for the data-processing functions.

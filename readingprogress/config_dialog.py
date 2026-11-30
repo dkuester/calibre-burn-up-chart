@@ -15,9 +15,12 @@ from calibre_plugins.readingprogress.chart_common import (
 from calibre_plugins.readingprogress.config_helpers import (
     DAYS_IN_TBR_LABEL,
     DEFAULT_GENRE_COLUMN,
+    DEFAULT_LOAN_COLUMN,
+    DEFAULT_LOAN_VALUES,
     DEFAULT_PAGES_COLUMN,
     DEFAULT_PROGRESS_COLUMN,
     DEFAULT_STATUS_COLUMN,
+    LOAN_LABEL,
     column_problems,
     custom_column_types,
     days_in_tbr_template,
@@ -227,6 +230,57 @@ class ConfigWidget(QWidget):
         layout.addRow(self.tbr_column_status)
         self._refresh_tbr_column_state()
 
+        # --- Borrowed books (subscription, library) ---
+        self.loan_check = QCheckBox(
+            _('Count subscription/loan books as read only'))
+        self.loan_check.setChecked(bool(config['loan_enabled']))
+        self.loan_check.setToolTip(_(
+            'Books from Kindle Unlimited, Skoobe, Onleihe or a library '
+            'count as read, but not as added, in the TBR, the rates, the '
+            'forecast, the reading delay or the age of the TBR. Books per '
+            'year, the year in review and the reading speed still count '
+            'them. Off by default.'))
+        layout.addRow(self.loan_check)
+        self.loan_column_edit = QLineEdit()
+        self.loan_column_edit.setText(config['loan_column'])
+        self.loan_column_edit.setPlaceholderText(DEFAULT_LOAN_COLUMN)
+        self.loan_column_edit.setToolTip(_(
+            'A Yes/No column; a book with Yes counts as borrowed. The '
+            'data quality check can mark likely placeholders for you.'))
+        layout.addRow(_('Subscription/loan column (Yes/No):'),
+                      self.loan_column_edit)
+        self.loan_column_btn = QPushButton(
+            _('Create column "Subscription/loan"'))
+        self.loan_column_btn.clicked.connect(self._create_loan_column)
+        self.loan_column_status = QLabel()
+        self.loan_column_status.setWordWrap(True)
+        layout.addRow(self.loan_column_btn)
+        layout.addRow(self.loan_column_status)
+        self._refresh_loan_column_state()
+        self.loan_source_edit = QLineEdit()
+        self.loan_source_edit.setText(config['loan_source_column'])
+        self.loan_source_edit.setPlaceholderText('#quelle')
+        self.loan_source_edit.setToolTip(_(
+            'Optional: a column that says where a book came from (e.g. '
+            '#quelle). Books whose value is one of the values below count '
+            'as borrowed too. Leave it empty if you do not keep one.'))
+        layout.addRow(_('Source column (optional):'), self.loan_source_edit)
+        self.loan_values_edit = QLineEdit()
+        self.loan_values_edit.setText(config['loan_values'])
+        self.loan_values_edit.setPlaceholderText(DEFAULT_LOAN_VALUES)
+        self.loan_values_edit.setToolTip(_(
+            'Source values that mean "borrowed", separated by commas. '
+            'Upper/lower case and spaces at the edges do not matter.'))
+        layout.addRow(_('Borrowed source values:'), self.loan_values_edit)
+        self.loan_aliases_edit = QLineEdit()
+        self.loan_aliases_edit.setText(config['loan_aliases'])
+        self.loan_aliases_edit.setPlaceholderText(
+            'KU = Kindle Unlimited; Kindle Unl. = Kindle Unlimited')
+        self.loan_aliases_edit.setToolTip(_(
+            'Other spellings of a value above, as "spelling = value", '
+            'separated by semicolons.'))
+        layout.addRow(_('Source aliases:'), self.loan_aliases_edit)
+
         # --- Merged series names ---
         self.series_merge_edit = QPlainTextEdit()
         self.series_merge_edit.setPlainText(
@@ -311,6 +365,13 @@ class ConfigWidget(QWidget):
             self.genre_column_edit.text().strip() or DEFAULT_GENRE_COLUMN)
         groups = parse_series_groups(self.series_merge_edit.toPlainText())
         config['series_merge'] = groups
+        config['loan_enabled'] = bool(self.loan_check.isChecked())
+        config['loan_column'] = (
+            self.loan_column_edit.text().strip() or DEFAULT_LOAN_COLUMN)
+        config['loan_source_column'] = self.loan_source_edit.text().strip()
+        config['loan_values'] = (
+            self.loan_values_edit.text().strip() or DEFAULT_LOAN_VALUES)
+        config['loan_aliases'] = self.loan_aliases_edit.text().strip()
         self._warn_about_columns()
         self._refresh_status_tbr()
         self._warn_about_series_groups(groups)
@@ -422,7 +483,7 @@ class ConfigWidget(QWidget):
             self.tbr_column_status.setText('')
 
     @staticmethod
-    def _column_pending(db):
+    def _column_pending(db, label=DAYS_IN_TBR_LABEL):
         """True if the column was created but calibre not restarted yet
         (it is in the database, but not loaded)."""
         try:
@@ -430,7 +491,55 @@ class ConfigWidget(QWidget):
                 'SELECT label FROM custom_columns')}
         except Exception:
             return False
-        return DAYS_IN_TBR_LABEL in labels
+        return label in labels
+
+    def _refresh_loan_column_state(self):
+        db = self._library()
+        key = '#' + LOAN_LABEL
+        if db is None:
+            self.loan_column_btn.setEnabled(False)
+            self.loan_column_status.setText(
+                _('Only available while a library is open.'))
+        elif key in db.field_metadata.custom_field_keys():
+            self.loan_column_btn.setEnabled(False)
+            self.loan_column_status.setText(
+                _('Column {key} exists in this library.').format(key=key))
+        elif self._column_pending(db, LOAN_LABEL):
+            self.loan_column_btn.setEnabled(False)
+            self.loan_column_status.setText(
+                _('Column {key} created. Restart calibre to see it.').format(
+                    key=key))
+        else:
+            self.loan_column_status.setText('')
+
+    def _create_loan_column(self):
+        db = self._library()
+        if db is None:
+            return
+        key = '#' + LOAN_LABEL
+        if not question_dialog(
+                self, _('Create column?'),
+                _('This adds the Yes/No column {key} '
+                  '("Subscription/loan") to the current library. No book '
+                  'data is changed. calibre has to be restarted '
+                  'afterwards.').format(key=key)):
+            return
+        try:
+            db.create_custom_column(
+                LOAN_LABEL, _('Subscription/loan'), 'bool', False)
+        except Exception as e:
+            error_dialog(
+                self, _('Could not create the column'), str(e),
+                det_msg=traceback.format_exc(), show=True)
+            return
+        self.loan_column_btn.setEnabled(False)
+        self.loan_column_status.setText(
+            _('Column {key} created. Restart calibre to see it.').format(
+                key=key))
+        info_dialog(
+            self, _('Column created'),
+            _('Restart calibre to see the column "Subscription/loan".'),
+            show=True)
 
     def _create_days_in_tbr_column(self):
         db = self._library()

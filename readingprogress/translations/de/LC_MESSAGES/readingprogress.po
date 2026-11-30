@@ -1347,3 +1347,95 @@ msgstr "Der Tag, an dem der SuB 0 erreichen soll."
 
 msgid "Share of the TBR left on the target date: 0.50 means the TBR is halved by then."
 msgstr "Anteil des SuB, der am Zieldatum übrig sein soll: 0,50 heißt, der SuB ist dann halbiert."
+msgid "({n} of them borrowed)"
+msgstr "({n} davon geliehen)"
+
+msgid "{count} of them borrowed"
+msgstr "{count} davon geliehen"
+
+msgid "Count subscription/loan books as read only"
+msgstr "Abo-/Leihbücher nur als gelesen zählen"
+
+msgid "Books from Kindle Unlimited, Skoobe, Onleihe or a library count as read, but not as added, in the TBR, the rates, the forecast, the reading delay or the age of the TBR. Books per year, the year in review and the reading speed still count them. Off by default."
+msgstr "Bücher aus Kindle Unlimited, Skoobe, Onleihe oder einer Bücherei zählen als gelesen, aber nicht als aufgenommen, nicht im SuB, in den Raten, der Prognose, der Lesedauer und im Alter des SuB. Bücher pro Jahr, der Jahresrückblick und die Lesegeschwindigkeit zählen sie weiterhin. Standardmäßig aus."
+
+msgid "A Yes/No column; a book with Yes counts as borrowed. The data quality check can mark likely placeholders for you."
+msgstr "Eine Ja/Nein-Spalte; ein Buch mit Ja gilt als geliehen. Die Datenqualitätsprüfung kann wahrscheinliche Platzhalter für dich markieren."
+
+msgid "Subscription/loan column (Yes/No):"
+msgstr "Spalte Abo/Leihe (Ja/Nein):"
+
+msgid "Create column \"Subscription/loan\""
+msgstr "Spalte „Abo/Leihe“ anlegen"
+
+msgid "Optional: a column that says where a book came from (e.g. #quelle). Books whose value is one of the values below count as borrowed too. Leave it empty if you do not keep one."
+msgstr "Optional: eine Spalte, die sagt, woher ein Buch stammt (z. B. #quelle). Bücher, deren Wert einer der folgenden Werte ist, gelten ebenfalls als geliehen. Leer lassen, wenn du keine führst."
+
+msgid "Source column (optional):"
+msgstr "Quellenspalte (optional):"
+
+msgid "Source values that mean \"borrowed\", separated by commas. Upper/lower case and spaces at the edges do not matter."
+msgstr "Quellwerte, die „geliehen“ bedeuten, durch Kommas getrennt. Groß-/Kleinschreibung und Leerzeichen am Rand spielen keine Rolle."
+
+msgid "Borrowed source values:"
+msgstr "Quellwerte für geliehen:"
+
+msgid "Other spellings of a value above, as \"spelling = value\", separated by semicolons."
+msgstr "Andere Schreibweisen eines Werts oben, als „Schreibweise = Wert“, durch Semikolons getrennt."
+
+msgid "Source aliases:"
+msgstr "Quell-Aliase:"
+
+msgid "This adds the Yes/No column {key} (\"Subscription/loan\") to the current library. No book data is changed. calibre has to be restarted afterwards."
+msgstr "Das fügt der aktuellen Bibliothek die Ja/Nein-Spalte {key} („Abo/Leihe“) hinzu. Buchdaten werden nicht geändert. Danach muss calibre neu gestartet werden."
+
+msgid "Subscription/loan"
+msgstr "Abo/Leihe"
+
+msgid "Restart calibre to see the column \"Subscription/loan\"."
+msgstr "Starte calibre neu, um die Spalte „Abo/Leihe“ zu sehen."
+
+msgid "Could not mark the books"
+msgstr "Die Bücher konnten nicht markiert werden"
+
+msgid "The column {column} could not be set."
+msgstr "Die Spalte {column} konnte nicht gesetzt werden."
+
+msgid "Mark as subscription/loan"
+msgstr "Als Abo/Leihe markieren"
+
+msgid "Sets the Yes/No column for the selected books, after you confirm. They then leave the TBR, the purchase rate and the forecast and count only as read. Remove the tick in calibre to undo it."
+msgstr "Setzt die Ja/Nein-Spalte für die ausgewählten Bücher, nach deiner Bestätigung. Sie verlassen dann SuB, Kaufrate und Prognose und zählen nur als gelesen. Zum Rückgängigmachen den Haken in calibre entfernen."
+
+msgid "<b>{count} books look like a placeholder for a borrowed book</b>: read, added on the day they were read (or the day before) and without a file."
+msgstr "<b>{count} Bücher sehen wie ein Platzhalter für ein geliehenes Buch aus</b>: gelesen, am Lesetag (oder am Tag davor) aufgenommen und ohne Datei."
+
+msgid "Select the books that were borrowed (Kindle Unlimited, library, …) and mark them. Nothing is marked without your confirmation; a book you bought and read at once does not belong here."
+msgstr "Wähle die geliehenen Bücher (Kindle Unlimited, Bücherei, …) aus und markiere sie. Ohne deine Bestätigung wird nichts markiert; ein Buch, das du gekauft und sofort gelesen hast, gehört nicht hierher."
+
+msgid "<b>The source column has {count} different values.</b> A value that is set as \"borrowed\" in the settings counts its books as borrowed."
+msgstr "<b>Die Quellenspalte hat {count} verschiedene Werte.</b> Ein Wert, der in den Einstellungen als „geliehen“ gesetzt ist, lässt seine Bücher als geliehen zählen."
+
+msgid "Spellings that belong together (e.g. \"KU\" and \"Kindle Unlimited\") can be added as aliases in the settings, or unified in calibre. Double-click a value to show its books."
+msgstr "Zusammengehörige Schreibweisen (z. B. „KU“ und „Kindle Unlimited“) lassen sich in den Einstellungen als Aliase eintragen oder in calibre vereinheitlichen. Ein Doppelklick auf einen Wert zeigt seine Bücher."
+
+msgid "Value"
+msgstr "Wert"
+
+msgid "Counts as borrowed"
+msgstr "Zählt als geliehen"
+
+msgid "yes"
+msgstr "ja"
+
+msgid "Sources"
+msgstr "Quellen"
+
+msgid "Mark as subscription/loan?"
+msgstr "Als Abo/Leihe markieren?"
+
+msgid "{count} books get a tick in the Yes/No column. They then leave the TBR, the purchase rate and the forecast and count only as read."
+msgstr "{count} Bücher bekommen einen Haken in der Ja/Nein-Spalte. Sie verlassen dann SuB, Kaufrate und Prognose und zählen nur als gelesen."
+
+msgid "Marked as subscription/loan."
+msgstr "Als Abo/Leihe markiert."
