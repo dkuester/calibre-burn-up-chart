@@ -5,14 +5,17 @@ Tabs: read books whose read date the charts cannot use as is (no
 read date, or read before being added), days that look like a bulk
 import (their date added is probably not the purchase date), months
 that may skew the forecast, series problems (one series under several
-names, duplicate volume numbers, gaps) and status problems. Shows the affected books in calibre's book list on request and
-adds series names to the merge list in the settings. It never changes
-book data.
+names, duplicate volume numbers, gaps), status problems and books that
+look like placeholders of borrowed ones. Shows the affected books in
+calibre's book list on request and adds series names to the merge list in
+the settings. It changes book data only in the last tab: after the user's
+confirmation the selected books get a tick in the Yes/No column
+"subscription/loan".
 """
 
 import csv
 
-from calibre.gui2 import choose_save_file, error_dialog
+from calibre.gui2 import choose_save_file, error_dialog, question_dialog
 from calibre_plugins.readingprogress.data_gaps import (
     GAP_ADDED,
     GAP_NO_READ_DATE,
@@ -116,8 +119,13 @@ class QualityDialog(QDialog):
     def __init__(self, problems, read_total, date_format, parent=None,
                  on_show=None, series_problems=(), import_days=(),
                  on_merge=None, status_problems=(), gap_months=(),
-                 forecast_effect=None, decimal_sep='.'):
+                 forecast_effect=None, decimal_sep='.',
+                 loan_candidates=(), on_mark_loans=None, loan_sources=()):
         super().__init__(parent)
+        self.loan_sources = list(loan_sources)
+        self.loan_candidates = list(loan_candidates)
+        self.on_mark_loans = on_mark_loans
+        self.loan_table = None
         self.gap_months = list(gap_months)
         self.forecast_effect = forecast_effect
         self.decimal_sep = decimal_sep
@@ -165,6 +173,10 @@ class QualityDialog(QDialog):
             self._add_series_tab()
         if self.status_problems:
             self._add_status_tab()
+        if self.loan_candidates:
+            self._add_loan_tab()
+        if self.loan_sources:
+            self._add_source_tab()
         layout.addWidget(self.tabs, 1)
 
         row = QHBoxLayout()
@@ -187,6 +199,14 @@ class QualityDialog(QDialog):
             "calibre stay unchanged; the list is in the settings."))
         self.merge_btn.clicked.connect(self._merge_selected)
         row.addWidget(self.merge_btn)
+        self.mark_btn = QPushButton(_("Mark as subscription/loan"))
+        self.mark_btn.setToolTip(_(
+            "Sets the Yes/No column for the selected books, after you "
+            "confirm. They then leave the TBR, the purchase rate and the "
+            "forecast and count only as read. Remove the tick in calibre "
+            "to undo it."))
+        self.mark_btn.clicked.connect(self._mark_selected)
+        row.addWidget(self.mark_btn)
         row.addStretch()
         close_btn = QPushButton(_("Close"))
         close_btn.clicked.connect(self.reject)
@@ -261,6 +281,65 @@ class QualityDialog(QDialog):
         _size_columns(table, {1: 360, 2: 220})
         self._add_page(_("Read dates"), [summary, hint], table,
                        [p['book_id'] for p in problems], self._save_date_csv)
+
+    def _add_loan_tab(self):
+        rows = self.loan_candidates
+        summary = _(
+            "<b>{count} books look like a placeholder for a borrowed "
+            "book</b>: read, added on the day they were read (or the day "
+            "before) and without a file.").format(count=len(rows))
+        hint = _(
+            "Select the books that were borrowed (Kindle Unlimited, "
+            "library, …) and mark them. Nothing is marked without your "
+            "confirmation; a book you bought and read at once does not "
+            "belong here.")
+        headers = [_("Title"), _("Author(s)"), _("Added"), _("Read")]
+        table_rows = []
+        for r in rows:
+            def day(value):
+                return (value.strftime(self.date_format)
+                        if value is not None else '')
+            cells = [(r['title'], r['title'].lower()),
+                     (r['authors'], r['authors'].lower()),
+                     (day(r['added']), str(r['added'])),
+                     (day(r['read']), str(r['read']))]
+            table_rows.append((cells, [r['id']]))
+        table = _new_table(self, headers, table_rows)
+        table.setSortingEnabled(True)
+        table.sortItems(3, Qt.SortOrder.AscendingOrder)
+        _size_columns(table, {0: 360, 1: 240})
+        self.loan_table = table
+        self._add_page(_("Subscription/loan"), [summary, hint], table,
+                       [r['id'] for r in rows], self._save_loan_csv)
+
+    def _add_source_tab(self):
+        summary = _(
+            "<b>The source column has {count} different values.</b> A "
+            "value that is set as \"borrowed\" in the settings counts "
+            "its books as borrowed.").format(count=len(self.loan_sources))
+        hint = _(
+            "Spellings that belong together (e.g. \"KU\" and \"Kindle "
+            "Unlimited\") can be added as aliases in the settings, or "
+            "unified in calibre. Double-click a value to show its books.")
+        headers = [_("Value"), _("Books"), _("Counts as borrowed")]
+        rows = []
+        for value, ids, borrowed in self.loan_sources:
+            cells = [(value, value.lower()), (str(len(ids)), len(ids)),
+                     (_("yes") if borrowed else "", int(borrowed))]
+            rows.append((cells, ids))
+        table = _new_table(self, headers, rows)
+        table.setSortingEnabled(True)
+        table.sortItems(1, Qt.SortOrder.DescendingOrder)
+        _size_columns(table, {0: 300})
+        self._add_page(_("Sources"), [summary, hint], table,
+                       [i for _v, ids, _b in self.loan_sources
+                        for i in ids], self._save_source_csv)
+
+    def _save_source_csv(self):
+        header = [_("Value"), _("Books"), _("Counts as borrowed")]
+        rows = [[v, len(ids), _("yes") if b else ""]
+                for v, ids, b in self.loan_sources]
+        self._save_csv('reading-progress-sources.csv', header, rows)
 
     def _add_import_tab(self):
         days = self.import_days
@@ -469,6 +548,10 @@ class QualityDialog(QDialog):
         self.merge_btn.setVisible(on_series and self.on_merge is not None)
         self.merge_btn.setEnabled(on_series
                                   and bool(self._selected_variants()))
+        on_loans = (self.loan_table is not None
+                    and self._page()[0] is self.loan_table)
+        self.mark_btn.setVisible(on_loans and self.on_mark_loans is not None)
+        self.mark_btn.setEnabled(on_loans and bool(self._selected_ids()))
 
     def _selected_variants(self):
         """Selected "Several names" problems not merged yet."""
@@ -494,6 +577,38 @@ class QualityDialog(QDialog):
                     item.setToolTip(_("Counted as one series the next time "
                                       "the check runs."))
         self._update_buttons()
+
+    def _mark_selected(self):
+        ids = self._selected_ids()
+        if not ids:
+            return
+        if not question_dialog(
+                self, _("Mark as subscription/loan?"),
+                _("{count} books get a tick in the Yes/No column. They then "
+                  "leave the TBR, the purchase rate and the forecast and "
+                  "count only as read.").format(count=len(ids))):
+            return
+        if not self.on_mark_loans(ids):
+            return
+        # The marked rows are done: grey them out and make them unselectable
+        marked = set(ids)
+        table = self.loan_table
+        for r in range(table.rowCount()):
+            if marked & set(table.item(r, 0).book_ids):
+                for c in range(table.columnCount()):
+                    item = table.item(r, c)
+                    item.setFlags(Qt.ItemFlag.NoItemFlags)
+                    item.setToolTip(_("Marked as subscription/loan."))
+        table.clearSelection()
+        self._update_buttons()
+
+    def _save_loan_csv(self):
+        header = ['ID', _("Title"), _("Author(s)"), _("Added"), _("Read")]
+        rows = [[r['id'], r['title'], r['authors'],
+                 r['added'].strftime(self.date_format) if r['added'] else '',
+                 r['read'].strftime(self.date_format) if r['read'] else '']
+                for r in self.loan_candidates]
+        self._save_csv('reading-progress-loan-candidates.csv', header, rows)
 
     def _selected_ids(self):
         ids = []

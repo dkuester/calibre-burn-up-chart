@@ -13,6 +13,8 @@ from calibre_plugins.readingprogress.chart_common import (
 )
 from calibre_plugins.readingprogress.config_helpers import (
     DEFAULT_GENRE_COLUMN,
+    DEFAULT_LOAN_COLUMN,
+    DEFAULT_LOAN_VALUES,
     DEFAULT_PROGRESS_COLUMN,
     DEFAULT_STATUS_COLUMN,
     DEFAULT_STATUS_PAUSED,
@@ -24,6 +26,14 @@ from calibre_plugins.readingprogress.config_helpers import (
     describe_column_problems,
     migrate_legacy_keys,
     parse_status_values,
+    usable_loan_columns,
+)
+from calibre_plugins.readingprogress.loans import (
+    full_library,
+    loans_by_year,
+    parse_aliases,
+    parse_values,
+    stock_view,
 )
 from calibre_plugins.readingprogress.localization import _
 from calibre_plugins.readingprogress.usage_stats import record
@@ -54,6 +64,12 @@ def _setup_config():
     config.defaults['status_paused'] = DEFAULT_STATUS_PAUSED
     config.defaults['progress_column'] = DEFAULT_PROGRESS_COLUMN
     config.defaults['genre_column'] = DEFAULT_GENRE_COLUMN
+    # Borrowed books (Kindle Unlimited, library): read, but not stock
+    config.defaults['loan_enabled'] = False
+    config.defaults['loan_column'] = DEFAULT_LOAN_COLUMN
+    config.defaults['loan_source_column'] = ''
+    config.defaults['loan_values'] = DEFAULT_LOAN_VALUES
+    config.defaults['loan_aliases'] = ''
     # Local counting of opened features: off unless the user turns it on,
     # never sent anywhere (see usage_stats.py)
     config.defaults['count_usage'] = False
@@ -90,6 +106,24 @@ def _setup_config():
 
 
 _setup_config()
+
+
+def _stock(db_api):
+    """``db_api`` without the borrowed books (see ``loans.py``), or itself
+    if the feature is off, not set up or fails: the figures then stay as
+    they were."""
+    if not config['loan_enabled']:
+        return db_api
+    try:
+        flag, source = usable_loan_columns(
+            custom_column_types(db_api), config['loan_column'].strip(),
+            config['loan_source_column'].strip())
+        return stock_view(db_api, True, flag, source,
+                          parse_values(config['loan_values']),
+                          parse_aliases(config['loan_aliases']))
+    except Exception:
+        traceback.print_exc()
+        return db_api
 
 
 def _load_icon():
@@ -332,7 +366,7 @@ class ReadingProgressAction(InterfaceAction):
         )
 
         try:
-            db_api = self.gui.current_db.new_api
+            db_api = _stock(self.gui.current_db.new_api)
             read_column = config['read_column']
             last_read_column = config['last_read_column']
             problems = column_problems(custom_column_types(db_api),
@@ -398,7 +432,7 @@ class ReadingProgressAction(InterfaceAction):
             NoDataError,
         )
 
-        db_api = self.gui.current_db.new_api
+        db_api = _stock(self.gui.current_db.new_api)
         read_column = config['read_column']
         last_read_column = config['last_read_column']
         try:
@@ -584,7 +618,8 @@ class ReadingProgressAction(InterfaceAction):
         def fetch(db_api, read_column, last_read_column):
             info = export_snapshots(db_api, read_column, last_read_column)
             try:
-                speed = reading_speed(db_api, read_column, last_read_column,
+                speed = reading_speed(full_library(db_api), read_column,
+                                      last_read_column,
                                       config['pages_column'])
             except (KeyError, ValueError):   # unusable page-count column
                 speed = None
@@ -618,15 +653,19 @@ class ReadingProgressAction(InterfaceAction):
         )
 
         def fetch(db_api, read_column, last_read_column):
-            years = reads_by_year(db_api, read_column, last_read_column)
+            # Every book read counts, the borrowed ones too (named in the
+            # tooltip); the outlier months are those of the own stock
+            years = reads_by_year(full_library(db_api), read_column,
+                                  last_read_column)
             rows = export_snapshots(db_api, read_column,
                                     last_read_column)['rows']
-            return years, read_outliers_by_year(compute_rates(rows))
+            return (years, read_outliers_by_year(compute_rates(rows)),
+                    loans_by_year(db_api, read_column, last_read_column))
 
         data = self._read_library(fetch)
         if data is None:
             return
-        years, outliers = data
+        years, outliers, loans = data
         if not years:
             self.gui.status_bar.show_message(
                 _('No data available for this analysis.'), 8000)
@@ -634,7 +673,7 @@ class ReadingProgressAction(InterfaceAction):
         YearChartDialog(years, yearly_summary(years), outliers,
                         _decimal_separator(), self.gui,
                         colors=self._colors(),
-                        on_show=self._show_in_library).exec()
+                        on_show=self._show_in_library, loans=loans).exec()
 
     def show_year_review(self):
         self._count('year_review')
@@ -654,20 +693,27 @@ class ReadingProgressAction(InterfaceAction):
         )
 
         def fetch(db_api, read_column, last_read_column):
-            years = reads_by_year(db_api, read_column, last_read_column)
+            # The TBR figures come from the own stock, the books read
+            # (and so the pages) from the whole library
+            whole = full_library(db_api)
+            years = reads_by_year(whole, read_column, last_read_column)
             rows = export_snapshots(db_api, read_column,
                                     last_read_column)['rows']
+            read_rows = (export_snapshots(whole, read_column,
+                                          last_read_column)['rows']
+                         if whole is not db_api else rows)
             ids = [b for y in years.values()
                    for b in y['known'] + y['estimated']]
-            pages = book_pages(db_api, config['pages_column'])
+            pages = book_pages(whole, config['pages_column'])
             return (years, rows, pages, median_pages(pages),
-                    db_api.all_field_for('title', ids),
-                    read_outliers_by_year(compute_rates(rows)))
+                    whole.all_field_for('title', ids),
+                    read_outliers_by_year(compute_rates(rows)), read_rows,
+                    loans_by_year(db_api, read_column, last_read_column))
 
         data = self._read_library(fetch)
         if data is None:
             return
-        years, rows, pages, median, titles, outliers = data
+        years, rows, pages, median, titles, outliers, read_rows, loans = data
         today = date.today()
         if not years:
             self.gui.status_bar.show_message(
@@ -679,7 +725,7 @@ class ReadingProgressAction(InterfaceAction):
         YearReviewDialog(
             shown,
             lambda y: review(rows, years, pages, median, titles, outliers,
-                             y, today),
+                             y, today, read_rows=read_rows, loans=loans),
             year if year in shown else today.year,
             _decimal_separator(), self.gui,
             on_show=self._show_in_library).exec()
@@ -730,15 +776,18 @@ class ReadingProgressAction(InterfaceAction):
             return (problems,
                     sum(1 for v in read_flags.values() if v is True),
                     series_problems, import_days, status, gaps,
-                    forecast_effect(rates, gaps))
+                    forecast_effect(rates, gaps), self._loan_candidates(
+                        db_api, read_column, last_read_column),
+                    self._loan_sources(db_api))
 
         result = self._read_library(fetch)
         if result is None:
             return
         (problems, read_total, series_problems, import_days, status, gaps,
-         effect) = result
+         effect, loan_rows, loan_sources) = result
         if (not problems and not series_problems and not import_days
-                and not status and not gaps):
+                and not status and not gaps and not loan_rows
+                and not loan_sources):
             info_dialog(
                 self.gui, _('Data quality'),
                 _('All read books have a usable read date, and no series '
@@ -754,7 +803,74 @@ class ReadingProgressAction(InterfaceAction):
                       on_merge=self._merge_series_names,
                       status_problems=status, gap_months=gaps,
                       forecast_effect=effect,
-                      decimal_sep=_decimal_separator()).exec()
+                      decimal_sep=_decimal_separator(),
+                      loan_candidates=loan_rows,
+                      on_mark_loans=self._mark_loans,
+                      loan_sources=loan_sources).exec()
+
+    @staticmethod
+    def _loan_candidates(db_api, read_column, last_read_column):
+        """Rows for the "Subscription/loan" tab: books that look like
+        placeholders of borrowed books, once the yes/no column is set up
+        (else nothing could be marked). ``[]`` otherwise."""
+        from calibre_plugins.readingprogress.loans import (
+            candidates,
+            full_library,
+            hidden_ids,
+        )
+        if not config['loan_enabled']:
+            return []
+        whole = full_library(db_api)
+        flag, _source = usable_loan_columns(
+            custom_column_types(whole), config['loan_column'].strip(), '')
+        if not flag:
+            return []
+        ids = candidates(whole, read_column, last_read_column,
+                         exclude=hidden_ids(db_api))
+        titles = whole.all_field_for('title', ids)
+        authors = whole.all_field_for('authors', ids)
+        added = whole.all_field_for('timestamp', ids)
+        read = whole.all_field_for(last_read_column, ids)
+        return [{'id': b, 'title': titles.get(b) or '',
+                 'authors': ' & '.join(authors.get(b) or ()),
+                 'added': added.get(b), 'read': read.get(b)} for b in ids]
+
+    @staticmethod
+    def _loan_sources(db_api):
+        """The values of the source column with their books, for the
+        "Sources" tab; ``[]`` without a usable source column."""
+        from calibre_plugins.readingprogress.loans import (
+            full_library,
+            source_counts,
+        )
+        if not config['loan_enabled']:
+            return []
+        whole = full_library(db_api)
+        _flag, source = usable_loan_columns(
+            custom_column_types(whole), '', config['loan_source_column']
+            .strip())
+        if not source:
+            return []
+        return source_counts(whole, source,
+                             parse_values(config['loan_values']),
+                             parse_aliases(config['loan_aliases']))
+
+    def _mark_loans(self, book_ids):
+        """Sets the yes/no column to Yes for ``book_ids`` (after the
+        user's confirmation in the dialog). Returns ``True`` on success."""
+        db = self.gui.current_db.new_api
+        column = config['loan_column'].strip()
+        try:
+            db.set_field(column, {b: True for b in book_ids})
+            self.gui.library_view.model().refresh_ids(list(book_ids))
+        except Exception:
+            error_dialog(self.gui, _('Could not mark the books'),
+                         _('The column {column} could not be set.').format(
+                             column=column),
+                         det_msg=traceback.format_exc(), show=True)
+            return False
+        self.refresh_status_tbr()
+        return True
 
     @staticmethod
     def _merge_series_names(names):
@@ -780,7 +896,8 @@ class ReadingProgressAction(InterfaceAction):
             ages = backlog_ages(db_api, read_column)
             try:
                 pages = tbr_pages(db_api, read_column, config['pages_column'])
-                speed = reading_speed(db_api, read_column, last_read_column,
+                speed = reading_speed(full_library(db_api), read_column,
+                                      last_read_column,
                                       config['pages_column'])
             except (KeyError, ValueError):   # unusable page-count column
                 pages = speed = None

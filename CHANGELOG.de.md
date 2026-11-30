@@ -2,6 +2,26 @@
 
 ### Hinzugefügt
 
+- **Abo- und Leihbücher:** Bücher aus Kindle Unlimited, Skoobe, Onleihe oder
+  einer Bücherei, die in calibre als Platzhalter stehen, zählen als gelesen,
+  aber nicht mehr als gekauft. Standardmäßig aus (Einstellung „Abo-/Leihbücher
+  nur als gelesen zählen“). Eine Ja/Nein-Spalte markiert sie (die
+  Einstellungen können sie anlegen, `#abo_leihe`), optional auch eine
+  Quellenspalte wie `#quelle` mit den Werten für „geliehen“ und Aliasen für
+  andere Schreibweisen. Ein geliehenes Buch verlässt die ganze
+  Bestandsrechnung: Gesamtbestand, gelesen, aufgenommene Bücher, Kaufrate und
+  Adhärenz, Prognose, Lesedauer, Alter des SuB, den SuB der Statusleiste sowie
+  die Serien- und Schlagwort-Auswertungen. Nur aus dem Gesamtbestand genommen,
+  wäre der SuB zu klein, deshalb fällt es auch aus „gelesen“ heraus. Bücher
+  pro Jahr (der Tooltip), der Jahresrückblick („n davon geliehen“), Seiten und
+  Lesegeschwindigkeit zählen es weiter. Die Datenqualität hat einen neuen
+  Reiter „Abo/Leihe“ mit wahrscheinlichen Platzhaltern (gelesen, am Lesetag
+  oder am Tag davor aufgenommen, keine Datei) und einem Knopf, der die
+  ausgewählten nach deiner Bestätigung markiert; es ist die einzige Stelle, an
+  der das Plugin in Buchdaten schreibt. Ein Reiter „Quellen“ listet die Werte
+  der Quellenspalte, damit uneinheitliche Schreibweisen auffallen. Alles wird
+  lokal berechnet.
+
 - **Warnung bei auffälligen Monaten:** Die Datenqualität hat einen neuen
   Reiter „Auffällige Monate“ für Monate im Prognosefenster (die letzten 24
   vollen Monate), die die Raten verzerren können: Monate mit weit mehr

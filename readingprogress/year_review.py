@@ -98,7 +98,8 @@ def _streak(rows, year):
     return best
 
 
-def review(rows, years, pages, median, titles, outliers, year, today):
+def review(rows, years, pages, median, titles, outliers, year, today,
+           read_rows=None, loans=None):
     """All figures of the review of ``year``.
 
     ``rows`` are the snapshots of ``export_snapshots()``, ``years`` is
@@ -108,6 +109,12 @@ def review(rows, years, pages, median, titles, outliers, year, today):
     ``{book id: title}`` (at least for the books of the year) and
     ``outliers`` is ``read_outliers_by_year()``.
 
+    With borrowed books (see ``loans.py``) ``rows`` hold the own stock only,
+    which is what the TBR figures need, while ``years`` and ``read_rows``
+    (the snapshots of the whole library, default ``rows``) count every
+    book read; ``loans`` is ``{year: [book ids]}`` of the borrowed ones
+    among them.
+
     :return: dict with ``year``, ``complete``, ``through`` (last month
         that is compared with the previous year, 12 for a finished
         year), ``book_ids``, ``books``, ``estimated``, ``previous``
@@ -116,8 +123,10 @@ def review(rows, years, pages, median, titles, outliers, year, today):
         ``previous_pages`` (only for a finished year), ``record``,
         ``streak``, ``backlog`` (``{"start", "end", "added", "read",
         "previous_change"}`` with ``None`` where unknown) and
-        ``thickest`` (``{"title", "pages"}`` or ``None``).
+        ``thickest`` (``{"title", "pages"}`` or ``None``) and ``loans``
+        (books of the year that were borrowed).
     """
+    read_rows = rows if read_rows is None else read_rows
     entry = years.get(year, {"known": [], "estimated": []})
     ids = entry["known"] + entry["estimated"]
     complete = _is_complete(year, today)
@@ -134,8 +143,8 @@ def review(rows, years, pages, median, titles, outliers, year, today):
             previous = {"current": len(ids), "books": count,
                         "through": None}
         else:
-            then = _read_through(rows, year - 1, through)
-            now = _read_through(rows, year, through)
+            then = _read_through(read_rows, year - 1, through)
+            now = _read_through(read_rows, year, through)
             if then is not None and now is not None:
                 previous = {"current": now, "books": then,
                             "through": through}
@@ -172,8 +181,9 @@ def review(rows, years, pages, median, titles, outliers, year, today):
         "previous": previous,
         "pages": _pages(ids, pages, median),
         "previous_pages": previous_pages,
-        "record": _record_month(rows, year, last_month, outliers),
+        "record": _record_month(read_rows, year, last_month, outliers),
         "streak": _streak(rows, year),
         "backlog": backlog,
         "thickest": thickest,
+        "loans": len((loans or {}).get(year, ())),
     }

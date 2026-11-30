@@ -20,7 +20,7 @@ Calibre danach neu starten. Das Plugin wird nicht hot-reloaded.
   direkt mit Qt `QPainter` in `chart_dialog.py` gezeichnet – es gibt
   keinen Subprozess und keine externen Abhängigkeiten.
 - **Keine neuen Abhängigkeiten** in `main.py`, `chart_dialog.py`,
-  `config_dialog.py`, `export_reading_status.py`, `reading_goal.py` oder
+  `config_dialog.py`, `export_reading_status.py`, `loans.py`, `reading_goal.py` oder
   `localization.py` –
   Calibres Python hat keinen Paketmanager.
 - **`plugin-import-name-readingprogress.txt` darf nicht gelöscht werden.**

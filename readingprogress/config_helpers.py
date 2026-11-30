@@ -136,6 +136,23 @@ def pages_column_problem(datatypes, pages_column):
     return (pages_column, "Number", actual)
 
 
+# Yes/No column "Subscription/loan" the plugin can create, and the source
+# values that count as borrowed by default
+LOAN_LABEL = "abo_leihe"
+DEFAULT_LOAN_COLUMN = "#" + LOAN_LABEL
+DEFAULT_LOAN_VALUES = "Kindle Unlimited, Skoobe, Onleihe, Bücherei"
+
+
+def usable_loan_columns(datatypes, flag_column, source_column):
+    """``(flag column, source column)`` the borrowed-books feature can
+    use; an empty string for a column that is not set, does not exist or
+    (the flag) is not a Yes/No column, so a half set-up configuration
+    leaves the figures as they are."""
+    flag = flag_column if datatypes.get(flag_column) == "bool" else ""
+    source = source_column if source_column in datatypes else ""
+    return flag, source
+
+
 def describe_column_problems(problems, tr):
     """One translated line per problem from :func:`column_problems`."""
     # Literal tr() calls, so the type names are found for translation

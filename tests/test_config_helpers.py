@@ -135,3 +135,11 @@ def test_describe_column_problems_number_type():
     lines = ch.describe_column_problems(
         [('#pagecount', 'Number', 'text')], lambda text: '>' + text)
     assert lines == ['>The column #pagecount is not of type ">Number".']
+
+
+def test_usable_loan_columns():
+    types = {"#abo": "bool", "#quelle": "text", "#n": "int"}
+    use = ch.usable_loan_columns
+    assert use(types, "#abo", "#quelle") == ("#abo", "#quelle")
+    assert use(types, "#n", "#missing") == ("", "")     # wrong type, absent
+    assert use(types, "", "") == ("", "")
