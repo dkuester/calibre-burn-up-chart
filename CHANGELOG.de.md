@@ -1,4 +1,4 @@
-## [Unveröffentlicht]
+## [1.12.0] – 2026-12-01
 
 ### Hinzugefügt
 

@@ -1,7 +1,7 @@
 from calibre.customize import InterfaceActionBase
 from calibre.utils.config import JSONConfig
 
-__version__ = (1, 11, 0)
+__version__ = (1, 12, 0)
 __version_str__ = '.'.join(str(x) for x in __version__)
 
 
