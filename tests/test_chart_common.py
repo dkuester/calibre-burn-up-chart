@@ -297,3 +297,30 @@ def test_legend_on_left():
     assert cc.legend_on_left(left, right, [rising]) is True
     assert cc.legend_on_left(left, right, [falling]) is False
     assert cc.legend_on_left(left, right, []) is True
+
+
+def _valid_hex(text):
+    return text.startswith("#") and len(text) == 7
+
+
+def test_valid_series_colors_keeps_valid_overrides():
+    result = cc.valid_series_colors(False, {"read": "#123456"}, _valid_hex)
+    assert result["read"] == "#123456"
+    assert result["total"] == cc.DEFAULT_COLORS["total"]
+    assert set(result) == set(cc.DEFAULT_COLORS)
+
+
+def test_valid_series_colors_replaces_invalid_ones_by_the_theme_default():
+    overrides = {"read": "nonsense", "goal": "#12"}
+    light = cc.valid_series_colors(False, overrides, _valid_hex)
+    dark = cc.valid_series_colors(True, overrides, _valid_hex)
+    assert light["read"] == cc.DEFAULT_COLORS["read"]
+    assert light["goal"] == cc.DEFAULT_COLORS["goal"]
+    assert dark["read"] == cc.DARK_DEFAULT_COLORS["read"]
+    assert dark["goal"] == cc.DARK_DEFAULT_COLORS["goal"]
+
+
+def test_valid_series_colors_without_overrides_uses_the_theme():
+    assert cc.valid_series_colors(True, None, _valid_hex) == \
+        cc.DARK_DEFAULT_COLORS
+    assert cc.valid_series_colors(False, {}, _valid_hex) == cc.DEFAULT_COLORS

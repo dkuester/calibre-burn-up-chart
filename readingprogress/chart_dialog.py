@@ -10,8 +10,6 @@ from datetime import date
 
 from calibre.gui2 import choose_save_file, error_dialog
 from calibre_plugins.readingprogress.chart_common import (
-    DARK_DEFAULT_COLORS,
-    DEFAULT_COLORS,
     TIME_RANGES,
     View,
     axis_ticks,
@@ -25,17 +23,23 @@ from calibre_plugins.readingprogress.chart_common import (
     legend_on_left,
     nice_step,
     pan_view,
-    resolve_series_colors,
     tick_decimals,
+    valid_series_colors,
     visible_y_max,
     year_tick_step,
     zoom_view,
+)
+from calibre_plugins.readingprogress.chart_logic import (
+    PlotScale,
+    column_widths,
+    nearest_by_x,
+    pace_table_data,
+    table_width,
 )
 from calibre_plugins.readingprogress.export_reading_status import (
     compute_rates,
     forecast_band,
     forecast_line_end,
-    pace_goals,
     robust_rates,
 )
 from calibre_plugins.readingprogress.localization import _
@@ -43,7 +47,6 @@ from calibre_plugins.readingprogress.report import (
     forecast_label,
     forecast_text,
     pace_help,
-    pace_table,
     percent,
 )
 from qt.core import (
@@ -167,36 +170,16 @@ def show_paint_error(widget, error):
         pass
 
 
-def _with_alpha(color, alpha):
+def with_alpha(color, alpha):
     faded = QColor(color)
     faded.setAlpha(alpha)
     return faded
 
 
-def _column_widths(fm, columns, rows):
-    """Pixel width of each pace-table column: the widest header or cell."""
-    return [max([fm.horizontalAdvance(columns[j])]
-                + [fm.horizontalAdvance(row[1][j]) for row in rows])
-            for j in range(len(columns))]
-
-
-def _table_width(fm, columns, rows):
-    """Total pixel width of the pace table with font metrics ``fm``."""
-    label_w = max(fm.horizontalAdvance(row[0]) for row in rows)
-    col_w = _column_widths(fm, columns, rows)
-    return label_w + TABLE_GAP + sum(col_w) + TABLE_GAP * (len(columns) - 1)
-
-
 def build_series_colors(dark, overrides):
     """QColor per series key: user overrides, else the theme default."""
-    result = {}
-    for key, hex_val in resolve_series_colors(dark, overrides).items():
-        color = QColor(hex_val)
-        if not color.isValid():
-            color = QColor(DARK_DEFAULT_COLORS[key] if dark
-                           else DEFAULT_COLORS[key])
-        result[key] = color
-    return result
+    return {key: QColor(hex_val) for key, hex_val in valid_series_colors(
+        dark, overrides, lambda text: QColor(text).isValid()).items()}
 
 
 def save_chart_png(widget, kind):
@@ -262,23 +245,6 @@ def add_time_range_box(parent, row, chart, time_range, on_changed):
     box.currentIndexChanged.connect(changed)
     row.addWidget(QLabel(_("Time range:"), parent))
     row.addWidget(box)
-
-
-class PlotScale:
-    """Maps data coordinates to pixel coordinates."""
-
-    def __init__(self, plot, x_min, x_days, y_max):
-        self.plot = plot
-        self.x_min = x_min
-        self.x_days = x_days
-        self.y_max = y_max
-
-    def date_to_x(self, date):
-        days = (date - self.x_min).days
-        return self.plot.left() + self.plot.width() * days / self.x_days
-
-    def value_to_y(self, value):
-        return self.plot.bottom() - self.plot.height() * value / self.y_max
 
 
 class AxesRenderer:
@@ -456,10 +422,11 @@ class AnnotationRenderer:
         for size in range(11, 8, -1):
             font.setPointSize(size)
             fm = QFontMetrics(font)
-            if _table_width(fm, columns, rows) <= plot.width():
+            if table_width(fm.horizontalAdvance, columns, rows,
+                           TABLE_GAP) <= plot.width():
                 break
         label_w = max(fm.horizontalAdvance(r[0]) for r in rows)
-        col_w = _column_widths(fm, columns, rows)
+        col_w = column_widths(fm.horizontalAdvance, columns, rows)
         total = label_w + TABLE_GAP + sum(col_w) + TABLE_GAP * (len(columns) - 1)
         x0 = plot.left() + max(0.0, (plot.width() - total) / 2)
         painter.setFont(font)
@@ -593,7 +560,7 @@ class LegendRenderer:
             reference_entries += [
                 (forecast_name, colors['forecast'], PEN_DASH),
                 (_("Uncertainty (80 % of cases)"),
-                 _with_alpha(colors['forecast'], BAND_ALPHA * 2), None),
+                 with_alpha(colors['forecast'], BAND_ALPHA * 2), None),
             ]
             if forecast_hint:
                 reference_entries.append(
@@ -664,18 +631,6 @@ class LegendRenderer:
             )
 
 
-def pace_table_data(rows, rates, target_date, reduction_factor,
-                    target_buy_rate, decimal_sep):
-    """``(columns, table_rows)`` for the burn-up header (see
-    ``report.pace_table``), or ``(None, None)`` without usable data. Each
-    goal is named once; the target date is only in the chart title."""
-    goals = pace_goals(rows, rates, target_date, reduction_factor,
-                       target_buy_rate)
-    if not goals:
-        return None, None
-    return pace_table(_, goals, target_buy_rate, decimal_sep)
-
-
 class ChartWidget(QWidget):
     """Draws the burn-up chart; holds only the orchestration."""
 
@@ -701,7 +656,7 @@ class ChartWidget(QWidget):
         self.rates = (robust_rates(compute_rates(rows)) if len(rows) >= 2
                       else robust_rates([]))
         self.pace_columns, self.pace_rows = pace_table_data(
-            rows, self.rates, target_date, reduction_factor,
+            _, rows, self.rates, target_date, reduction_factor,
             target_buy_rate, decimal_sep)
         self._view = None          # None = auto-fit; else a View namedtuple
         self._pan_start = None     # pixel position while panning
@@ -852,7 +807,7 @@ class ChartWidget(QWidget):
         outline += [QPointF(scale.date_to_x(d), scale.value_to_y(low))
                     for d, low, _high in reversed(band)]
         painter.setPen(QPen(PEN_NOPEN))
-        painter.setBrush(_with_alpha(self.colors['forecast'], BAND_ALPHA))
+        painter.setBrush(with_alpha(self.colors['forecast'], BAND_ALPHA))
         painter.drawPolygon(QPolygonF(outline))
         self._series.draw_reference_line(
             painter, scale, start=(fc['anchor'], fc['start']),
@@ -1002,13 +957,8 @@ class ChartWidget(QWidget):
             return
         scale = self._scale_for(plot)
 
-        best = None
-        best_dist = TOOLTIP_RADIUS
-        for row in self.rows:
-            dist = abs(scale.date_to_x(row[0]) - pos.x())
-            if dist < best_dist:
-                best_dist = dist
-                best = row
+        best = nearest_by_x(self.rows, lambda row: scale.date_to_x(row[0]),
+                            pos.x(), TOOLTIP_RADIUS)
         if best is None:
             QToolTip.hideText()
             return

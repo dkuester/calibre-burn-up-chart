@@ -199,7 +199,10 @@ readingprogress/
 ├── config_setup.py          # Qt-free config defaults and one-time migrations
 ├── settings_form.py         # Qt-free validation of the settings dialogs
 ├── stock.py                 # Qt-free: stock view chosen by the loan settings
+├── dialog_logic.py          # Qt-free messages and selections of the settings and quality dialogs
+├── status_bar.py            # Qt-free computation of the status-bar TBR
 ├── chart_common.py          # Qt-free chart math and colors
+├── chart_logic.py           # Qt-free chart geometry, hit-testing, zoom/pan arithmetic
 ├── age_dialog.py            # age-of-the-TBR dialog
 ├── chart_dialog.py          # burn-up chart dialog (QPainter)
 ├── goal_dialog.py           # yearly reading goal dialog

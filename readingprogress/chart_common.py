@@ -103,6 +103,15 @@ def resolve_series_colors(dark, overrides):
     return resolved
 
 
+def valid_series_colors(dark, overrides, is_valid):
+    """Like :func:`resolve_series_colors`, but an override that
+    ``is_valid(hex)`` rejects is replaced by the theme default."""
+    defaults = DARK_DEFAULT_COLORS if dark else DEFAULT_COLORS
+    resolved = resolve_series_colors(dark, overrides)
+    return {key: hex_val if is_valid(hex_val) else defaults[key]
+            for key, hex_val in resolved.items()}
+
+
 def all_colors_are_light_defaults(stored):
     """True if every stored series color equals the light-theme default.
 

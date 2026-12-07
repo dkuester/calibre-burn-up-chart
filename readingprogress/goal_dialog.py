@@ -32,13 +32,18 @@ from calibre_plugins.readingprogress.chart_dialog import (
     TOOLTIP_RADIUS,
     AnnotationRenderer,
     LegendRenderer,
-    PlotScale,
     _cursor_pos,
     _global_pos,
     add_export_buttons,
     build_series_colors,
     chrome_for,
     show_paint_error,
+    with_alpha,
+)
+from calibre_plugins.readingprogress.chart_logic import (
+    PlotScale,
+    nearest_by_x,
+    span_at,
 )
 from calibre_plugins.readingprogress.localization import _
 from calibre_plugins.readingprogress.reading_goal import (
@@ -53,7 +58,6 @@ from calibre_plugins.readingprogress.report import (
 )
 from qt.core import (
     QCheckBox,
-    QColor,
     QComboBox,
     QDialog,
     QFont,
@@ -93,12 +97,6 @@ BAR_WIDTH_LIST = 0.4
 
 # Alpha of the "all read" bars
 BAR_ALPHA = 110
-
-
-def _with_alpha(color, alpha):
-    faded = QColor(color)
-    faded.setAlpha(alpha)
-    return faded
 
 
 class YearGoalChartWidget(QWidget):
@@ -354,7 +352,7 @@ class YearGoalChartWidget(QWidget):
             x0, x1 = self._month_span(scale, i + 1)
             for value, share, color in (
                     (m['read'], BAR_WIDTH_ALL,
-                     _with_alpha(self.color_own, BAR_ALPHA)),
+                     with_alpha(self.color_own, BAR_ALPHA)),
                     (m['list'], BAR_WIDTH_LIST, self.color_list)):
                 if not value:
                     continue
@@ -440,15 +438,13 @@ class YearGoalChartWidget(QWidget):
         if not plot.contains(pos):
             return []
         scale = self._scale(plot)[0]
-        best, best_dist = None, TOOLTIP_RADIUS
-        for day, count in self.list_points:
-            dist = abs(scale.date_to_x(day) - pos.x())
-            if dist < best_dist:
-                best, best_dist = day, dist
-        if best is None:
+        nearest = nearest_by_x(self.list_points,
+                               lambda point: scale.date_to_x(point[0]),
+                               pos.x(), TOOLTIP_RADIUS)
+        if nearest is None:
             return []
         return [b for b in self.years[self.year]['read']
-                if b['date'] == best]
+                if b['date'] == nearest[0]]
 
     def _month_at(self, pos):
         plot = self._plot_rect()
@@ -456,11 +452,9 @@ class YearGoalChartWidget(QWidget):
         if not strip.contains(pos):
             return None
         scale = self._scale(plot)[0]
-        for month in range(1, self.summary['month_count'] + 1):
-            x0, x1 = self._month_span(scale, month)
-            if x0 <= pos.x() < x1:
-                return month
-        return None
+        return span_at(pos.x(), (
+            (month, *self._month_span(scale, month))
+            for month in range(1, self.summary['month_count'] + 1)))
 
     def mouseMoveEvent(self, event):
         pos = _cursor_pos(event)

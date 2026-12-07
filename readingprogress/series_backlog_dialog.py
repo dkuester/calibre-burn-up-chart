@@ -28,6 +28,10 @@ from calibre_plugins.readingprogress.chart_dialog import (
     chrome_for,
     show_paint_error,
 )
+from calibre_plugins.readingprogress.chart_logic import (
+    percent_text,
+    slot_index,
+)
 from calibre_plugins.readingprogress.localization import _
 from qt.core import (
     QDialog,
@@ -63,12 +67,6 @@ BAR_SHARE = 0.7
 CURSOR_HAND  = Qt.CursorShape.PointingHandCursor
 CURSOR_ARROW = Qt.CursorShape.ArrowCursor
 ELIDE_RIGHT  = Qt.TextElideMode.ElideRight
-
-
-def _percent(part, whole, decimal_sep):
-    if not whole:
-        return '–'
-    return '{:.0f}'.format(100 * part / whole).replace('.', decimal_sep)
 
 
 class SeriesBacklogWidget(QWidget):
@@ -139,8 +137,8 @@ class SeriesBacklogWidget(QWidget):
             return None
         if not (20 <= pos.x() <= plot.right() + COUNT_WIDTH):
             return None
-        index = int((pos.y() - plot.top()) / self._slot(plot))
-        return index if 0 <= index < len(self.top) else None
+        return slot_index(pos.y() - plot.top(), self._slot(plot),
+                          len(self.top))
 
     # ------------------------------------------------------------------
     # Drawing
@@ -186,9 +184,9 @@ class SeriesBacklogWidget(QWidget):
                  "series ({share} %) · the {top} largest: {top_share} %"
                  ).format(
             backlog=self.backlog, books=d['books'], series=d['series_count'],
-            share=_percent(d['books'], self.backlog, self.decimal_sep),
+            share=percent_text(d['books'], self.backlog, self.decimal_sep),
             top=len(self.top),
-            top_share=_percent(top_books, self.backlog, self.decimal_sep))
+            top_share=percent_text(top_books, self.backlog, self.decimal_sep))
         font = QFont()
         font.setPointSize(11)
         painter.setFont(font)
@@ -265,7 +263,7 @@ class SeriesBacklogWidget(QWidget):
                  "Click to show the unread books in calibre").format(
             series=entry['series'], unread=entry['unread'],
             read=entry['read'], total=entry['total'],
-            share=_percent(entry['unread'], self.backlog, self.decimal_sep))
+            share=percent_text(entry['unread'], self.backlog, self.decimal_sep))
         QToolTip.showText(_global_pos(event), text, self)
 
     def leaveEvent(self, event):

@@ -12,6 +12,7 @@ from calibre_plugins.readingprogress.chart_common import (
     TIME_RANGES,
     compute_y_axis,
     fit_x_range,
+    format_number,
     is_dark_background,
 )
 from calibre_plugins.readingprogress.chart_dialog import (
@@ -27,7 +28,6 @@ from calibre_plugins.readingprogress.chart_dialog import (
     TOOLTIP_RADIUS,
     AxesRenderer,
     LegendRenderer,
-    PlotScale,
     SeriesRenderer,
     _cursor_pos,
     _global_pos,
@@ -36,6 +36,11 @@ from calibre_plugins.readingprogress.chart_dialog import (
     build_series_colors,
     chrome_for,
     show_paint_error,
+    with_alpha,
+)
+from calibre_plugins.readingprogress.chart_logic import (
+    PlotScale,
+    nearest_by_x,
 )
 from calibre_plugins.readingprogress.export_reading_status import (
     outlier_months,
@@ -43,7 +48,6 @@ from calibre_plugins.readingprogress.export_reading_status import (
 from calibre_plugins.readingprogress.localization import _
 from calibre_plugins.readingprogress.report import adherence_text, speed_line
 from qt.core import (
-    QColor,
     QDialog,
     QFont,
     QHBoxLayout,
@@ -76,12 +80,6 @@ SUMMARY_MONTHS = 12
 Y_HEADROOM = 1.25
 
 
-def _with_alpha(color, alpha):
-    faded = QColor(color)
-    faded.setAlpha(alpha)
-    return faded
-
-
 class RatesChartWidget(QWidget):
     """Draws books added vs. books read per month.
 
@@ -105,7 +103,7 @@ class RatesChartWidget(QWidget):
         self.color_added = series['backlog']
         self.color_read = series['read']
         self.color_target = series['goal']
-        self.color_outlier = _with_alpha(self.chrome['text'], OUTLIER_ALPHA)
+        self.color_outlier = with_alpha(self.chrome['text'], OUTLIER_ALPHA)
         # Months with far more books added or read than the ones around
         outliers = outlier_months(rates)
         self.outlier_days = outliers['added'] | outliers['read']
@@ -201,9 +199,9 @@ class RatesChartWidget(QWidget):
             (_("Added (12-month average)"), self.color_added, PEN_SOLID),
             (_("Read (12-month average)"), self.color_read, PEN_SOLID),
             (_("TBR shrinking (more read than added)"),
-             _with_alpha(self.color_read, FILL_ALPHA), None),
+             with_alpha(self.color_read, FILL_ALPHA), None),
             (_("TBR growing (more added than read)"),
-             _with_alpha(self.color_added, FILL_ALPHA), None),
+             with_alpha(self.color_added, FILL_ALPHA), None),
         ]
         if self.outlier_days:
             entries.append((_("Outlier month (far above the usual)"),
@@ -282,8 +280,8 @@ class RatesChartWidget(QWidget):
         """Shades the area between the two averages: read color where
         more is read than added, added color where it is the other way
         round. Segments that cross are split at the crossing."""
-        shrink = _with_alpha(self.color_read, FILL_ALPHA)
-        grow = _with_alpha(self.color_added, FILL_ALPHA)
+        shrink = with_alpha(self.color_read, FILL_ALPHA)
+        grow = with_alpha(self.color_added, FILL_ALPHA)
         painter.setPen(QPen(PEN_NOPEN))
 
         def point(row, index):
@@ -312,7 +310,7 @@ class RatesChartWidget(QWidget):
     # Tooltips
     # ------------------------------------------------------------------
     def _number(self, value):
-        return '{:.1f}'.format(value).replace('.', self.decimal_sep)
+        return format_number(value, 1, self.decimal_sep)
 
     def mouseMoveEvent(self, event):
         if len(self.rates) < 2:
@@ -325,13 +323,8 @@ class RatesChartWidget(QWidget):
             return
         scale = fit[0]
 
-        best = None
-        best_dist = TOOLTIP_RADIUS
-        for row in self.rates:
-            dist = abs(scale.date_to_x(row[0]) - pos.x())
-            if dist < best_dist:
-                best_dist = dist
-                best = row
+        best = nearest_by_x(self.rates, lambda row: scale.date_to_x(row[0]),
+                            pos.x(), TOOLTIP_RADIUS)
         if best is None:
             QToolTip.hideText()
             return

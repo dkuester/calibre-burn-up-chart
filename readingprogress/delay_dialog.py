@@ -11,8 +11,6 @@ from datetime import timedelta
 
 from calibre_plugins.readingprogress.chart_common import (
     TIME_RANGES,
-    View,
-    compute_y_axis,
     delay_colors,
     delay_unit,
     fit_x_range,
@@ -33,7 +31,6 @@ from calibre_plugins.readingprogress.chart_dialog import (
     ZOOM_IN_FACTOR,
     ZOOM_OUT_FACTOR,
     AxesRenderer,
-    PlotScale,
     _cursor_pos,
     _global_pos,
     add_export_buttons,
@@ -41,6 +38,14 @@ from calibre_plugins.readingprogress.chart_dialog import (
     build_series_colors,
     chrome_for,
     show_paint_error,
+)
+from calibre_plugins.readingprogress.chart_logic import (
+    PlotScale,
+    cursor_fraction,
+    fit_view,
+    is_click,
+    nearest_by_xy,
+    pan_shift_days,
 )
 from calibre_plugins.readingprogress.export_reading_status import (
     delay_statistics,
@@ -141,13 +146,9 @@ class DelayChartWidget(QWidget):
 
     def _fit_view(self):
         """`View` showing all visible points, with a small margin."""
-        x_min, x_max = self.visible[0][0], self.visible[-1][0]
-        margin = timedelta(days=max(1, int((x_max - x_min).days
-                                           * X_MARGIN_SHARE)))
-        _step, y_max = compute_y_axis(
-            max(self.statistics['max'], 1) * self.y_factor,
-            integer=self._whole_units())
-        return View(x_min - margin, x_max + margin, y_max)
+        return fit_view(self.visible[0][0], self.visible[-1][0],
+                        self.statistics['max'], self.y_factor,
+                        self._whole_units(), X_MARGIN_SHARE)
 
     def _whole_units(self):
         """Days and months get whole-number ticks, years may need
@@ -301,13 +302,12 @@ class DelayChartWidget(QWidget):
         if not self.visible or not plot.contains(pos):
             return None
         scale = self._scale(plot)
-        best, best_dist = None, TOOLTIP_RADIUS
-        for point in self.visible:
+        def where(point):
             p = self._point_pos(scale, point)
-            dist = ((p.x() - pos.x()) ** 2 + (p.y() - pos.y()) ** 2) ** 0.5
-            if dist < best_dist:
-                best, best_dist = point, dist
-        return best
+            return p.x(), p.y()
+
+        return nearest_by_xy(self.visible, where, pos.x(), pos.y(),
+                             TOOLTIP_RADIUS)
 
     def wheelEvent(self, event):
         try:
@@ -318,8 +318,8 @@ class DelayChartWidget(QWidget):
             factor = ZOOM_IN_FACTOR if delta > 0 else ZOOM_OUT_FACTOR
             x_min, x_max, y_max = self._current_view()
             fit = self._fit_view()
-            fx = min(max((_cursor_pos(event).x() - plot.left())
-                         / plot.width(), 0.0), 1.0)
+            fx = cursor_fraction(_cursor_pos(event).x(), plot.left(),
+                                 plot.width())
             self._view = zoom_view(x_min, x_max, y_max, fit.x_min,
                                    fit.x_max, fit.y_max, fx, factor)
             self.update()
@@ -352,11 +352,10 @@ class DelayChartWidget(QWidget):
         if event.button() != LEFT_BUTTON or self._press_pos is None:
             return
         pos = _cursor_pos(event)
-        moved = abs(pos.x() - self._press_pos.x()) + \
-            abs(pos.y() - self._press_pos.y())
+        clicked = is_click(self._press_pos, pos, CLICK_SLOP)
         self._press_pos = None
         self._pan_view = None
-        if moved >= CLICK_SLOP:
+        if not clicked:
             return
         point = self._point_at(pos)
         if point is not None and self.on_point_clicked is not None:
@@ -369,10 +368,10 @@ class DelayChartWidget(QWidget):
     def _pan_to(self, pos):
         x_min, x_max, y_max = self._pan_view
         plot = self._plot_rect()
-        x_days = (x_max - x_min).days
-        if plot.width() <= 0 or x_days <= 0:
+        shift_days = pan_shift_days(pos.x() - self._press_pos.x(),
+                                    (x_max - x_min).days, plot.width())
+        if shift_days is None:
             return
-        shift_days = -(pos.x() - self._press_pos.x()) * x_days / plot.width()
         fit = self._fit_view()
         self._view = pan_view(x_min, x_max, y_max, fit.x_min, fit.x_max,
                               shift_days)

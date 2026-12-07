@@ -21,6 +21,12 @@ from calibre_plugins.readingprogress.data_gaps import (
     GAP_NO_READ_DATE,
     gap_csv_rows,
 )
+from calibre_plugins.readingprogress.dialog_logic import (
+    describe_series_problem,
+    merge_group,
+    signed_text,
+    unmerged_variants,
+)
 from calibre_plugins.readingprogress.export_reading_status import (
     MISSING_LAST_READ,
     READ_BEFORE_ADDED,
@@ -38,12 +44,11 @@ from calibre_plugins.readingprogress.import_days import (
     problems_on_import_days,
 )
 from calibre_plugins.readingprogress.localization import _
-from calibre_plugins.readingprogress.report import month_format, pace_number
+from calibre_plugins.readingprogress.report import month_format
 from calibre_plugins.readingprogress.series import (
     DUPLICATE_INDEX,
     GAP,
     NAME_VARIANTS,
-    format_index,
     series_csv_rows,
 )
 from qt.core import (
@@ -75,12 +80,6 @@ class _SortItem(QTableWidgetItem):
 
     def __lt__(self, other):
         return self.key < getattr(other, 'key', self.key)
-
-
-def _numbers(indices, limit=None):
-    shown = indices if limit is None else indices[:limit]
-    text = ', '.join(format_index(i) for i in shown)
-    return text + ', …' if len(shown) < len(indices) else text
 
 
 def _new_table(parent, headers, rows):
@@ -382,10 +381,6 @@ class QualityDialog(QDialog):
         self._add_page(_("Bulk imports"), [summary, hint], table, book_ids,
                        self._save_import_csv)
 
-    def _signed(self, value):
-        sign = '+' if round(value, 1) >= 0 else '\u2212'
-        return sign + pace_number(abs(value), self.decimal_sep)
-
     def _add_gap_tab(self):
         gaps = self.gap_months
         added = sum(1 for g in gaps if g['kind'] == GAP_ADDED)
@@ -408,8 +403,10 @@ class QualityDialog(QDialog):
                 "Without the excess of the months with many added books "
                 "the TBR would change by {without} instead of {current} "
                 "books per month.").format(
-                    without=self._signed(effect['slope_without']),
-                    current=self._signed(effect['slope'])))
+                    without=signed_text(effect['slope_without'],
+                                        self.decimal_sep),
+                    current=signed_text(effect['slope'],
+                                        self.decimal_sep)))
         labels.append(hint)
 
         headers = [_("Month"), _("Problem"), _("Added"), _("Usual"),
@@ -526,14 +523,7 @@ class QualityDialog(QDialog):
                        self._save_status_csv)
 
     def _describe(self, problem, limit=None):
-        if problem['kind'] == NAME_VARIANTS:
-            return _("{count} names").format(count=len(problem['series']))
-        numbers = _numbers(problem['indices'], limit)
-        if problem['kind'] == DUPLICATE_INDEX:
-            return _("Volume {numbers} more than once").format(
-                numbers=numbers)
-        return _("Volume {numbers} unread, read up to {last}").format(
-            numbers=numbers, last=format_index(problem['max_read']))
+        return describe_series_problem(problem, _, limit)
 
     # ------------------------------------------------------------------
     # Buttons
@@ -555,19 +545,14 @@ class QualityDialog(QDialog):
 
     def _selected_variants(self):
         """Selected "Several names" problems not merged yet."""
-        found = []
-        for item in self.series_table.selectedItems():
-            p = item.problem
-            if (p['kind'] == NAME_VARIANTS and all(p is not q for q in found)
-                    and all(p is not q for q in self.merged)):
-                found.append(p)
-        return found
+        return unmerged_variants(
+            [item.problem for item in self.series_table.selectedItems()],
+            self.merged)
 
     def _merge_selected(self):
         table = self.series_table
         for p in self._selected_variants():
-            self.on_merge([p['display']]
-                          + [n for n in p['series'] if n != p['display']])
+            self.on_merge(merge_group(p))
             self.merged.append(p)
             for r in range(table.rowCount()):
                 if table.item(r, 0).problem is p:
