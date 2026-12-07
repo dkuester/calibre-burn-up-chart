@@ -27,9 +27,9 @@ from calibre_plugins.readingprogress.loans import (
     loans_by_year,
     parse_aliases,
     parse_values,
-    stock_view,
 )
 from calibre_plugins.readingprogress.localization import _
+from calibre_plugins.readingprogress.stock import stock_for_config
 from calibre_plugins.readingprogress.usage_stats import record
 from qt.core import QIcon, QMenu, QPixmap, QTimer, QToolButton, pyqtSignal
 
@@ -49,21 +49,9 @@ _setup_config()
 
 
 def _stock(db_api):
-    """``db_api`` without the borrowed books (see ``loans.py``), or itself
-    if the feature is off, not set up or fails: the figures then stay as
-    they were."""
-    if not config['loan_enabled']:
-        return db_api
-    try:
-        flag, source = usable_loan_columns(
-            custom_column_types(db_api), config['loan_column'].strip(),
-            config['loan_source_column'].strip())
-        return stock_view(db_api, True, flag, source,
-                          parse_values(config['loan_values']),
-                          parse_aliases(config['loan_aliases']))
-    except Exception:
-        traceback.print_exc()
-        return db_api
+    """``db_api`` without the borrowed books, per the config (see
+    ``stock.py``)."""
+    return stock_for_config(db_api, config)
 
 
 def _load_icon():
