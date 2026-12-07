@@ -41,3 +41,42 @@ class FakeDbApi:
 def make_db():
     """Factory: ``make_db({book_id: {field: value}})`` returns a FakeDbApi."""
     return FakeDbApi
+
+
+@pytest.fixture(scope="module")
+def qt():
+    """The plugin's dialogs under PyQt6 with calibre's GUI modules stubbed
+    (see ``qt_shims.py``); skips without PyQt6."""
+    pytest.importorskip("PyQt6")
+    import qt_support
+    env, undo = qt_support.make_env()
+    yield env
+    undo()
+
+
+@pytest.fixture
+def act(qt, monkeypatch):
+    """``(action, gui, shown)``: the genesis-ed toolbar action, its stand-in
+    main window (a fresh library) and the list of dialogs it ran
+    (``QDialog.exec`` returns at once); skips without PyQt6."""
+    pytest.importorskip("PyQt6")
+    import qt_support
+    from PyQt6.QtWidgets import QDialog
+    qt.reset()
+    main = qt.load("main")
+    gui = qt_support.make_gui(
+        qt, qt_support.FakeLibrary(qt_support.make_books()))
+    qt_support.shims_gui(gui)
+    shown = []
+
+    def fake_exec(dialog):
+        shown.append(dialog)
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(QDialog, "exec", fake_exec)
+    action = main.ReadingProgressAction(gui)
+    action.genesis()
+    gui.iactions["Reading Progress"] = action
+    action.initialization_complete()
+    action.env = qt
+    return action, gui, shown

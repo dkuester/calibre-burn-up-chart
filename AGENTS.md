@@ -40,6 +40,18 @@ Calibre danach neu starten. Das Plugin wird nicht hot-reloaded.
   Dialoge sind ohne Qt nicht importierbar; so fällt eine entfernte Methode auf
   (der Jahresziel-Dialog war von 1.8.0 bis 1.9.1 deshalb kaputt).
 
+- `tests/test_qt_interaction.py`, `test_qt_action.py`, `test_qt_dialog_flows.py`
+  und `test_qt_export.py` bauen auf demselben PyQt6-Gerüst auf
+  (`qt_support.py`, `qt_dialogs.py`, Fixtures `qt`/`act` in `conftest.py`):
+  Mausbedienung der Diagramme (Tooltip, Klick, Zoom, Schwenk), die
+  Toolbar-Aktion aus `main.py`, die Dialogabläufe (Qualitäts- und
+  Einstellungsdialog) sowie PNG-Export, Zwischenablage und Zeitraum-Auswahl.
+  Fehler in Qt-Callbacks sammelt `qt_support.ERRORS`, weil PyQt6 sonst den
+  Prozess abbricht.
+
+- `tests/test_make_icon.py` prüft das ausgelieferte `icon.png` (256×256, RGBA)
+  und – nur mit matplotlib – den Generator `make_icon.py`.
+
 - `tests/test_qt_smoke.py` öffnet und zeichnet jeden Dialog mit einem echten
   PyQt6 (offscreen) und Attrappen für calibres GUI-Module
   (`tests/qt_shims.py`). Es prüft nur, dass nichts eine Ausnahme wirft, nicht
