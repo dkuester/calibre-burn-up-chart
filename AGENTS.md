@@ -40,6 +40,13 @@ Calibre danach neu starten. Das Plugin wird nicht hot-reloaded.
   Dialoge sind ohne Qt nicht importierbar; so fällt eine entfernte Methode auf
   (der Jahresziel-Dialog war von 1.8.0 bis 1.9.1 deshalb kaputt).
 
+- `tests/test_qt_smoke.py` öffnet und zeichnet jeden Dialog mit einem echten
+  PyQt6 (offscreen) und Attrappen für calibres GUI-Module
+  (`tests/qt_shims.py`). Es prüft nur, dass nichts eine Ausnahme wirft, nicht
+  das Aussehen. Ohne PyQt6 wird die Datei übersprungen; installieren mit
+  `pip install -r requirements-qt.txt`. Läuft in der CI als eigener Job
+  `qt-smoke`. Neue Dialoge bekommen dort einen Test.
+
 ## Dateien nicht anfassen
 
 - `.DS_Store` – macOS-Systemdatei
