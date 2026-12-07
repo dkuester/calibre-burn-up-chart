@@ -31,11 +31,15 @@ from calibre_plugins.readingprogress.chart_common import (
     year_tick_step,
     zoom_view,
 )
+from calibre_plugins.readingprogress.chart_logic import (
+    PlotScale,
+    nearest_by_x,
+    pace_table_data,
+)
 from calibre_plugins.readingprogress.export_reading_status import (
     compute_rates,
     forecast_band,
     forecast_line_end,
-    pace_goals,
     robust_rates,
 )
 from calibre_plugins.readingprogress.localization import _
@@ -43,7 +47,6 @@ from calibre_plugins.readingprogress.report import (
     forecast_label,
     forecast_text,
     pace_help,
-    pace_table,
     percent,
 )
 from qt.core import (
@@ -262,23 +265,6 @@ def add_time_range_box(parent, row, chart, time_range, on_changed):
     box.currentIndexChanged.connect(changed)
     row.addWidget(QLabel(_("Time range:"), parent))
     row.addWidget(box)
-
-
-class PlotScale:
-    """Maps data coordinates to pixel coordinates."""
-
-    def __init__(self, plot, x_min, x_days, y_max):
-        self.plot = plot
-        self.x_min = x_min
-        self.x_days = x_days
-        self.y_max = y_max
-
-    def date_to_x(self, date):
-        days = (date - self.x_min).days
-        return self.plot.left() + self.plot.width() * days / self.x_days
-
-    def value_to_y(self, value):
-        return self.plot.bottom() - self.plot.height() * value / self.y_max
 
 
 class AxesRenderer:
@@ -664,18 +650,6 @@ class LegendRenderer:
             )
 
 
-def pace_table_data(rows, rates, target_date, reduction_factor,
-                    target_buy_rate, decimal_sep):
-    """``(columns, table_rows)`` for the burn-up header (see
-    ``report.pace_table``), or ``(None, None)`` without usable data. Each
-    goal is named once; the target date is only in the chart title."""
-    goals = pace_goals(rows, rates, target_date, reduction_factor,
-                       target_buy_rate)
-    if not goals:
-        return None, None
-    return pace_table(_, goals, target_buy_rate, decimal_sep)
-
-
 class ChartWidget(QWidget):
     """Draws the burn-up chart; holds only the orchestration."""
 
@@ -701,7 +675,7 @@ class ChartWidget(QWidget):
         self.rates = (robust_rates(compute_rates(rows)) if len(rows) >= 2
                       else robust_rates([]))
         self.pace_columns, self.pace_rows = pace_table_data(
-            rows, self.rates, target_date, reduction_factor,
+            _, rows, self.rates, target_date, reduction_factor,
             target_buy_rate, decimal_sep)
         self._view = None          # None = auto-fit; else a View namedtuple
         self._pan_start = None     # pixel position while panning
@@ -1002,13 +976,8 @@ class ChartWidget(QWidget):
             return
         scale = self._scale_for(plot)
 
-        best = None
-        best_dist = TOOLTIP_RADIUS
-        for row in self.rows:
-            dist = abs(scale.date_to_x(row[0]) - pos.x())
-            if dist < best_dist:
-                best_dist = dist
-                best = row
+        best = nearest_by_x(self.rows, lambda row: scale.date_to_x(row[0]),
+                            pos.x(), TOOLTIP_RADIUS)
         if best is None:
             QToolTip.hideText()
             return

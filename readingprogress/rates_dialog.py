@@ -12,6 +12,7 @@ from calibre_plugins.readingprogress.chart_common import (
     TIME_RANGES,
     compute_y_axis,
     fit_x_range,
+    format_number,
     is_dark_background,
 )
 from calibre_plugins.readingprogress.chart_dialog import (
@@ -27,7 +28,6 @@ from calibre_plugins.readingprogress.chart_dialog import (
     TOOLTIP_RADIUS,
     AxesRenderer,
     LegendRenderer,
-    PlotScale,
     SeriesRenderer,
     _cursor_pos,
     _global_pos,
@@ -36,6 +36,10 @@ from calibre_plugins.readingprogress.chart_dialog import (
     build_series_colors,
     chrome_for,
     show_paint_error,
+)
+from calibre_plugins.readingprogress.chart_logic import (
+    PlotScale,
+    nearest_by_x,
 )
 from calibre_plugins.readingprogress.export_reading_status import (
     outlier_months,
@@ -312,7 +316,7 @@ class RatesChartWidget(QWidget):
     # Tooltips
     # ------------------------------------------------------------------
     def _number(self, value):
-        return '{:.1f}'.format(value).replace('.', self.decimal_sep)
+        return format_number(value, 1, self.decimal_sep)
 
     def mouseMoveEvent(self, event):
         if len(self.rates) < 2:
@@ -325,13 +329,8 @@ class RatesChartWidget(QWidget):
             return
         scale = fit[0]
 
-        best = None
-        best_dist = TOOLTIP_RADIUS
-        for row in self.rates:
-            dist = abs(scale.date_to_x(row[0]) - pos.x())
-            if dist < best_dist:
-                best_dist = dist
-                best = row
+        best = nearest_by_x(self.rates, lambda row: scale.date_to_x(row[0]),
+                            pos.x(), TOOLTIP_RADIUS)
         if best is None:
             QToolTip.hideText()
             return

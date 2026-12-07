@@ -28,6 +28,9 @@ from calibre_plugins.readingprogress.chart_dialog import (
     chrome_for,
     show_paint_error,
 )
+from calibre_plugins.readingprogress.chart_logic import (
+    slot_index,
+)
 from calibre_plugins.readingprogress.localization import _
 from calibre_plugins.readingprogress.report import (
     bucket_label as report_bucket_label,
@@ -123,9 +126,10 @@ class AgeChartWidget(QWidget):
         plot = self._plot_rect()
         if not plot.contains(pos) or not self.total:
             return None
-        index = int((pos.x() - plot.left()) / (plot.width()
-                                                / len(self.buckets)))
-        if 0 <= index < len(self.buckets) and self.buckets[index]:
+        index = slot_index(pos.x() - plot.left(),
+                           plot.width() / len(self.buckets),
+                           len(self.buckets))
+        if index is not None and self.buckets[index]:
             return index
         return None
 

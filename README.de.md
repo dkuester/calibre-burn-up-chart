@@ -204,6 +204,7 @@ readingprogress/
 ├── settings_form.py         # Qt-freie Validierung der Einstellungsdialoge
 ├── stock.py                 # Qt-frei: Bestandsansicht nach den Leih-Einstellungen
 ├── chart_common.py          # Qt-freie Chart-Berechnung und Farben
+├── chart_logic.py           # Qt-freie Diagramm-Geometrie, Treffererkennung, Zoom/Pan-Rechnung
 ├── age_dialog.py            # Dialog für die Altersverteilung des SuB
 ├── chart_dialog.py          # Burn-up-Chart-Dialog (QPainter)
 ├── goal_dialog.py           # Dialog für das Jahresziel
