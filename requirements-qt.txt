@@ -1,0 +1,4 @@
+# Optional: lets tests/test_qt_smoke.py open and draw every dialog.
+# Without it that test file is skipped. Needs only PyQt6, not calibre.
+-r requirements-dev.txt
+PyQt6==6.12.1

@@ -167,6 +167,10 @@ python3 -m venv .venv
 .venv/bin/ruff check .          # lint
 ```
 
+Optionally, `pip install -r requirements-qt.txt` adds PyQt6 so that
+`tests/test_qt_smoke.py` also opens and draws every dialog (offscreen, no
+calibre needed); without it that file is skipped.
+
 CI runs ruff and pytest (Python 3.10 and 3.12) on every push to `main` and
 every pull request.
 
