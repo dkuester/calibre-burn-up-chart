@@ -7,26 +7,20 @@ from calibre.gui2.actions import InterfaceAction
 from calibre.utils.config import JSONConfig
 from calibre.utils.localization import get_lang
 from calibre_plugins.readingprogress import config
-from calibre_plugins.readingprogress.chart_common import (
-    DEFAULT_COLORS,
-    all_colors_are_light_defaults,
-)
+from calibre_plugins.readingprogress.chart_common import DEFAULT_COLORS
 from calibre_plugins.readingprogress.config_helpers import (
     DEFAULT_GENRE_COLUMN,
-    DEFAULT_LOAN_COLUMN,
-    DEFAULT_LOAN_VALUES,
-    DEFAULT_PROGRESS_COLUMN,
-    DEFAULT_STATUS_COLUMN,
-    DEFAULT_STATUS_PAUSED,
-    DEFAULT_STATUS_READING,
     column_problems,
     custom_column_types,
     date_format,
     decimal_separator,
     describe_column_problems,
-    migrate_legacy_keys,
     parse_status_values,
     usable_loan_columns,
+)
+from calibre_plugins.readingprogress.config_setup import (
+    apply_defaults,
+    run_migrations,
 )
 from calibre_plugins.readingprogress.loans import (
     full_library,
@@ -41,68 +35,14 @@ from qt.core import QIcon, QMenu, QPixmap, QTimer, QToolButton, pyqtSignal
 
 
 def _setup_config():
-    """Config defaults + one-time migrations.
+    """Config defaults + one-time migrations (see ``config_setup.py``).
 
     Runs at this module's import (plugin activation), NOT from
     ``__init__.py``: ``calibre-customize -b`` executes ``__init__.py`` in
-    a context where sibling imports resolve to the *installed* plugin, so
-    the color defaults and migrations must live where those imports are
-    resolved normally.
+    a context where sibling imports resolve to the *installed* plugin.
     """
-    config.defaults['target_date'] = '2050-09-04'
-    config.defaults['reduction_factor'] = 0.5
-    config.defaults['read_column'] = '#gelesen'
-    config.defaults['last_read_column'] = '#last_read'
-    config.defaults['pages_column'] = 'pages'
-    config.defaults['target_buy_rate'] = None
-    config.defaults['show_forecast'] = True
-    config.defaults['time_range'] = 'all'
-    config.defaults['show_status_tbr'] = True
-    config.defaults['show_month_goal'] = True
-    config.defaults['status_column'] = DEFAULT_STATUS_COLUMN
-    config.defaults['status_reading'] = DEFAULT_STATUS_READING
-    config.defaults['status_paused'] = DEFAULT_STATUS_PAUSED
-    config.defaults['progress_column'] = DEFAULT_PROGRESS_COLUMN
-    config.defaults['genre_column'] = DEFAULT_GENRE_COLUMN
-    # Borrowed books (Kindle Unlimited, library): read, but not stock
-    config.defaults['loan_enabled'] = False
-    config.defaults['loan_column'] = DEFAULT_LOAN_COLUMN
-    config.defaults['loan_source_column'] = ''
-    config.defaults['loan_values'] = DEFAULT_LOAN_VALUES
-    config.defaults['loan_aliases'] = ''
-    # Local counting of opened features: off unless the user turns it on,
-    # never sent anywhere (see usage_stats.py)
-    config.defaults['count_usage'] = False
-    config.defaults['usage_counts'] = {}
-    # Forecast of each month, for the review (see forecast_review.py)
-    config.defaults['forecast_log'] = {}
-    # Series names counted as one series: list of lists, first displayed
-    config.defaults['series_merge'] = []
-    for color_key in DEFAULT_COLORS:
-        config.defaults[f'color_{color_key}'] = ''   # '' = follow theme
-    config.defaults['_migrated_keys'] = False
-    config.defaults['_migrated_colors_auto'] = False
-
-    # One-time migration from the legacy German config keys.
-    if not config['_migrated_keys']:
-        legacy = JSONConfig('plugins/lesefortschritt')
-        legacy.defaults.update({
-            'ziel_datum': '2050-09-04',
-            'abbau_faktor': 0.5,
-            'spalte_gelesen': '#gelesen',
-            'spalte_last_read': '#last_read',
-        })
-        for new_key, value in migrate_legacy_keys(config, legacy).items():
-            config[new_key] = value
-        config['_migrated_keys'] = True
-
-    # One-time: reset colors to auto if none were ever customized.
-    if not config['_migrated_colors_auto']:
-        stored = {k: config[f'color_{k}'] for k in DEFAULT_COLORS}
-        if all_colors_are_light_defaults(stored):
-            for k in DEFAULT_COLORS:
-                config[f'color_{k}'] = ''
-        config['_migrated_colors_auto'] = True
+    apply_defaults(config)
+    run_migrations(config, lambda: JSONConfig('plugins/lesefortschritt'))
 
 
 _setup_config()
