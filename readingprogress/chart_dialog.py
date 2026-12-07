@@ -10,8 +10,6 @@ from datetime import date
 
 from calibre.gui2 import choose_save_file, error_dialog
 from calibre_plugins.readingprogress.chart_common import (
-    DARK_DEFAULT_COLORS,
-    DEFAULT_COLORS,
     TIME_RANGES,
     View,
     axis_ticks,
@@ -25,16 +23,18 @@ from calibre_plugins.readingprogress.chart_common import (
     legend_on_left,
     nice_step,
     pan_view,
-    resolve_series_colors,
     tick_decimals,
+    valid_series_colors,
     visible_y_max,
     year_tick_step,
     zoom_view,
 )
 from calibre_plugins.readingprogress.chart_logic import (
     PlotScale,
+    column_widths,
     nearest_by_x,
     pace_table_data,
+    table_width,
 )
 from calibre_plugins.readingprogress.export_reading_status import (
     compute_rates,
@@ -170,36 +170,16 @@ def show_paint_error(widget, error):
         pass
 
 
-def _with_alpha(color, alpha):
+def with_alpha(color, alpha):
     faded = QColor(color)
     faded.setAlpha(alpha)
     return faded
 
 
-def _column_widths(fm, columns, rows):
-    """Pixel width of each pace-table column: the widest header or cell."""
-    return [max([fm.horizontalAdvance(columns[j])]
-                + [fm.horizontalAdvance(row[1][j]) for row in rows])
-            for j in range(len(columns))]
-
-
-def _table_width(fm, columns, rows):
-    """Total pixel width of the pace table with font metrics ``fm``."""
-    label_w = max(fm.horizontalAdvance(row[0]) for row in rows)
-    col_w = _column_widths(fm, columns, rows)
-    return label_w + TABLE_GAP + sum(col_w) + TABLE_GAP * (len(columns) - 1)
-
-
 def build_series_colors(dark, overrides):
     """QColor per series key: user overrides, else the theme default."""
-    result = {}
-    for key, hex_val in resolve_series_colors(dark, overrides).items():
-        color = QColor(hex_val)
-        if not color.isValid():
-            color = QColor(DARK_DEFAULT_COLORS[key] if dark
-                           else DEFAULT_COLORS[key])
-        result[key] = color
-    return result
+    return {key: QColor(hex_val) for key, hex_val in valid_series_colors(
+        dark, overrides, lambda text: QColor(text).isValid()).items()}
 
 
 def save_chart_png(widget, kind):
@@ -442,10 +422,11 @@ class AnnotationRenderer:
         for size in range(11, 8, -1):
             font.setPointSize(size)
             fm = QFontMetrics(font)
-            if _table_width(fm, columns, rows) <= plot.width():
+            if table_width(fm.horizontalAdvance, columns, rows,
+                           TABLE_GAP) <= plot.width():
                 break
         label_w = max(fm.horizontalAdvance(r[0]) for r in rows)
-        col_w = _column_widths(fm, columns, rows)
+        col_w = column_widths(fm.horizontalAdvance, columns, rows)
         total = label_w + TABLE_GAP + sum(col_w) + TABLE_GAP * (len(columns) - 1)
         x0 = plot.left() + max(0.0, (plot.width() - total) / 2)
         painter.setFont(font)
@@ -579,7 +560,7 @@ class LegendRenderer:
             reference_entries += [
                 (forecast_name, colors['forecast'], PEN_DASH),
                 (_("Uncertainty (80 % of cases)"),
-                 _with_alpha(colors['forecast'], BAND_ALPHA * 2), None),
+                 with_alpha(colors['forecast'], BAND_ALPHA * 2), None),
             ]
             if forecast_hint:
                 reference_entries.append(
@@ -826,7 +807,7 @@ class ChartWidget(QWidget):
         outline += [QPointF(scale.date_to_x(d), scale.value_to_y(low))
                     for d, low, _high in reversed(band)]
         painter.setPen(QPen(PEN_NOPEN))
-        painter.setBrush(_with_alpha(self.colors['forecast'], BAND_ALPHA))
+        painter.setBrush(with_alpha(self.colors['forecast'], BAND_ALPHA))
         painter.drawPolygon(QPolygonF(outline))
         self._series.draw_reference_line(
             painter, scale, start=(fc['anchor'], fc['start']),

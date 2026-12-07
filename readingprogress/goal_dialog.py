@@ -38,6 +38,7 @@ from calibre_plugins.readingprogress.chart_dialog import (
     build_series_colors,
     chrome_for,
     show_paint_error,
+    with_alpha,
 )
 from calibre_plugins.readingprogress.chart_logic import (
     PlotScale,
@@ -57,7 +58,6 @@ from calibre_plugins.readingprogress.report import (
 )
 from qt.core import (
     QCheckBox,
-    QColor,
     QComboBox,
     QDialog,
     QFont,
@@ -97,12 +97,6 @@ BAR_WIDTH_LIST = 0.4
 
 # Alpha of the "all read" bars
 BAR_ALPHA = 110
-
-
-def _with_alpha(color, alpha):
-    faded = QColor(color)
-    faded.setAlpha(alpha)
-    return faded
 
 
 class YearGoalChartWidget(QWidget):
@@ -358,7 +352,7 @@ class YearGoalChartWidget(QWidget):
             x0, x1 = self._month_span(scale, i + 1)
             for value, share, color in (
                     (m['read'], BAR_WIDTH_ALL,
-                     _with_alpha(self.color_own, BAR_ALPHA)),
+                     with_alpha(self.color_own, BAR_ALPHA)),
                     (m['list'], BAR_WIDTH_LIST, self.color_list)):
                 if not value:
                     continue

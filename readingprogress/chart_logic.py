@@ -123,6 +123,22 @@ def percent_text(part, whole, decimal_sep):
     return "{:.0f}".format(100 * part / whole).replace(".", decimal_sep)
 
 
+def column_widths(width_of, columns, rows):
+    """Pixel width of each pace-table column: the widest header or cell.
+    ``width_of(text)`` measures a text; ``rows`` are ``(label, cells)``."""
+    return [max([width_of(columns[j])] + [width_of(row[1][j])
+                                          for row in rows])
+            for j in range(len(columns))]
+
+
+def table_width(width_of, columns, rows, gap):
+    """Total pixel width of the pace table with ``gap`` between the label
+    and the columns."""
+    label_w = max(width_of(row[0]) for row in rows)
+    col_w = column_widths(width_of, columns, rows)
+    return label_w + gap + sum(col_w) + gap * (len(columns) - 1)
+
+
 def pace_table_data(tr, rows, rates, target_date, reduction_factor,
                     target_buy_rate, decimal_sep):
     """``(columns, table_rows)`` for the burn-up header (see

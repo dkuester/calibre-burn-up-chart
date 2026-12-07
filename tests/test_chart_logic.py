@@ -7,6 +7,7 @@ import pytest
 from chart_common import View, compute_y_axis
 from chart_logic import (
     PlotScale,
+    column_widths,
     cursor_fraction,
     fit_view,
     is_click,
@@ -17,6 +18,7 @@ from chart_logic import (
     percent_text,
     slot_index,
     span_at,
+    table_width,
 )
 
 
@@ -231,3 +233,31 @@ def test_pace_table_data_with_a_purchase_target_has_one_column():
         _tr, rows, ers.robust_rates([]), date(2030, 1, 1), 0.5, 2.0, ".")
     assert len(columns) == 1
     assert len(table) == 2
+
+
+class FakeMetrics:
+    """Font metrics: every character is 10 pixels wide."""
+
+    def horizontalAdvance(self, text):
+        return 10 * len(text)
+
+
+def test_column_widths_use_the_widest_header_or_cell():
+    columns = ["Read", "Buy", "Mixed"]
+    rows = [("TBR = 0", ["a", "much longer", "x"]),
+            ("TBR = 4", ["abcdef", "b", ""])]
+    assert column_widths(FakeMetrics().horizontalAdvance, columns, rows) == [
+        60, 110, 50]
+
+
+def test_table_width_adds_label_columns_and_gaps():
+    columns = ["Read", "Buy"]
+    rows = [("TBR = 0", ["a", "b"]), ("TBR = 400", ["cc", "d"])]
+    # label 90 + gap + 40 + gap + 30
+    assert table_width(FakeMetrics().horizontalAdvance, columns, rows,
+                       gap=8) == 90 + 8 + 40 + 8 + 30
+
+
+def test_table_width_with_one_column_has_no_inner_gap():
+    assert table_width(FakeMetrics().horizontalAdvance, ["abc"],
+                       [("ab", ["x"])], gap=8) == 20 + 8 + 30
