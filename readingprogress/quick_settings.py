@@ -7,6 +7,10 @@ settings page, so there is one place per value).
 """
 
 from calibre_plugins.readingprogress.localization import _
+from calibre_plugins.readingprogress.settings_form import (
+    format_iso_date,
+    parse_iso_date,
+)
 from qt.core import (
     QCheckBox,
     QDate,
@@ -51,10 +55,7 @@ def _ask(parent, title, widgets, read, hint=None):
 
 def ask_target_date(parent, iso_date):
     """New target date as ``YYYY-MM-DD`` for the stored ``iso_date``."""
-    try:
-        year, month, day = (int(x) for x in iso_date.split('-'))
-    except (ValueError, AttributeError):
-        year, month, day = 2050, 9, 4
+    year, month, day = parse_iso_date(iso_date)
     edit = QDateEdit()
     edit.setCalendarPopup(True)
     edit.setDisplayFormat('yyyy-MM-dd')
@@ -64,7 +65,7 @@ def ask_target_date(parent, iso_date):
     edit.setDate(stored)
     def read():
         chosen = edit.date()
-        return f'{chosen.year():04d}-{chosen.month():02d}-{chosen.day():02d}'
+        return format_iso_date(chosen.year(), chosen.month(), chosen.day())
 
     return _ask(parent, _('Target date'), [(_('Target date:'), edit)], read,
                 _('The day the backlog (TBR) should reach 0.'))

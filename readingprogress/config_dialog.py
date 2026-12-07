@@ -33,6 +33,11 @@ from calibre_plugins.readingprogress.series import (
     parse_series_groups,
     series_group_problems,
 )
+from calibre_plugins.readingprogress.settings_form import (
+    color_setting,
+    normalize_settings,
+    parse_iso_date,
+)
 from qt.core import (
     QCheckBox,
     QColor,
@@ -57,11 +62,7 @@ class ConfigWidget(QWidget):
         layout = QFormLayout(self)
 
         # --- Target date ---
-        target_str = config['target_date']
-        try:
-            year, month, day = (int(x) for x in target_str.split('-'))
-        except (ValueError, AttributeError):
-            year, month, day = 2050, 9, 4
+        year, month, day = parse_iso_date(config['target_date'])
 
         self.date_edit = QDateEdit()
         self.date_edit.setCalendarPopup(True)
@@ -332,46 +333,36 @@ class ConfigWidget(QWidget):
 
     def save_settings(self):
         qdate = self.date_edit.date()
-        config['target_date'] = (
-            f'{qdate.year():04d}-{qdate.month():02d}-{qdate.day():02d}'
-        )
-        config['reduction_factor'] = float(self.factor_edit.value())
-        config['show_forecast'] = bool(self.forecast_check.isChecked())
-        config['show_status_tbr'] = bool(self.status_tbr_check.isChecked())
-        config['show_month_goal'] = bool(self.month_goal_check.isChecked())
-        config['count_usage'] = bool(self.count_usage_check.isChecked())
+        settings = normalize_settings({
+            'date': (qdate.year(), qdate.month(), qdate.day()),
+            'factor': self.factor_edit.value(),
+            'show_forecast': self.forecast_check.isChecked(),
+            'show_status_tbr': self.status_tbr_check.isChecked(),
+            'show_month_goal': self.month_goal_check.isChecked(),
+            'count_usage': self.count_usage_check.isChecked(),
+            'read_column': self.read_column_edit.text(),
+            'last_read_column': self.last_read_column_edit.text(),
+            'pages_column': self.pages_column_edit.text(),
+            'target_buy_enabled': self.target_buy_check.isChecked(),
+            'target_buy_rate': self.target_buy_spin.value(),
+            'status_column': self.status_column_edit.text(),
+            'status_reading': self.status_reading_edit.text(),
+            'status_paused': self.status_paused_edit.text(),
+            'progress_column': self.progress_column_edit.text(),
+            'genre_column': self.genre_column_edit.text(),
+            'loan_enabled': self.loan_check.isChecked(),
+            'loan_column': self.loan_column_edit.text(),
+            'loan_source_column': self.loan_source_edit.text(),
+            'loan_values': self.loan_values_edit.text(),
+            'loan_aliases': self.loan_aliases_edit.text(),
+        })
+        for key, value in settings.items():
+            config[key] = value
         for key, btn in self._color_buttons.items():
-            config[f'color_{key}'] = (
-                btn.text() if self._color_modified[key] else ''
-            )
-        config['read_column'] = (
-            self.read_column_edit.text().strip() or '#gelesen'
-        )
-        config['last_read_column'] = (
-            self.last_read_column_edit.text().strip() or '#last_read'
-        )
-        config['pages_column'] = (
-            self.pages_column_edit.text().strip() or DEFAULT_PAGES_COLUMN
-        )
-        config['target_buy_rate'] = (
-            float(self.target_buy_spin.value())
-            if self.target_buy_check.isChecked() else None
-        )
-        config['status_column'] = self.status_column_edit.text().strip()
-        config['status_reading'] = self.status_reading_edit.text().strip()
-        config['status_paused'] = self.status_paused_edit.text().strip()
-        config['progress_column'] = self.progress_column_edit.text().strip()
-        config['genre_column'] = (
-            self.genre_column_edit.text().strip() or DEFAULT_GENRE_COLUMN)
+            config[f'color_{key}'] = color_setting(
+                btn.text(), self._color_modified[key])
         groups = parse_series_groups(self.series_merge_edit.toPlainText())
         config['series_merge'] = groups
-        config['loan_enabled'] = bool(self.loan_check.isChecked())
-        config['loan_column'] = (
-            self.loan_column_edit.text().strip() or DEFAULT_LOAN_COLUMN)
-        config['loan_source_column'] = self.loan_source_edit.text().strip()
-        config['loan_values'] = (
-            self.loan_values_edit.text().strip() or DEFAULT_LOAN_VALUES)
-        config['loan_aliases'] = self.loan_aliases_edit.text().strip()
         self._warn_about_columns()
         self._refresh_status_tbr()
         self._warn_about_series_groups(groups)

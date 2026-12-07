@@ -196,6 +196,9 @@ readingprogress/
 ├── main.py                  # GUI integration (toolbar action, menu)
 ├── config_dialog.py         # settings dialog
 ├── config_helpers.py        # Qt-free config/locale and migration helpers
+├── config_setup.py          # Qt-free config defaults and one-time migrations
+├── settings_form.py         # Qt-free validation of the settings dialogs
+├── stock.py                 # Qt-free: stock view chosen by the loan settings
 ├── chart_common.py          # Qt-free chart math and colors
 ├── age_dialog.py            # age-of-the-TBR dialog
 ├── chart_dialog.py          # burn-up chart dialog (QPainter)
@@ -220,6 +223,7 @@ readingprogress/
 ├── delay_dialog.py          # reading-delay chart dialog
 ├── export_reading_status.py # reads the live calibre database
 ├── localization.py          # gettext setup
+├── translation.py           # Qt-free .mo lookup and loading
 ├── images/icon.png
 └── translations/de/LC_MESSAGES/readingprogress.{po,mo}
 tests/                       # pytest suite
