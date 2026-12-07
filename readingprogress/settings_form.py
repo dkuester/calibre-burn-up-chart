@@ -37,6 +37,36 @@ def parse_iso_date(text):
     return year, month, day
 
 
+def target_settings(config):
+    """``(target_date, reduction_factor)`` from the settings; an
+    unreadable date falls back to :data:`FALLBACK_DATE`."""
+    return date(*parse_iso_date(config["target_date"])), float(
+        config["reduction_factor"])
+
+
+def edit_matters(kind, field, read_column, last_read_column):
+    """True if a library change should recount the status-bar TBR.
+
+    :param kind: ``'metadata'`` (one field of a book changed), ``'books'``
+        (books added or removed) or anything else (ignored)
+    :param field: the changed field, for ``'metadata'``
+    """
+    if kind == "metadata":
+        return field in (read_column, last_read_column, "timestamp")
+    return kind == "books"
+
+
+def switch_needs_refresh(key):
+    """Whether changing the menu switch ``key`` recounts the status-bar
+    TBR (the charts read ``show_forecast`` when they are opened)."""
+    return key != "show_forecast"
+
+
+def purchase_rate_setting(enabled, rate):
+    """The ``target_buy_rate`` config value: the rate, or ``None`` (off)."""
+    return rate if enabled else None
+
+
 def format_iso_date(year, month, day):
     """``YYYY-MM-DD`` with zero padding."""
     return f"{year:04d}-{month:02d}-{day:02d}"

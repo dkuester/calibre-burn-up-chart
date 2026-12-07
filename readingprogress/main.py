@@ -29,6 +29,16 @@ from calibre_plugins.readingprogress.loans import (
     parse_values,
 )
 from calibre_plugins.readingprogress.localization import _
+from calibre_plugins.readingprogress.settings_form import (
+    edit_matters,
+    purchase_rate_setting,
+    switch_needs_refresh,
+    target_settings,
+)
+from calibre_plugins.readingprogress.status_bar import (
+    compute_status,
+    record_forecast_once,
+)
 from calibre_plugins.readingprogress.stock import stock_for_config
 from calibre_plugins.readingprogress.usage_stats import record
 from qt.core import QIcon, QMenu, QPixmap, QTimer, QToolButton, pyqtSignal
@@ -76,16 +86,6 @@ def _load_icon():
     if pixmap.isNull():
         return None
     return QIcon(pixmap)
-
-
-def _target_settings():
-    """(target_date, reduction_factor) from the settings."""
-    from datetime import datetime
-    try:
-        target_date = datetime.fromisoformat(config['target_date']).date()
-    except ValueError:
-        target_date = datetime(2050, 9, 4).date()
-    return target_date, float(config['reduction_factor'])
 
 
 def _chart_png_base64(widget, width=1200, height=700):
@@ -276,14 +276,15 @@ class ReadingProgressAction(InterfaceAction):
         changes, the count runs bundled in the GUI thread."""
         from calibre.db.listeners import EventType
         if event_type == EventType.metadata_changed:
-            if event_data[0] not in (config['read_column'],
-                                     config['last_read_column'],
-                                     'timestamp'):
-                return
-        elif event_type not in (EventType.book_created,
-                                EventType.books_removed):
-            return
-        self._library_edited.emit()
+            kind, field = 'metadata', event_data[0]
+        elif event_type in (EventType.book_created,
+                            EventType.books_removed):
+            kind, field = 'books', None
+        else:
+            kind, field = None, None
+        if edit_matters(kind, field, config['read_column'],
+                        config['last_read_column']):
+            self._library_edited.emit()
 
     def _sync_switches(self):
         """Shows the stored value in each switch of the menu (the settings
@@ -293,7 +294,7 @@ class ReadingProgressAction(InterfaceAction):
 
     def _set_switch(self, key, checked):
         config[key] = bool(checked)
-        if key != 'show_forecast':       # the charts read it when opened
+        if switch_needs_refresh(key):
             self.refresh_status_tbr()
 
     def _ask_target_date(self):
@@ -319,7 +320,7 @@ class ReadingProgressAction(InterfaceAction):
         answer = ask_purchase_target(self.gui, config['target_buy_rate'])
         if answer is not None:
             on, rate = answer
-            config['target_buy_rate'] = rate if on else None
+            config['target_buy_rate'] = purchase_rate_setting(on, rate)
             self.refresh_status_tbr()
 
     def _open_settings(self):
@@ -339,73 +340,10 @@ class ReadingProgressAction(InterfaceAction):
         button.setToolTip(tooltip)
 
     def _status_summary(self):
-        """``(text, tooltip)`` for the status bar; never shows a dialog."""
-        from calibre_plugins.readingprogress.export_reading_status import (
-            NoDataError,
-            compute_rates,
-            export_snapshots,
-            pace_goals,
-            robust_rates,
-        )
-        from calibre_plugins.readingprogress.report import pace_tooltip_lines
-        from calibre_plugins.readingprogress.status_summary import (
-            empty_summary,
-            error_summary,
-            problem_summary,
-            status_summary,
-        )
-
-        try:
-            db_api = _stock(self.gui.current_db.new_api)
-            read_column = config['read_column']
-            last_read_column = config['last_read_column']
-            problems = column_problems(custom_column_types(db_api),
-                                       read_column, last_read_column)
-            if problems:
-                return problem_summary(
-                    describe_column_problems(problems, _), _)
-            rows = export_snapshots(db_api, read_column,
-                                    last_read_column)['rows']
-            self._record_forecast(rows)
-            target_date, reduction_factor = _target_settings()
-            rates = (robust_rates(compute_rates(rows)) if len(rows) >= 2
-                     else robust_rates([]))
-            goals = pace_goals(rows, rates, target_date, reduction_factor,
-                               config['target_buy_rate'])
-            return status_summary(
-                rows, _, pace_tooltip_lines(
-                    goals, config['target_buy_rate'], _,
-                    _decimal_separator()),
-                month_goal=bool(config['show_month_goal']),
-                buy_target=config['target_buy_rate'],
-                decimal_sep=_decimal_separator(),
-                reading=self._reading_status(db_api, read_column),
-                forecast_slope=(
-                    None if rates['added'] is None
-                    else rates['added'] - rates['read']))
-        except NoDataError:
-            return empty_summary(_)
-        except Exception:
-            traceback.print_exc()
-            return error_summary(_)
-
-    @staticmethod
-    def _reading_status(db_api, read_column):
-        """Counts of the books being read, paused and begun for the
-        tooltip, or ``None``: no status column set or usable. Never
-        raises – the rest of the tooltip must not depend on it."""
-        from calibre_plugins.readingprogress.export_reading_status import (
-            reading_status,
-        )
-        try:
-            return reading_status(
-                db_api, config['status_column'].strip(),
-                parse_status_values(config['status_reading']),
-                parse_status_values(config['status_paused']),
-                read_column, config['progress_column'].strip() or None)
-        except Exception:
-            traceback.print_exc()
-            return None
+        """``(text, tooltip)`` for the status bar; never shows a dialog
+        (see ``status_bar.py``)."""
+        return compute_status(self.gui.current_db.new_api, config, _,
+                              _decimal_separator())
 
     # ------------------------------------------------------------------
     # Shared helpers
@@ -516,7 +454,7 @@ class ReadingProgressAction(InterfaceAction):
             return
         info, gaps = result
 
-        target_date, reduction_factor = _target_settings()
+        target_date, reduction_factor = target_settings(config)
         self.gui.status_bar.show_message(
             _('Reading status: {read}/{total} read, backlog {backlog}').format(
                 read=info['read'], total=info['total'],
@@ -1022,35 +960,11 @@ class ReadingProgressAction(InterfaceAction):
         info = self._read_library(export_snapshots)
         if info is None:
             return
-        self._record_forecast(info['rows'])
+        record_forecast_once(config, info['rows'])
         results, summary, verdict = review(
             info['rows'], config['forecast_log'], date.today())
         ForecastReviewDialog(results, summary, verdict,
                              _decimal_separator(), self.gui).exec()
-
-    @staticmethod
-    def _record_forecast(rows):
-        """Stores this month's forecast once (see ``forecast_review``);
-        only three numbers per horizon, no book data. Never raises."""
-        try:
-            from datetime import date
-
-            from calibre_plugins.readingprogress.export_reading_status import (
-                forecast_backlog,
-            )
-            from calibre_plugins.readingprogress.forecast_review import (
-                month_key,
-                record_forecast,
-            )
-            today = date.today()
-            log = config['forecast_log']
-            if month_key(today) in log or not rows:
-                return
-            updated = record_forecast(log, forecast_backlog(rows), today)
-            if updated != log:
-                config['forecast_log'] = updated
-        except Exception:
-            traceback.print_exc()
 
     def save_report(self):
         self._count('report')
@@ -1082,7 +996,7 @@ class ReadingProgressAction(InterfaceAction):
             problem_counts,
         )
 
-        target_date, reduction_factor = _target_settings()
+        target_date, reduction_factor = target_settings(config)
         today = date.today()
         years = self._goal_years()
 

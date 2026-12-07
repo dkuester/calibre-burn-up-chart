@@ -25,7 +25,13 @@ from calibre_plugins.readingprogress.config_helpers import (
     custom_column_types,
     days_in_tbr_template,
     describe_column_problems,
-    pages_column_problem,
+)
+from calibre_plugins.readingprogress.dialog_logic import (
+    column_pending,
+    column_state,
+    column_state_message,
+    column_warning_problems,
+    series_group_warning,
 )
 from calibre_plugins.readingprogress.localization import _
 from calibre_plugins.readingprogress.series import (
@@ -382,19 +388,9 @@ class ConfigWidget(QWidget):
 
     def _warn_about_series_groups(self, groups):
         """Warns (after saving) about merge lines without effect."""
-        problems = series_group_problems(groups)
-        lines = []
-        if problems['single']:
-            lines.append(_('Lines with only one name are ignored: '
-                           '{names}').format(
-                names=', '.join(problems['single'])))
-        if problems['repeated']:
-            lines.append(_('Names in more than one line only count for '
-                           'the first: {names}').format(
-                names=', '.join(problems['repeated'])))
-        if lines:
-            warning_dialog(self, _('Merge series'), '\n'.join(lines),
-                           show=True)
+        text = series_group_warning(series_group_problems(groups), _)
+        if text:
+            warning_dialog(self, _('Merge series'), text, show=True)
 
     def _warn_about_columns(self):
         """Warns (after saving) if the charts cannot use the columns."""
@@ -402,15 +398,11 @@ class ConfigWidget(QWidget):
         if db is None:
             return
         try:
-            datatypes = custom_column_types(db)
-            problems = column_problems(datatypes, config['read_column'],
-                                       config['last_read_column'])
-            pages_problem = pages_column_problem(datatypes,
-                                                 config['pages_column'])
+            problems = column_warning_problems(
+                custom_column_types(db), config['read_column'],
+                config['last_read_column'], config['pages_column'])
         except Exception:
             return
-        if pages_problem:
-            problems.append(pages_problem)
         if problems:
             warning_dialog(
                 self, _('Column not usable'),
@@ -455,53 +447,31 @@ class ConfigWidget(QWidget):
         return gui.current_db.new_api if gui is not None else None
 
     def _refresh_tbr_column_state(self):
+        self._show_column_state(
+            DAYS_IN_TBR_LABEL, self.tbr_column_btn, self.tbr_column_status)
+
+    def _refresh_loan_column_state(self):
+        self._show_column_state(
+            LOAN_LABEL, self.loan_column_btn, self.loan_column_status)
+
+    def _show_column_state(self, label, button, status):
+        """Enables ``button`` and sets ``status`` by whether the column
+        ``label`` can still be created."""
         db = self._library()
-        key = '#' + DAYS_IN_TBR_LABEL
-        if db is None:
-            self.tbr_column_btn.setEnabled(False)
-            self.tbr_column_status.setText(
-                _('Only available while a library is open.'))
-        elif key in db.field_metadata.custom_field_keys():
-            self.tbr_column_btn.setEnabled(False)
-            self.tbr_column_status.setText(
-                _('Column {key} exists in this library.').format(key=key))
-        elif self._column_pending(db):
-            self.tbr_column_btn.setEnabled(False)
-            self.tbr_column_status.setText(
-                _('Column {key} created. Restart calibre to see it.').format(
-                    key=key))
-        else:
-            self.tbr_column_status.setText('')
+        key = '#' + label
+        state = column_state(
+            db is not None, key,
+            db.field_metadata.custom_field_keys() if db is not None else (),
+            db is not None and self._column_pending(db, label))
+        if state != 'free':
+            button.setEnabled(False)
+        status.setText(column_state_message(state, key, _))
 
     @staticmethod
     def _column_pending(db, label=DAYS_IN_TBR_LABEL):
         """True if the column was created but calibre not restarted yet
         (it is in the database, but not loaded)."""
-        try:
-            labels = {row[0] for row in db.backend.execute(
-                'SELECT label FROM custom_columns')}
-        except Exception:
-            return False
-        return label in labels
-
-    def _refresh_loan_column_state(self):
-        db = self._library()
-        key = '#' + LOAN_LABEL
-        if db is None:
-            self.loan_column_btn.setEnabled(False)
-            self.loan_column_status.setText(
-                _('Only available while a library is open.'))
-        elif key in db.field_metadata.custom_field_keys():
-            self.loan_column_btn.setEnabled(False)
-            self.loan_column_status.setText(
-                _('Column {key} exists in this library.').format(key=key))
-        elif self._column_pending(db, LOAN_LABEL):
-            self.loan_column_btn.setEnabled(False)
-            self.loan_column_status.setText(
-                _('Column {key} created. Restart calibre to see it.').format(
-                    key=key))
-        else:
-            self.loan_column_status.setText('')
+        return column_pending(db.backend.execute, label)
 
     def _create_loan_column(self):
         db = self._library()
