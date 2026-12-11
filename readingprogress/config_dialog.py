@@ -290,7 +290,7 @@ class ConfigWidget(QWidget):
             '<b>Merge series:</b> One series per line, its names in '
             'calibre separated by "=", for example a series you read '
             'partly in German and partly in English. The first name is '
-            'displayed. "Started series", "TBR by series" and the data '
+            'displayed. "TBR by series" and the data '
             'quality check count them as one series; a volume read in '
             'one language counts as read. The series names in calibre '
             'stay unchanged.'

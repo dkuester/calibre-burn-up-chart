@@ -155,7 +155,6 @@ class ReadingProgressAction(InterfaceAction):
         menu.addAction(_('Year in review'), self.show_year_review)
         menu.addAction(_('Forecast in hindsight'), self.show_forecast_review)
         menu.addAction(_('Age of the TBR'), self.show_age)
-        menu.addAction(_('Started series'), self.show_started)
         menu.addAction(_('TBR by series'), self.show_series_backlog)
         menu.addAction(_('TBR by tag'), self.show_tags)
         menu.addSeparator()
@@ -842,34 +841,6 @@ class ReadingProgressAction(InterfaceAction):
                        on_show=self._show_in_library,
                        pages_line=tbr_pages_line(pages, speed, _,
                                                  _decimal_separator())).exec()
-
-    def show_started(self):
-        self._count('started_series')
-        from calibre_plugins.readingprogress.series import (
-            collect_series,
-            merge_series,
-            started_series,
-        )
-        from calibre_plugins.readingprogress.started_dialog import (
-            StartedSeriesDialog,
-        )
-
-        started = self._read_library(
-            lambda db_api, read_column, last_read_column: started_series(
-                merge_series(collect_series(db_api, read_column,
-                                            last_read_column),
-                             config['series_merge'])))
-        if started is None:
-            return
-        if not started:
-            info_dialog(
-                self.gui, _('Started series'),
-                _('No started series: every series with at least two books '
-                  'is either unread or read completely.'), show=True)
-            return
-
-        StartedSeriesDialog(started, _date_format(), self.gui,
-                            on_show=self._show_in_library).exec()
 
     def show_series_backlog(self):
         self._count('series_backlog')

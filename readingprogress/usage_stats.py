@@ -27,7 +27,6 @@ FEATURES = (
     ("year_review", "Year in review"),
     ("forecast_review", "Forecast in hindsight"),
     ("age", "Age of the TBR"),
-    ("started_series", "Started series"),
     ("series_backlog", "TBR by series"),
     ("tags", "TBR by tag"),
     ("quality", "Check data quality"),

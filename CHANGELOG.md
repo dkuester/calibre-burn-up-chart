@@ -7,6 +7,8 @@
   "Progress column"), the line for the books in progress in the status-bar
   tooltip and the "Status" tab of the data quality check. The settings are
   deleted from the plugin's settings file once.
+- **Started series:** The menu entry and dialog are gone. "TBR by series" and
+  the series checks of the data quality dialog stay.
 
 ## [1.12.0] – 2026-12-01
 

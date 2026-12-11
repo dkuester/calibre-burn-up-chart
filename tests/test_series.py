@@ -180,57 +180,6 @@ def _vol(book_id, index, read=False, last_read=None, title=None):
             "last_read": last_read}
 
 
-def test_started_series():
-    series = {
-        # gap: 2 unread below the highest read (4); 5 is the next after it
-        "Gap": [_vol(1, 1.0, True, date(2020, 1, 1)), _vol(2, 2.0),
-                _vol(3, 4.0, True, date(2022, 3, 1)), _vol(4, 4.0),
-                _vol(5, 5.0)],
-        # gap without anything after the highest read volume
-        "Gap end": [_vol(6, 1.0), _vol(7, 2.0, True, date(2021, 1, 1))],
-        # no gap: next is above the highest read volume
-        "Plain": [_vol(8, 1.0, True, date(2025, 1, 1)), _vol(9, 2.0)],
-        # no read dates at all
-        "Undated": [_vol(10, 1.0, True), _vol(11, 2.0)],
-        "Single": [_vol(12, 1.0)],
-        "All read": [_vol(13, 1.0, True), _vol(14, 2.0, True)],
-        "Unread": [_vol(15, 1.0), _vol(16, 2.0)],
-    }
-    started = srs.started_series(series)
-    assert [s["series"] for s in started] == [
-        "Undated", "Gap end", "Gap", "Plain"]
-    undated, gap_end, gap, plain = started
-    assert undated["last_read"] is None
-    assert gap["read"] == 2 and gap["total"] == 5
-    assert gap["next_book"]["book_id"] == 2
-    assert gap["after_book"]["book_id"] == 5
-    assert gap["last_read"] == date(2022, 3, 1)
-    assert gap["book_ids"] == [1, 2, 3, 4, 5]
-    assert gap_end["next_book"]["book_id"] == 6
-    assert gap_end["after_book"] is None
-    assert plain["next_book"]["book_id"] == 9
-    assert plain["after_book"] is None
-
-
-def test_started_series_ties_by_name():
-    series = {name: [_vol(1, 1.0, True, date(2024, 1, 1)), _vol(2, 2.0)]
-              for name in ("b", "A")}
-    assert [s["series"] for s in srs.started_series(series)] == ["A", "b"]
-
-
-def test_started_csv_rows():
-    series = {
-        "Gap": [_vol(1, 1.5, title="Half"), _vol(2, 3.0, True,
-                date(2024, 2, 1)), _vol(3, 4.0, title="Four")],
-        "Undated": [_vol(4, 1.0, True), _vol(5, 2.0, title="Two")],
-    }
-    rows = srs.started_csv_rows(srs.started_series(series), "%d.%m.%Y")
-    assert rows == [
-        ["Undated", 1, 2, "2", "Two", "", "", ""],
-        ["Gap", 1, 3, "1.5", "Half", "4", "Four", "01.02.2024"],
-    ]
-
-
 def test_backlog_by_series():
     series = {
         "Big": [_vol(1, 1.0), _vol(2, 2.0), _vol(3, 3.0, True)],
@@ -338,39 +287,6 @@ def test_merge_series_first_group_wins():
     assert srs.merge_series(series, []) == {
         "A": [dict(_vol(1, 1.0), source="A")],
         "B": [dict(_vol(2, 1.0), source="B")]}
-
-
-def test_started_series_merged_editions():
-    groups = [["Die Sturmlicht-Chroniken", "The Stormlight Archive"]]
-    started = srs.started_series(srs.merge_series(_editions(), groups))
-    assert len(started) == 1
-    s = started[0]
-    # EN2 is left out: volume 2 is read in German
-    assert (s["read"], s["total"]) == (3, 5)
-    assert s["next_book"]["title"] == "DE3"
-    assert s["after_book"] is None
-    assert s["last_read"] == date(2021, 1, 1)
-    assert sorted(s["book_ids"]) == [1, 2, 3, 4, 5, 6]
-
-
-def test_started_series_same_name_duplicates_stay():
-    # two books numbered 1 under one name are not editions of each other
-    series = {"S": [_vol(1, 1.0, True), _vol(2, 1.0), _vol(3, 2.0)]}
-    s = srs.started_series(srs.merge_series(series, []))[0]
-    assert (s["read"], s["total"]) == (1, 3)
-    assert s["next_book"]["book_id"] == 2
-
-
-def test_started_series_merged_unnumbered():
-    # "1" twice under one name and read there: a volume of its own, even
-    # though 1 is read under the other name too
-    series = {"Killerbot": [_vol(1, 1.0, True)],
-              "Murderbot": [_vol(2, 1.0, True), _vol(3, 1.0, title="Home"),
-                            _vol(4, 2.0)]}
-    merged = srs.merge_series(series, [["Killerbot", "Murderbot"]])
-    s = srs.started_series(merged)[0]
-    assert (s["read"], s["total"]) == (2, 4)
-    assert s["next_book"]["title"] == "Home"
 
 
 def test_series_problems_merged(make_db):

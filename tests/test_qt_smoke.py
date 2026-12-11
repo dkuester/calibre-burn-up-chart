@@ -22,7 +22,7 @@ def test_all_dialog_modules_import(qt):
     for name in ("age_dialog", "chart_dialog", "config_dialog",
                  "delay_dialog", "forecast_dialog", "goal_dialog",
                  "quality_dialog", "quick_settings", "rates_dialog",
-                 "series_backlog_dialog", "started_dialog", "tag_dialog",
+                 "series_backlog_dialog", "tag_dialog",
                  "usage_dialog", "year_dialog", "year_review_dialog"):
         assert qt.load(name) is not None
 
@@ -72,16 +72,6 @@ def test_series_backlog_chart_draws(qt):
 
 def test_tag_chart_draws(qt):
     _draw(dialogs.tags(qt))
-
-
-def test_started_series_dialog_builds(qt):
-    module = qt.load("started_dialog")
-    series = qt.load("series")
-    started = series.started_series(series.merge_series(
-        series.collect_series(qt.db, "#gelesen", "#last_read"), []))
-    dialog = module.StartedSeriesDialog(started, "%Y-%m-%d", None,
-                                        on_show=lambda ids: None)
-    _draw(dialog)
 
 
 def test_forecast_review_dialog_draws(qt):

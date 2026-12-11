@@ -8,6 +8,8 @@
   Statusleiste und dem Reiter „Status“ der Datenqualitätsprüfung. Die
   Einstellungen werden einmalig aus der Einstellungsdatei des Plugins
   gelöscht.
+- **Angefangene Reihen:** Menüeintrag und Dialog entfallen. „SuB nach Reihe“
+  und die Reihenprüfungen der Datenqualität bleiben.
 
 ## [1.12.0] – 2026-12-01
 

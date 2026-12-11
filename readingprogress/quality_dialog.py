@@ -179,8 +179,8 @@ class QualityDialog(QDialog):
         row.addWidget(csv_btn)
         self.merge_btn = QPushButton(_("Merge names"))
         self.merge_btn.setToolTip(_(
-            "Counts the selected series names as one series in \"Started "
-            "series\", \"TBR by series\" and this check. The names in "
+            "Counts the selected series names as one series in \"TBR by "
+            "series\" and this check. The names in "
             "calibre stay unchanged; the list is in the settings."))
         self.merge_btn.clicked.connect(self._merge_selected)
         row.addWidget(self.merge_btn)
