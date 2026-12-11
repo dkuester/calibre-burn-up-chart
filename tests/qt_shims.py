@@ -49,6 +49,9 @@ class FakeConfig:
     def __setitem__(self, key, value):
         self.stored[key] = value
 
+    def __delitem__(self, key):
+        self.stored.pop(key, None)
+
 
 class EventType(enum.Enum):
     """The few library events the plugin listens to."""

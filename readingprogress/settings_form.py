@@ -101,10 +101,6 @@ def normalize_settings(form):
         "pages_column": _text(form["pages_column"], DEFAULT_PAGES_COLUMN),
         "target_buy_rate": (float(form["target_buy_rate"])
                             if form["target_buy_enabled"] else None),
-        "status_column": _text(form["status_column"]),
-        "status_reading": _text(form["status_reading"]),
-        "status_paused": _text(form["status_paused"]),
-        "progress_column": _text(form["progress_column"]),
         "genre_column": _text(form["genre_column"], DEFAULT_GENRE_COLUMN),
         "loan_enabled": bool(form["loan_enabled"]),
         "loan_column": _text(form["loan_column"], DEFAULT_LOAN_COLUMN),

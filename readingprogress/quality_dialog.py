@@ -5,8 +5,7 @@ Tabs: read books whose read date the charts cannot use as is (no
 read date, or read before being added), days that look like a bulk
 import (their date added is probably not the purchase date), months
 that may skew the forecast, series problems (one series under several
-names, duplicate volume numbers, gaps), status problems and books that
-look like placeholders of borrowed ones. Shows the affected books in
+names, duplicate volume numbers, gaps) and books that look like placeholders of borrowed ones. Shows the affected books in
 calibre's book list on request and adds series names to the merge list in
 the settings. It changes book data only in the last tab: after the user's
 confirmation the selected books get a tick in the Yes/No column
@@ -30,12 +29,7 @@ from calibre_plugins.readingprogress.dialog_logic import (
 from calibre_plugins.readingprogress.export_reading_status import (
     MISSING_LAST_READ,
     READ_BEFORE_ADDED,
-    STATUS_KINDS,
-    STATUS_NO_PROGRESS,
-    STATUS_READ_BUT_ACTIVE,
-    STATUS_STARTED,
     problem_csv_rows,
-    status_csv_rows,
 )
 from calibre_plugins.readingprogress.import_days import (
     MIN_BOOKS,
@@ -117,7 +111,7 @@ class QualityDialog(QDialog):
 
     def __init__(self, problems, read_total, date_format, parent=None,
                  on_show=None, series_problems=(), import_days=(),
-                 on_merge=None, status_problems=(), gap_months=(),
+                 on_merge=None, gap_months=(),
                  forecast_effect=None, decimal_sep='.',
                  loan_candidates=(), on_mark_loans=None, loan_sources=()):
         super().__init__(parent)
@@ -129,7 +123,6 @@ class QualityDialog(QDialog):
         self.forecast_effect = forecast_effect
         self.decimal_sep = decimal_sep
         self.on_merge = on_merge
-        self.status_problems = list(status_problems)
         self.series_table = None
         self.merged = []
         self.problems = problems
@@ -150,11 +143,6 @@ class QualityDialog(QDialog):
             GAP_ADDED: _("Many books added"),
             GAP_NO_READ_DATE: _("Many read books without a read date"),
         }
-        self.status_labels = {
-            STATUS_READ_BUT_ACTIVE: _("Read, but status says reading"),
-            STATUS_STARTED: _("Begun, status does not say so"),
-            STATUS_NO_PROGRESS: _("Reading, but no progress"),
-        }
         self.setWindowTitle(_("Data quality"))
         self.resize(1150, 650)
 
@@ -170,8 +158,6 @@ class QualityDialog(QDialog):
             self._add_gap_tab()
         if self.series_problems:
             self._add_series_tab()
-        if self.status_problems:
-            self._add_status_tab()
         if self.loan_candidates:
             self._add_loan_tab()
         if self.loan_sources:
@@ -481,47 +467,6 @@ class QualityDialog(QDialog):
         self._add_page(_("Series"), [summary, hint], table, book_ids,
                        self._save_series_csv)
 
-    def _add_status_tab(self):
-        problems = self.status_problems
-        counts = {kind: sum(1 for p in problems if p['kind'] == kind)
-                  for kind in STATUS_KINDS}
-        summary = _(
-            "<b>{count} books whose status does not fit:</b> {read} marked "
-            "as read but with the status \"in progress\" or \"paused\", "
-            "{started} begun without a matching status, {noprogress} "
-            "\"in progress\" without any progress.").format(
-                count=len(problems), read=counts[STATUS_READ_BUT_ACTIVE],
-                started=counts[STATUS_STARTED],
-                noprogress=counts[STATUS_NO_PROGRESS])
-        hint = _(
-            "Begun without a matching status: not read and a progress "
-            "above 0 %, but the status is neither \"in progress\" nor "
-            "\"paused\" – the books the status-bar tooltip counts as "
-            "\"started\". \"In progress\" without progress is harmless if "
-            "the progress has simply not been synced yet; a paused book "
-            "without progress is not listed. Double-click a book to show "
-            "it in calibre.")
-
-        headers = [_("Problem"), _("Title"), _("Status"), _("Progress")]
-        rows = []
-        for p in problems:
-            progress = ('' if p['progress'] is None
-                        else '{:g} %'.format(p['progress']))
-            rows.append(([
-                (self.status_labels[p['kind']],
-                 (STATUS_KINDS.index(p['kind']), p['title'].lower())),
-                (p['title'], p['title'].lower()),
-                (p['status'], p['status'].lower()),
-                (progress, -1 if p['progress'] is None else p['progress']),
-            ], [p['book_id']]))
-        table = _new_table(self, headers, rows)
-        table.setSortingEnabled(True)
-        table.sortItems(0, Qt.SortOrder.AscendingOrder)
-        _size_columns(table, {1: 520, 2: 220})
-        self._add_page(_("Status"), [summary, hint], table,
-                       [p['book_id'] for p in problems],
-                       self._save_status_csv)
-
     def _describe(self, problem, limit=None):
         return describe_series_problem(problem, _, limit)
 
@@ -637,13 +582,6 @@ class QualityDialog(QDialog):
         self._save_csv('reading-progress-series-quality.csv', header,
                        series_csv_rows(self.series_problems,
                                        self.series_labels, self._describe))
-
-    def _save_status_csv(self):
-        header = [_("Problem"), _("Title"), _("Status"), _("Progress"),
-                  _("Book ID")]
-        self._save_csv('reading-progress-status.csv', header,
-                       status_csv_rows(self.status_problems,
-                                       self.status_labels))
 
     def _save_csv(self, filename, header, rows):
         path = choose_save_file(

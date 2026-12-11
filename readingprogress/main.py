@@ -15,7 +15,6 @@ from calibre_plugins.readingprogress.config_helpers import (
     date_format,
     decimal_separator,
     describe_column_problems,
-    parse_status_values,
     usable_loan_columns,
 )
 from calibre_plugins.readingprogress.config_setup import (
@@ -669,7 +668,6 @@ class ReadingProgressAction(InterfaceAction):
             compute_rates,
             export_snapshots,
             find_date_problems,
-            status_problems,
         )
         from calibre_plugins.readingprogress.import_days import (
             find_import_days,
@@ -689,11 +687,6 @@ class ReadingProgressAction(InterfaceAction):
                                               db_api.all_book_ids())
             series_problems = find_series_problems(
                 collect_series(db_api, read_column), config['series_merge'])
-            status = status_problems(
-                db_api, config['status_column'].strip(),
-                parse_status_values(config['status_reading']),
-                parse_status_values(config['status_paused']),
-                read_column, config['progress_column'].strip() or None)
             import_days = find_import_days(db_api, read_column,
                                            last_read_column)
             rates = compute_rates(
@@ -703,7 +696,7 @@ class ReadingProgressAction(InterfaceAction):
                               added_by_month(db_api))
             return (problems,
                     sum(1 for v in read_flags.values() if v is True),
-                    series_problems, import_days, status, gaps,
+                    series_problems, import_days, gaps,
                     forecast_effect(rates, gaps), self._loan_candidates(
                         db_api, read_column, last_read_column),
                     self._loan_sources(db_api))
@@ -711,16 +704,16 @@ class ReadingProgressAction(InterfaceAction):
         result = self._read_library(fetch)
         if result is None:
             return
-        (problems, read_total, series_problems, import_days, status, gaps,
+        (problems, read_total, series_problems, import_days, gaps,
          effect, loan_rows, loan_sources) = result
         if (not problems and not series_problems and not import_days
-                and not status and not gaps and not loan_rows
+                and not gaps and not loan_rows
                 and not loan_sources):
             info_dialog(
                 self.gui, _('Data quality'),
                 _('All read books have a usable read date, and no series '
-                  'problems, bulk imports, status problems or unusual '
-                  'months were found.'),
+                  'problems, bulk imports or unusual months were '
+                  'found.'),
                 show=True)
             return
 
@@ -729,7 +722,7 @@ class ReadingProgressAction(InterfaceAction):
                       series_problems=series_problems,
                       import_days=import_days,
                       on_merge=self._merge_series_names,
-                      status_problems=status, gap_months=gaps,
+                      gap_months=gaps,
                       forecast_effect=effect,
                       decimal_sep=_decimal_separator(),
                       loan_candidates=loan_rows,

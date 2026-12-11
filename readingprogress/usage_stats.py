@@ -109,8 +109,6 @@ def option_flags(get, color_keys):
         ("monthly goal and records in its tooltip",
          bool(get("show_month_goal"))),
         ("target purchase rate", get("target_buy_rate") is not None),
-        ("status column", bool(str(get("status_column")).strip())),
-        ("progress column", bool(str(get("progress_column")).strip())),
         ("merged series", bool(get("series_merge"))),
         ("custom colors", any(get("color_" + key) for key in color_keys)),
     ]

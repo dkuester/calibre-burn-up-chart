@@ -1,3 +1,13 @@
+## [Unreleased]
+
+### Removed
+
+- **Reading status:** The status and progress columns are gone, with their
+  settings ("Status column", values for "in progress" and "paused",
+  "Progress column"), the line for the books in progress in the status-bar
+  tooltip and the "Status" tab of the data quality check. The settings are
+  deleted from the plugin's settings file once.
+
 ## [1.12.0] – 2026-12-01
 
 ### Added

@@ -18,8 +18,6 @@ from calibre_plugins.readingprogress.config_helpers import (
     DEFAULT_LOAN_COLUMN,
     DEFAULT_LOAN_VALUES,
     DEFAULT_PAGES_COLUMN,
-    DEFAULT_PROGRESS_COLUMN,
-    DEFAULT_STATUS_COLUMN,
     LOAN_LABEL,
     column_problems,
     custom_column_types,
@@ -181,43 +179,6 @@ class ConfigWidget(QWidget):
         self.target_buy_check.toggled.connect(self.target_buy_spin.setEnabled)
         layout.addRow(_('Target purchase rate:'), self.target_buy_spin)
 
-        # --- Reading status (optional) ---
-        self.status_column_edit = QLineEdit()
-        self.status_column_edit.setText(config['status_column'])
-        self.status_column_edit.setPlaceholderText(DEFAULT_STATUS_COLUMN)
-        self.status_column_edit.setToolTip(_(
-            'Column with the status of a book (an enumeration or text '
-            'column, e.g. "TBR", "reading", "paused"). The tooltip of the '
-            'status bar then counts the books in progress. Leave it empty '
-            'to turn this off.'))
-        layout.addRow(_('Status column (optional):'), self.status_column_edit)
-
-        self.status_reading_edit = QLineEdit()
-        self.status_reading_edit.setText(config['status_reading'])
-        self.status_reading_edit.setToolTip(_(
-            'Status values that mean "being read", separated by commas. '
-            'Upper and lower case do not matter.'))
-        layout.addRow(_('Values for "in progress":'),
-                      self.status_reading_edit)
-
-        self.status_paused_edit = QLineEdit()
-        self.status_paused_edit.setText(config['status_paused'])
-        self.status_paused_edit.setToolTip(_(
-            'Status values that mean "paused", separated by commas. '
-            'Upper and lower case do not matter.'))
-        layout.addRow(_('Values for "paused":'), self.status_paused_edit)
-
-        self.progress_column_edit = QLineEdit()
-        self.progress_column_edit.setText(config['progress_column'])
-        self.progress_column_edit.setPlaceholderText(DEFAULT_PROGRESS_COLUMN)
-        self.progress_column_edit.setToolTip(_(
-            'Column with the reading progress in percent. Books with a '
-            'progress above 0 whose status is neither "in progress" nor '
-            '"paused" are counted as "started". Leave it empty to turn '
-            'this off.'))
-        layout.addRow(_('Progress column (optional):'),
-                      self.progress_column_edit)
-
         # --- Tags for "TBR by tag" ---
         self.genre_column_edit = QLineEdit()
         self.genre_column_edit.setText(config['genre_column'])
@@ -351,10 +312,6 @@ class ConfigWidget(QWidget):
             'pages_column': self.pages_column_edit.text(),
             'target_buy_enabled': self.target_buy_check.isChecked(),
             'target_buy_rate': self.target_buy_spin.value(),
-            'status_column': self.status_column_edit.text(),
-            'status_reading': self.status_reading_edit.text(),
-            'status_paused': self.status_paused_edit.text(),
-            'progress_column': self.progress_column_edit.text(),
             'genre_column': self.genre_column_edit.text(),
             'loan_enabled': self.loan_check.isChecked(),
             'loan_column': self.loan_column_edit.text(),

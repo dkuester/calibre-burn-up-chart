@@ -134,7 +134,7 @@ def test_quality_dialog_draws(qt):
     dialog = module.QualityDialog(
         problems, 40, "%Y-%m-%d", None, on_show=lambda ids: None,
         series_problems=series_problems, import_days=days,
-        on_merge=lambda names: None, status_problems=[], gap_months=gaps,
+        on_merge=lambda names: None, gap_months=gaps,
         forecast_effect=data_gaps.forecast_effect(rates, gaps),
         decimal_sep=".", loan_candidates=[], loan_sources=[])
     _draw(dialog)

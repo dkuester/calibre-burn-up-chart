@@ -64,10 +64,6 @@ def _form(**overrides):
         "pages_column": "#p",
         "target_buy_enabled": True,
         "target_buy_rate": 2.5,
-        "status_column": "#s",
-        "status_reading": "reading",
-        "status_paused": "paused",
-        "progress_column": "#prog",
         "genre_column": "#genre",
         "loan_enabled": True,
         "loan_column": "#loan",
@@ -91,10 +87,6 @@ def test_normalize_maps_every_option():
         "last_read_column": "#l",
         "pages_column": "#p",
         "target_buy_rate": 2.5,
-        "status_column": "#s",
-        "status_reading": "reading",
-        "status_paused": "paused",
-        "progress_column": "#prog",
         "genre_column": "#genre",
         "loan_enabled": True,
         "loan_column": "#loan",
@@ -106,10 +98,10 @@ def test_normalize_maps_every_option():
 
 def test_text_is_stripped():
     result = normalize_settings(_form(
-        read_column="  #r  ", status_reading=" reading ",
+        read_column="  #r  ", loan_values=" a ",
         loan_aliases=" x=y\n", loan_source_column="  "))
     assert result["read_column"] == "#r"
-    assert result["status_reading"] == "reading"
+    assert result["loan_values"] == "a"
     assert result["loan_aliases"] == "x=y"
     assert result["loan_source_column"] == ""
 
@@ -129,7 +121,6 @@ def test_blank_required_fields_fall_back_to_default(
 
 
 @pytest.mark.parametrize("key", [
-    "status_column", "status_reading", "status_paused", "progress_column",
     "loan_source_column", "loan_aliases",
 ])
 def test_blank_optional_fields_stay_empty(key):

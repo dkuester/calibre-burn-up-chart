@@ -9,12 +9,13 @@ from config_helpers import (
     DEFAULT_GENRE_COLUMN,
     DEFAULT_LOAN_COLUMN,
     DEFAULT_LOAN_VALUES,
-    DEFAULT_PROGRESS_COLUMN,
-    DEFAULT_STATUS_COLUMN,
-    DEFAULT_STATUS_PAUSED,
-    DEFAULT_STATUS_READING,
 )
-from config_setup import apply_defaults, config_defaults, run_migrations
+from config_setup import (
+    REMOVED_KEYS,
+    apply_defaults,
+    config_defaults,
+    run_migrations,
+)
 
 
 class FakeConfig:
@@ -32,6 +33,10 @@ class FakeConfig:
     def __setitem__(self, key, value):
         self.stored[key] = value
 
+    def __delitem__(self, key):
+        # like JSONConfig: a key that is not stored is no error
+        self.stored.pop(key, None)
+
 
 def test_defaults_of_every_option():
     d = config_defaults()
@@ -45,10 +50,8 @@ def test_defaults_of_every_option():
     assert d["time_range"] == "all"
     assert d["show_status_tbr"] is True
     assert d["show_month_goal"] is True
-    assert d["status_column"] == DEFAULT_STATUS_COLUMN
-    assert d["status_reading"] == DEFAULT_STATUS_READING
-    assert d["status_paused"] == DEFAULT_STATUS_PAUSED
-    assert d["progress_column"] == DEFAULT_PROGRESS_COLUMN
+    for removed in REMOVED_KEYS:
+        assert removed not in d
     assert d["genre_column"] == DEFAULT_GENRE_COLUMN
     assert d["loan_enabled"] is False
     assert d["loan_column"] == DEFAULT_LOAN_COLUMN
@@ -178,3 +181,31 @@ def test_color_migration_runs_only_once():
     config = _prepared(stored)
     run_migrations(config, lambda: _legacy(LEGACY_DEFAULTS))
     assert config["color_read"] == DEFAULT_COLORS["read"]
+
+
+def test_removed_keys_are_the_status_settings():
+    assert set(REMOVED_KEYS) == {"status_column", "status_reading",
+                                 "status_paused", "progress_column"}
+
+
+def test_dead_status_settings_are_deleted_once():
+    config = _prepared({"_migrated_keys": True,
+                        "_migrated_colors_auto": True,
+                        "status_column": "#status",
+                        "progress_column": "#progress",
+                        "target_date": "2040-02-02"})
+    run_migrations(config, lambda: _legacy(LEGACY_DEFAULTS))
+    assert not set(REMOVED_KEYS) & set(config.stored)
+    assert config["_migrated_trim"] is True
+    assert config["target_date"] == "2040-02-02"
+    # done once: a value stored later is not touched again
+    config["status_column"] = "#again"
+    run_migrations(config, lambda: _legacy(LEGACY_DEFAULTS))
+    assert config.stored["status_column"] == "#again"
+
+
+def test_migration_without_stored_status_keys_is_harmless():
+    config = _prepared({"_migrated_keys": True,
+                        "_migrated_colors_auto": True})
+    run_migrations(config, lambda: _legacy(LEGACY_DEFAULTS))
+    assert config["_migrated_trim"] is True

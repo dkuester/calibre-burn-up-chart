@@ -1,3 +1,14 @@
+## [Unreleased]
+
+### Entfernt
+
+- **Lesestatus:** Statusspalte und Fortschrittsspalte entfallen samt ihren
+  Einstellungen („Statusspalte“, Werte für „in progress“ und „paused“,
+  „Fortschrittsspalte“), der Zeile zu den Büchern in Arbeit im Tooltip der
+  Statusleiste und dem Reiter „Status“ der Datenqualitätsprüfung. Die
+  Einstellungen werden einmalig aus der Einstellungsdatei des Plugins
+  gelöscht.
+
 ## [1.12.0] – 2026-12-01
 
 ### Hinzugefügt

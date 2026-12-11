@@ -61,16 +61,13 @@ def _problem_library(action, gui):
             "#last_read": D(2022, 9, 1 + i % 20) if i % 2 == 0 else None,
             "formats": ("EPUB",), "tags": ()}
     library.field_metadata.types.update({
-        "#abo": "bool", "#quelle": "text", "#status": "text",
-        "#progress": "float"})
+        "#abo": "bool", "#quelle": "text"})
     config = action.env.config
     config["loan_enabled"] = True
     config["loan_column"] = "#abo"
     config["loan_source_column"] = "#quelle"
     config["loan_values"] = "Kindle Unlimited"
     config["loan_aliases"] = "KU = Kindle Unlimited"
-    config["status_column"] = "#status"
-    config["progress_column"] = "#progress"
 
 
 @pytest.fixture
@@ -274,7 +271,6 @@ def test_saving_stores_every_edited_setting(settings):
     widget.pages_column_edit.setText("pages")
     widget.target_buy_check.setChecked(True)
     widget.target_buy_spin.setValue(4.5)
-    widget.status_reading_edit.setText("reading")
     widget.loan_check.setChecked(True)
     widget.loan_values_edit.setText("KU")
     widget.save_settings()
@@ -285,7 +281,6 @@ def test_saving_stores_every_edited_setting(settings):
     assert config["count_usage"] is True
     assert config["read_column"] == "#gelesen"
     assert config["target_buy_rate"] == 4.5
-    assert config["status_reading"] == "reading"
     assert config["loan_enabled"] is True
     assert config["loan_values"] == "KU"
 
