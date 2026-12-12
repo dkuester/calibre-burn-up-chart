@@ -12,6 +12,10 @@
   und die Reihenprüfungen der Datenqualität bleiben.
 - **Jahresziel:** Menüeintrag, Dialog, der Abschnitt zum Jahresziel im Bericht
   und das Modul, das die Daten des Plugins „Reading Goal“ las, entfallen.
+- **Bücher pro Jahr und Jahresrückblick:** Beide Menüeinträge und Dialoge
+  entfallen, ebenso der Abschnitt zum Jahresrückblick im Bericht. Stattdessen
+  gibt es im Bericht den neuen Abschnitt „SuB pro Jahr“: Zugänge, gelesene
+  Bücher, Veränderung und SuB am Ende jedes Jahres.
 
 ## [1.12.0] – 2026-12-01
 

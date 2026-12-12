@@ -12,6 +12,10 @@
 - **Yearly reading goal:** The menu entry, the dialog, the goal section of the
   report and the module that read the data of the plugin "Reading Goal" are
   gone.
+- **Books per year and Year in review:** Both menu entries and dialogs are
+  gone, with the year-review section of the report. The report has a new
+  section "TBR per year" instead: books added, books read, change and TBR at
+  the end of each year.
 
 ## [1.12.0] – 2026-12-01
 

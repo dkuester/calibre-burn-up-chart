@@ -53,16 +53,6 @@ def rates(qt, target=2.0, on_time_range_changed=_noop):
                    if target is not None else None), speed=None)
 
 
-def years(qt, on_show=_noop):
-    module = qt.load("year_dialog")
-    by_year = ers.reads_by_year(qt.db, "#gelesen", "#last_read")
-    outliers = ers.read_outliers_by_year(
-        ers.compute_rates(snapshots(qt)["rows"]))
-    return module.YearChartDialog(
-        by_year, ers.yearly_summary(by_year), outliers, ".", None,
-        colors={}, on_show=on_show, loans={})
-
-
 def age(qt, on_show=_noop):
     module = qt.load("age_dialog")
     ages = ers.backlog_ages(qt.db, "#gelesen")

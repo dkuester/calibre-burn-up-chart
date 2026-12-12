@@ -22,7 +22,6 @@ CHARTS = [
     ("burn-up", dialogs.burn_up),
     ("delay", dialogs.delay),
     ("rates", dialogs.rates),
-    ("books-per-year", dialogs.years),
     ("tbr-age", dialogs.age),
     ("tbr-by-series", dialogs.series_backlog),
     ("tbr-by-tag", dialogs.tags),

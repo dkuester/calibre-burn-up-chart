@@ -23,7 +23,6 @@ from calibre_plugins.readingprogress.config_setup import (
 )
 from calibre_plugins.readingprogress.loans import (
     full_library,
-    loans_by_year,
     parse_aliases,
     parse_values,
 )
@@ -148,8 +147,6 @@ class ReadingProgressAction(InterfaceAction):
                        self.show_delay)
         menu.addAction(_('Purchase rate vs. reading rate'),
                        self.show_rates)
-        menu.addAction(_('Books per year'), self.show_years)
-        menu.addAction(_('Year in review'), self.show_year_review)
         menu.addAction(_('Forecast in hindsight'), self.show_forecast_review)
         menu.addAction(_('Age of the TBR'), self.show_age)
         menu.addAction(_('TBR by series'), self.show_series_backlog)
@@ -515,97 +512,6 @@ class ReadingProgressAction(InterfaceAction):
             colors=self._colors(), time_range=config['time_range'],
             on_time_range_changed=self._save_time_range,
             target=target, adherence=adherence, speed=speed).exec()
-
-    def show_years(self):
-        self._count('books_per_year')
-        from calibre_plugins.readingprogress.export_reading_status import (
-            compute_rates,
-            export_snapshots,
-            read_outliers_by_year,
-            reads_by_year,
-            yearly_summary,
-        )
-        from calibre_plugins.readingprogress.year_dialog import (
-            YearChartDialog,
-        )
-
-        def fetch(db_api, read_column, last_read_column):
-            # Every book read counts, the borrowed ones too (named in the
-            # tooltip); the outlier months are those of the own stock
-            years = reads_by_year(full_library(db_api), read_column,
-                                  last_read_column)
-            rows = export_snapshots(db_api, read_column,
-                                    last_read_column)['rows']
-            return (years, read_outliers_by_year(compute_rates(rows)),
-                    loans_by_year(db_api, read_column, last_read_column))
-
-        data = self._read_library(fetch)
-        if data is None:
-            return
-        years, outliers, loans = data
-        if not years:
-            self.gui.status_bar.show_message(
-                _('No data available for this analysis.'), 8000)
-            return
-        YearChartDialog(years, yearly_summary(years), outliers,
-                        _decimal_separator(), self.gui,
-                        colors=self._colors(),
-                        on_show=self._show_in_library, loans=loans).exec()
-
-    def show_year_review(self):
-        self._count('year_review')
-        from datetime import date
-
-        from calibre_plugins.readingprogress.export_reading_status import (
-            book_pages,
-            compute_rates,
-            export_snapshots,
-            median_pages,
-            read_outliers_by_year,
-            reads_by_year,
-        )
-        from calibre_plugins.readingprogress.year_review import review
-        from calibre_plugins.readingprogress.year_review_dialog import (
-            YearReviewDialog,
-        )
-
-        def fetch(db_api, read_column, last_read_column):
-            # The TBR figures come from the own stock, the books read
-            # (and so the pages) from the whole library
-            whole = full_library(db_api)
-            years = reads_by_year(whole, read_column, last_read_column)
-            rows = export_snapshots(db_api, read_column,
-                                    last_read_column)['rows']
-            read_rows = (export_snapshots(whole, read_column,
-                                          last_read_column)['rows']
-                         if whole is not db_api else rows)
-            ids = [b for y in years.values()
-                   for b in y['known'] + y['estimated']]
-            pages = book_pages(whole, config['pages_column'])
-            return (years, rows, pages, median_pages(pages),
-                    whole.all_field_for('title', ids),
-                    read_outliers_by_year(compute_rates(rows)), read_rows,
-                    loans_by_year(db_api, read_column, last_read_column))
-
-        data = self._read_library(fetch)
-        if data is None:
-            return
-        years, rows, pages, median, titles, outliers, read_rows, loans = data
-        today = date.today()
-        if not years:
-            self.gui.status_bar.show_message(
-                _('No data available for this analysis.'), 8000)
-            return
-        # In January the year just ended is the one to look at
-        year = today.year - 1 if today.month == 1 else today.year
-        shown = list(range(today.year, min(years) - 1, -1))
-        YearReviewDialog(
-            shown,
-            lambda y: review(rows, years, pages, median, titles, outliers,
-                             y, today, read_rows=read_rows, loans=loans),
-            year if year in shown else today.year,
-            _decimal_separator(), self.gui,
-            on_show=self._show_in_library).exec()
 
     def show_quality(self):
         self._count('quality')

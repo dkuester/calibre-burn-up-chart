@@ -8,7 +8,7 @@ added, the rates, the forecast, the reading delay and the age of the TBR.
 Taking it out of ``total`` only would make the TBR (total − read) too
 small. :class:`StockView` therefore hides those books from every
 calculation that reads the library through ``all_book_ids()``; the figures
-that count every book read (books per year, year in review) use
+that count every book read (the reading speed) use
 :func:`full_library` to get the unfiltered library back.
 
 A book counts as borrowed if its yes/no column is Yes **or** its source
@@ -131,27 +131,6 @@ def full_library(db_api):
 def hidden_ids(db_api):
     """Ids hidden by :func:`stock_view` (empty without a view)."""
     return getattr(db_api, "hidden", frozenset())
-
-
-def loans_by_year(db_api, read_column=None, last_read_column=None):
-    """Borrowed books read per calendar year, by the same dating as
-    :func:`export_reading_status.reads_by_year`.
-
-    ``db_api`` is what :func:`stock_view` returned.
-    :return: ``{year: [book ids]}``
-    """
-    hidden = hidden_ids(db_api)
-    if not hidden:
-        return {}
-    years = ers.reads_by_year(full_library(db_api), read_column,
-                              last_read_column)
-    result = {}
-    for year, kinds in years.items():
-        ids = [b for b in kinds["known"] + kinds["estimated"]
-               if b in hidden]
-        if ids:
-            result[year] = ids
-    return result
 
 
 def source_counts(db_api, source_column, values=(), aliases=None):

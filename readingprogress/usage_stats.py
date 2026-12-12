@@ -22,8 +22,6 @@ FEATURES = (
     ("status_bar", "Status-bar button (opens the burn-up chart)"),
     ("delay", "Time between purchase and reading"),
     ("rates", "Purchase rate vs. reading rate"),
-    ("books_per_year", "Books per year"),
-    ("year_review", "Year in review"),
     ("forecast_review", "Forecast in hindsight"),
     ("age", "Age of the TBR"),
     ("series_backlog", "TBR by series"),

@@ -96,16 +96,6 @@ def test_the_backlog_stays_right_without_the_loans(make_db):
     assert own["backlog"] == 1
 
 
-def test_loans_by_year(make_db):
-    db = _db(make_db)
-    view = ln.stock_view(db, True, "#abo", "#quelle",
-                         ["Kindle Unlimited", "Onleihe"],
-                         {"KU": "Kindle Unlimited"})
-    assert ln.loans_by_year(view, "#gelesen", "#last_read") == {
-        2024: [2, 3, 6], 2025: [4]}
-    assert ln.loans_by_year(db) == {}
-
-
 def test_source_counts(make_db):
     db = make_db({
         1: _book(source="B"), 2: _book(source="A"), 3: _book(source="B"),

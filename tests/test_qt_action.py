@@ -24,8 +24,8 @@ def test_menu_lists_every_feature(act):
     assert qt_support.menu_entries(menu) == [
         "Burn-up chart",
         "Time between purchase and reading",
-        "Purchase rate vs. reading rate", "Books per year",
-        "Year in review", "Forecast in hindsight", "Age of the TBR",
+        "Purchase rate vs. reading rate",
+        "Forecast in hindsight", "Age of the TBR",
         "TBR by series", "TBR by tag",
         "Check data quality", "Save report…",
         "Show forecast line", "Show the TBR in the status bar",
@@ -50,8 +50,6 @@ def test_clicking_the_button_opens_the_burn_up_chart(act):
     ("Burn-up chart", "ChartDialog"),
     ("Time between purchase and reading", "DelayChartDialog"),
     ("Purchase rate vs. reading rate", "RatesChartDialog"),
-    ("Books per year", "YearChartDialog"),
-    ("Year in review", "YearReviewDialog"),
     ("Forecast in hindsight", "ForecastReviewDialog"),
     ("Age of the TBR", "AgeChartDialog"),
     ("TBR by series", "SeriesBacklogDialog"),
@@ -80,7 +78,7 @@ def test_dialogs_show_books_in_the_library(act):
 def test_unusable_columns_are_reported_not_opened(act):
     action, gui, shown = act
     action.env.config["read_column"] = "#missing"
-    qt_support.trigger(action.qaction.menu(), "Books per year")
+    qt_support.trigger(action.qaction.menu(), "Age of the TBR")
     assert shown == []
     call = action.env.messages.calls[-1]
     assert call[0] == "error_dialog"
@@ -103,7 +101,7 @@ def test_a_failing_library_shows_an_error(act, monkeypatch):
         raise RuntimeError("database locked")
 
     monkeypatch.setattr(gui.current_db.new_api, "all_book_ids", broken)
-    qt_support.trigger(action.qaction.menu(), "Books per year")
+    qt_support.trigger(action.qaction.menu(), "Age of the TBR")
     assert shown == []
     call = action.env.messages.calls[-1]
     assert call[0] == "error_dialog"

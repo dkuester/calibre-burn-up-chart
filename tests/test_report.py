@@ -396,3 +396,53 @@ def test_library_section_lists_the_pages_in_the_tbr():
     plain = report.build_report(_data(), report.MARKDOWN, _tr, '%d.%m.%Y',
                                 ',', title='Report')
     assert 'Pages in the TBR' not in plain
+
+
+# (month end, books in total, read, TBR) as from export_snapshots()
+_YEAR_ROWS = [
+    (date(2023, 11, 30), 10, 2, 8),
+    (date(2023, 12, 31), 14, 3, 11),
+    (date(2024, 3, 31), 20, 9, 11),
+    (date(2024, 8, 31), 26, 20, 6),
+    (date(2025, 2, 28), 30, 22, 8),
+]
+
+
+def test_tbr_by_year_cuts_the_snapshots_at_the_year_ends():
+    assert report.tbr_by_year(_YEAR_ROWS) == [
+        (2023, 14, 3, 11, 11),      # the first year starts from nothing
+        (2024, 12, 17, -5, 6),
+        (2025, 4, 2, 2, 8),
+    ]
+
+
+def test_tbr_by_year_without_snapshots():
+    assert report.tbr_by_year([]) == []
+
+
+def _year_section(rows):
+    sections = report.build_sections(_data(rows=rows), _tr, '%Y-%m-%d',
+                                     ',')
+    return next((s for s in sections if s['heading'] == 'TBR per year'),
+                None)
+
+
+def test_the_report_has_a_tbr_per_year_table():
+    section = _year_section(_YEAR_ROWS)
+    assert section['table'] == (
+        ['Year', 'Added', 'Read', 'Change', 'TBR at year end'],
+        [['2023', '14', '3', '+11', '11'],
+         ['2024', '12', '17', '−5', '6'],
+         ['2025', '4', '2', '+2', '8']])
+    assert 'current year' in section['note']
+
+
+def test_a_change_of_zero_has_no_sign():
+    rows = [(date(2024, 5, 31), 5, 0, 5), (date(2025, 5, 31), 8, 3, 5)]
+    assert _year_section(rows)['table'][1][1][3] == '0'
+
+
+def test_no_tbr_per_year_without_snapshots():
+    assert _year_section([]) is None
+    sections = report.build_sections(_data(), _tr, '%Y-%m-%d')
+    assert 'TBR per year' not in [s['heading'] for s in sections]

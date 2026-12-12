@@ -79,7 +79,6 @@ BAR_CHARTS = [
     ("age", dialogs.age, "books ·", "Click to show them in calibre"),
     ("series", dialogs.series_backlog, "% of the TBR", "Click to show"),
     ("tags", dialogs.tags, "% unread", "Click to show"),
-    ("years", dialogs.years, "", ""),
 ]
 
 
@@ -118,8 +117,8 @@ def test_bar_chart_ignores_clicks_on_empty_space(qt, shown, name, build,
 
 
 @pytest.mark.parametrize("build", [dialogs.age, dialogs.series_backlog,
-                                   dialogs.tags, dialogs.years],
-                         ids=["age", "series", "tags", "years"])
+                                   dialogs.tags],
+                         ids=["age", "series", "tags"])
 def test_bar_chart_hover_highlight_follows_the_mouse(qt, shown, build):
     dialog = _open(build(qt))
     chart = dialog.chart
