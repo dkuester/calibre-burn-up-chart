@@ -26,7 +26,6 @@ CHARTS = [
     ("tbr-age", dialogs.age),
     ("tbr-by-series", dialogs.series_backlog),
     ("tbr-by-tag", dialogs.tags),
-    ("reading-goal", dialogs.goal),
 ]
 IDS = [c[0] for c in CHARTS]
 

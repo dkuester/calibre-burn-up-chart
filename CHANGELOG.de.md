@@ -10,6 +10,8 @@
   gelöscht.
 - **Angefangene Reihen:** Menüeintrag und Dialog entfallen. „SuB nach Reihe“
   und die Reihenprüfungen der Datenqualität bleiben.
+- **Jahresziel:** Menüeintrag, Dialog, der Abschnitt zum Jahresziel im Bericht
+  und das Modul, das die Daten des Plugins „Reading Goal“ las, entfallen.
 
 ## [1.12.0] – 2026-12-01
 

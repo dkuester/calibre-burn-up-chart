@@ -9,6 +9,9 @@
   deleted from the plugin's settings file once.
 - **Started series:** The menu entry and dialog are gone. "TBR by series" and
   the series checks of the data quality dialog stay.
+- **Yearly reading goal:** The menu entry, the dialog, the goal section of the
+  report and the module that read the data of the plugin "Reading Goal" are
+  gone.
 
 ## [1.12.0] – 2026-12-01
 

@@ -20,7 +20,7 @@ from qt_support import draw as _draw  # noqa: E402
 
 def test_all_dialog_modules_import(qt):
     for name in ("age_dialog", "chart_dialog", "config_dialog",
-                 "delay_dialog", "forecast_dialog", "goal_dialog",
+                 "delay_dialog", "forecast_dialog",
                  "quality_dialog", "quick_settings", "rates_dialog",
                  "series_backlog_dialog", "tag_dialog",
                  "usage_dialog", "year_dialog", "year_review_dialog"):
@@ -128,11 +128,6 @@ def test_quality_dialog_draws(qt):
         forecast_effect=data_gaps.forecast_effect(rates, gaps),
         decimal_sep=".", loan_candidates=[], loan_sources=[])
     _draw(dialog)
-
-
-@pytest.mark.parametrize("compare", [False, True])
-def test_reading_goal_chart_draws(qt, compare):
-    _draw(dialogs.goal(qt, compare=compare), 1200, 800)
 
 
 def test_menu_dialogs_return_their_values(qt, monkeypatch):

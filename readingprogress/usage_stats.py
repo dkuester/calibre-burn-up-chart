@@ -20,7 +20,6 @@ it sees all of it first.
 FEATURES = (
     ("burn_up_chart", "Burn-up chart"),
     ("status_bar", "Status-bar button (opens the burn-up chart)"),
-    ("reading_goal", "Reading goal"),
     ("delay", "Time between purchase and reading"),
     ("rates", "Purchase rate vs. reading rate"),
     ("books_per_year", "Books per year"),

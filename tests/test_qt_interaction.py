@@ -247,22 +247,3 @@ def test_rates_tooltip_shows_the_month(qt, shown):
     text = hits[0][1]
     assert "Added:" in text and "Read:" in text and "average" in text
     dialog.close()
-
-
-# --- reading goal -----------------------------------------------------------
-
-def test_goal_tooltips_name_months_and_books(qt, shown):
-    clicked = []
-    dialog = _open(dialogs.goal(qt, on_show=clicked.append), 1200, 800)
-    chart = dialog.chart
-    hits = _sweep(chart, shown, step=6)
-    assert hits
-    texts = [t for _p, t in hits]
-    assert any("Read in total:" in t for t in texts)      # month strip
-    book_hits = [(p, t) for p, t in hits if " of " in t and "books" in t]
-    assert book_hits
-    assert "Book " in book_hits[0][1]
-
-    QTest.mouseClick(chart, LEFT, pos=book_hits[0][0])
-    assert len(clicked) == 1 and clicked[0]
-    assert qt_support.ERRORS == []

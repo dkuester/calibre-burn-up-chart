@@ -88,37 +88,3 @@ def tags(qt, on_show=_noop):
     data = qt.load("tag_stats").tag_breakdown(qt.db, "#gelesen", "tags")
     return module.TagChartDialog(data, ".", None, colors={},
                                  on_show=on_show)
-
-
-def _goal_years(reading_goal):
-    def book(day, title):
-        return {
-            "authors": ["A"], "challenges": ["Annual"],
-            "date": {"__class__": "datetime.datetime",
-                     "__value__": f"{day}T12:00:00+00:00"},
-            "genre": [], "last_year_pages": 0, "page_count": 300,
-            "read_pages": 300, "records": {}, "reread_count": 0,
-            "series": None, "shelf": "Read", "status": 100, "title": title,
-            "title_sort": title,
-        }
-
-    raw = {}
-    for year, goal in ((2024, 20), (2025, 30)):
-        entries = {str(i): book(f"{year}-{1 + i % 12:02d}-{1 + i % 27:02d}",
-                                f"Book {i}") for i in range(1, 15)}
-        entries["summary"] = {"goal_books_count": goal}
-        raw[str(year)] = entries
-    return reading_goal.parse_goal_data(raw)
-
-
-def goal(qt, on_show=_noop, compare=False):
-    module = qt.load("goal_dialog")
-    reading_goal = qt.load("reading_goal")
-    events = reading_goal.library_events(qt.db, "#gelesen", "#last_read")
-    dialog = module.YearGoalDialog(
-        _goal_years(reading_goal), events, TODAY, "%Y-%m-%d", ".", None,
-        colors={}, on_show=on_show)
-    if compare:
-        dialog.chart.set_year(2025)
-        dialog.chart.set_compare(True)
-    return dialog
