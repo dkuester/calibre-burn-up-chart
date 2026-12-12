@@ -16,6 +16,10 @@
   gone, with the year-review section of the report. The report has a new
   section "TBR per year" instead: books added, books read, change and TBR at
   the end of each year.
+- **Reading speed:** The "Reading speed" section of the report and the line in
+  the header of the purchase/reading rate chart are gone, and with them the
+  duration in "Pages in the TBR" (years at the reading speed). The pages in
+  the TBR stay, as does the setting "Page count column".
 
 ## [1.12.0] – 2026-12-01
 

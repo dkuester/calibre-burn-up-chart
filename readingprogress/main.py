@@ -22,7 +22,6 @@ from calibre_plugins.readingprogress.config_setup import (
     run_migrations,
 )
 from calibre_plugins.readingprogress.loans import (
-    full_library,
     parse_aliases,
     parse_values,
 )
@@ -483,26 +482,17 @@ class ReadingProgressAction(InterfaceAction):
             compute_rates,
             export_snapshots,
             purchase_adherence,
-            reading_speed,
         )
         from calibre_plugins.readingprogress.rates_dialog import (
             RatesChartDialog,
         )
 
         def fetch(db_api, read_column, last_read_column):
-            info = export_snapshots(db_api, read_column, last_read_column)
-            try:
-                speed = reading_speed(full_library(db_api), read_column,
-                                      last_read_column,
-                                      config['pages_column'])
-            except (KeyError, ValueError):   # unusable page-count column
-                speed = None
-            return info, speed
+            return export_snapshots(db_api, read_column, last_read_column)
 
-        data = self._read_library(fetch)
-        if data is None:
+        info = self._read_library(fetch)
+        if info is None:
             return
-        info, speed = data
         rates = compute_rates(info['rows'])
         target = config['target_buy_rate']
         adherence = (purchase_adherence(rates, target)
@@ -511,7 +501,7 @@ class ReadingProgressAction(InterfaceAction):
             rates, _decimal_separator(), self.gui,
             colors=self._colors(), time_range=config['time_range'],
             on_time_range_changed=self._save_time_range,
-            target=target, adherence=adherence, speed=speed).exec()
+            target=target, adherence=adherence).exec()
 
     def show_quality(self):
         self._count('quality')
@@ -664,7 +654,6 @@ class ReadingProgressAction(InterfaceAction):
             age_buckets,
             backlog_ages,
             median_age_years,
-            reading_speed,
             tbr_pages,
         )
         from calibre_plugins.readingprogress.report import tbr_pages_line
@@ -673,17 +662,14 @@ class ReadingProgressAction(InterfaceAction):
             ages = backlog_ages(db_api, read_column)
             try:
                 pages = tbr_pages(db_api, read_column, config['pages_column'])
-                speed = reading_speed(full_library(db_api), read_column,
-                                      last_read_column,
-                                      config['pages_column'])
             except (KeyError, ValueError):   # unusable page-count column
-                pages = speed = None
-            return ages, pages, speed
+                pages = None
+            return ages, pages
 
         data = self._read_library(fetch)
         if data is None:
             return
-        ages, pages, speed = data
+        ages, pages = data
         if not ages:
             self.gui.status_bar.show_message(
                 _('No data available for this analysis.'), 8000)
@@ -696,7 +682,7 @@ class ReadingProgressAction(InterfaceAction):
         AgeChartDialog(age_buckets(ages), MAX_AGE_YEARS, summary,
                        _decimal_separator(), self.gui, colors=self._colors(),
                        on_show=self._show_in_library,
-                       pages_line=tbr_pages_line(pages, speed, _,
+                       pages_line=tbr_pages_line(pages, _,
                                                  _decimal_separator())).exec()
 
     def show_series_backlog(self):

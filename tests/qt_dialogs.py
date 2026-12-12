@@ -50,7 +50,7 @@ def rates(qt, target=2.0, on_time_range_changed=_noop):
         rows, ".", None, colors={}, time_range="all",
         on_time_range_changed=on_time_range_changed, target=target,
         adherence=(ers.purchase_adherence(rows, target)
-                   if target is not None else None), speed=None)
+                   if target is not None else None))
 
 
 def age(qt, on_show=_noop):

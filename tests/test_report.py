@@ -200,36 +200,6 @@ def test_pace_rows_reached():
         ('Required pace (TBR = 0)', 'Already reached')]
 
 
-def test_reading_speed_section():
-    data = _data(speed={'status': 'ok', 'months': 12,
-                        'pages_per_month': 1234.0, 'pages_per_day': 41.2,
-                        'read_books': 10, 'known_books': 8})
-    sections = report.build_sections(data, _tr, '%d.%m.%Y')
-    speed = next(s for s in sections if s['heading'] == 'Reading speed')
-    assert speed['rows'] == [
-        ('Read', '1234 pages/month (41 per day)'),
-        ('Based on', '8 of 10 read books with a page count (80 %)'),
-    ]
-    assert speed['note'].startswith('Pages read per month')
-
-
-def test_reading_speed_section_omitted_without_data():
-    data = _data(speed={'status': 'none', 'months': 1,
-                        'pages_per_month': None, 'pages_per_day': None,
-                        'read_books': 0, 'known_books': 0})
-    sections = report.build_sections(data, _tr, '%d.%m.%Y')
-    assert all(s['heading'] != 'Reading speed' for s in sections)
-
-
-def test_markdown_contains_reading_speed():
-    data = _data(speed={'status': 'ok', 'months': 12,
-                        'pages_per_month': 1234.0, 'pages_per_day': 41.2,
-                        'read_books': 10, 'known_books': 8})
-    text = report.build_report(data, report.MARKDOWN, _tr, '%d.%m.%Y', ',')
-    assert '## Reading speed' in text
-    assert '| Read | 1234 pages/month (41 per day) |' in text
-
-
 def _target_pace(target, read_needed, added_rate, status='ok'):
     return {'status': status, 'target_backlog': target,
             'read_needed': read_needed, 'added_rate': added_rate,
@@ -315,37 +285,10 @@ def test_percent(part, whole, expected):
     assert report.percent(part, whole) == expected
 
 
-def test_speed_line():
-    speed = {'pages_per_month': 1661.19, 'pages_per_day': 54.58}
-    assert report.speed_line(speed, _tr) == (
-        'Reading speed: 1661 pages/month (55 per day)')
-    assert report.speed_line(speed, _tr, ',') == (
-        'Reading speed: 1661 pages/month (55 per day)')
-    assert report.speed_line({'pages_per_month': 0.0, 'pages_per_day': 0.0},
-                             _tr) == 'Reading speed: 0 pages/month (0 per day)'
-
-
-def test_speed_line_without_figures():
-    assert report.speed_line(None, _tr) is None
-    assert report.speed_line({}, _tr) is None
-    assert report.speed_line({'pages_per_month': None,
-                              'pages_per_day': None}, _tr) is None
-
-
 # --- Pages in the TBR ---------------------------------------------------
 
 TBR_PAGES = {'books': 1615, 'known_books': 876, 'known_pages': 302680,
              'median_pages': 256.0, 'estimated_pages': 491864.0}
-SPEED = {'pages_per_month': 1661.19, 'pages_per_day': 54.58}
-
-
-def test_tbr_years():
-    assert report.tbr_years(TBR_PAGES, SPEED) == pytest.approx(
-        491864 / 1661.19 / 12)
-    assert report.tbr_years(None, SPEED) is None
-    assert report.tbr_years(TBR_PAGES, None) is None
-    assert report.tbr_years(TBR_PAGES, {'pages_per_month': None}) is None
-    assert report.tbr_years(TBR_PAGES, {'pages_per_month': 0}) is None
 
 
 @pytest.mark.parametrize('value, expected', [
@@ -362,37 +305,27 @@ def test_grouped_numbers_follow_the_decimal_separator():
 
 
 def test_tbr_pages_rows():
-    assert report.tbr_pages_rows(TBR_PAGES, SPEED, _tr) == [
+    assert report.tbr_pages_rows(TBR_PAGES, _tr) == [
         ('Pages in the TBR', '≈ 492,000 (page count known for 876 of 1615 '
-                             'books, the rest estimated at 256 pages)'),
-        ('At the reading speed', '≈ 24.7 years (1,661 pages/month)')]
-    german = report.tbr_pages_rows(TBR_PAGES, SPEED, _tr, ',')
-    assert german[0][1].startswith('≈ 492.000 (') and (
-        german[1][1] == '≈ 24,7 years (1.661 pages/month)')
-
-
-def test_tbr_pages_rows_without_speed_or_pages():
-    rows = report.tbr_pages_rows(TBR_PAGES, None, _tr)
-    assert [label for label, _ in rows] == ['Pages in the TBR']
-    assert report.tbr_pages_rows(None, SPEED, _tr) == []
+                             'books, the rest estimated at 256 pages)')]
+    german = report.tbr_pages_rows(TBR_PAGES, _tr, ',')
+    assert german[0][1].startswith('≈ 492.000 (')
+    assert report.tbr_pages_rows(None, _tr) == []
 
 
 def test_tbr_pages_line():
-    assert report.tbr_pages_line(TBR_PAGES, SPEED, _tr) == (
-        '≈ 492,000 pages in the TBR · ≈ 25 years at the reading speed')
-    assert report.tbr_pages_line(TBR_PAGES, None, _tr) == (
+    assert report.tbr_pages_line(TBR_PAGES, _tr) == (
         '≈ 492,000 pages in the TBR')
-    assert report.tbr_pages_line(None, SPEED, _tr) is None
+    assert report.tbr_pages_line(TBR_PAGES, _tr, ',') == (
+        '≈ 492.000 pages in the TBR')
+    assert report.tbr_pages_line(None, _tr) is None
 
 
 def test_library_section_lists_the_pages_in_the_tbr():
-    speed = dict(SPEED, status='ok', months=24, read_books=151,
-                 known_books=132, median_pages=256.0)
-    data = _data(tbr_pages=TBR_PAGES, speed=speed)
-    text = report.build_report(data, report.MARKDOWN, _tr, '%d.%m.%Y', ',',
-                               title='Report')
+    text = report.build_report(_data(tbr_pages=TBR_PAGES), report.MARKDOWN,
+                               _tr, '%d.%m.%Y', ',', title='Report')
     assert '| Pages in the TBR | ≈ 492.000 (page count known for 876' in text
-    assert '| At the reading speed | ≈ 24,7 years (1.661 pages/month) |' in text
+    assert 'reading speed' not in text
     plain = report.build_report(_data(), report.MARKDOWN, _tr, '%d.%m.%Y',
                                 ',', title='Report')
     assert 'Pages in the TBR' not in plain

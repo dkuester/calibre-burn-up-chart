@@ -244,32 +244,6 @@ def adherence_rows(data, tr, decimal_sep='.'):
     return [(tr("Purchase target"), adherence_text(adh, tr, decimal_sep))]
 
 
-def speed_rows(speed, tr, decimal_sep='.'):
-    """Report rows for the reading speed ``speed`` (from
-    ``export_reading_status.reading_speed()``)."""
-    return [
-        (tr("Read"), tr("{pages} pages/month ({per_day} per day)").format(
-            pages=_number(speed['pages_per_month'], 0, decimal_sep),
-            per_day=_number(speed['pages_per_day'], 0, decimal_sep))),
-        (tr("Based on"), tr(
-            "{known} of {read} read books with a page count ({percent})"
-        ).format(known=speed['known_books'], read=speed['read_books'],
-                 percent=percent(speed['known_books'], speed['read_books'],
-                                  decimal_sep))),
-    ]
-
-
-def speed_line(speed, tr, decimal_sep='.'):
-    """One line with the reading speed for a chart header, or ``None``
-    if ``speed`` (``export_reading_status.reading_speed()``) is missing or
-    has no figures."""
-    if not speed or speed.get('pages_per_month') is None:
-        return None
-    return tr("Reading speed: {pages} pages/month ({per_day} per day)").format(
-        pages=_number(speed['pages_per_month'], 0, decimal_sep),
-        per_day=_number(speed['pages_per_day'], 0, decimal_sep))
-
-
 def _grouped(value, decimal_sep='.'):
     """``value`` as a whole number with thousands separators: 491,000 or,
     with a decimal comma, 491.000."""
@@ -284,19 +258,8 @@ def _round_pages(value):
     return int(round(value / step)) * step
 
 
-def tbr_years(tbr_pages, speed):
-    """Years to read the pages in the TBR at the reading speed, or
-    ``None`` without either (``tbr_pages`` from
-    ``export_reading_status.tbr_pages()``, ``speed`` from
-    ``reading_speed()``)."""
-    if not tbr_pages or not speed or not speed.get('pages_per_month'):
-        return None
-    return tbr_pages['estimated_pages'] / speed['pages_per_month'] / 12
-
-
-def tbr_pages_rows(tbr_pages, speed, tr, decimal_sep='.'):
-    """Report rows for the pages in the TBR and how long they last at the
-    reading speed; none without page counts."""
+def tbr_pages_rows(tbr_pages, tr, decimal_sep='.'):
+    """Report rows for the pages in the TBR; none without page counts."""
     if not tbr_pages:
         return []
     rows = [(tr("Pages in the TBR"), tr(
@@ -306,34 +269,16 @@ def tbr_pages_rows(tbr_pages, speed, tr, decimal_sep='.'):
                        decimal_sep),
         known=tbr_pages['known_books'], books=tbr_pages['books'],
         median=_number(tbr_pages['median_pages'], 0, decimal_sep)))]
-    years = tbr_years(tbr_pages, speed)
-    if years is not None:
-        rows.append((tr("At the reading speed"), tr(
-            "≈ {years} years ({pages} pages/month)").format(
-            years=_number(years, 1, decimal_sep),
-            pages=_grouped(speed['pages_per_month'], decimal_sep))))
     return rows
 
 
-def tbr_pages_line(tbr_pages, speed, tr, decimal_sep='.'):
-    """One line for a chart header – the pages in the TBR and, with a
-    reading speed, how long they last – or ``None`` without page counts."""
+def tbr_pages_line(tbr_pages, tr, decimal_sep='.'):
+    """One line for a chart header – the pages in the TBR – or ``None``
+    without page counts."""
     if not tbr_pages:
         return None
     pages = _grouped(_round_pages(tbr_pages['estimated_pages']), decimal_sep)
-    years = tbr_years(tbr_pages, speed)
-    if years is None:
-        return tr("≈ {pages} pages in the TBR").format(pages=pages)
-    return tr("≈ {pages} pages in the TBR · ≈ {years} years at the "
-              "reading speed").format(
-        pages=pages, years=_number(years, 0, decimal_sep))
-
-
-def speed_note(speed, tr):
-    """Explanation of the reading-speed figures for the report."""
-    return tr("Pages read per month, from books with a known page count; "
-              "books without one are estimated with the median, and "
-              "months without reading count as 0.")
+    return tr("≈ {pages} pages in the TBR").format(pages=pages)
 
 
 def bucket_label(tr, index, bucket_count, max_years):
@@ -355,8 +300,7 @@ def build_sections(data, tr, date_format, decimal_sep='.'):
 
     - ``total``, ``read``, ``backlog``: current library counts
     - ``tbr_pages`` (optional): dict from ``tbr_pages()`` or ``None``;
-      with ``speed`` (from ``reading_speed()``) it adds the pages in the
-      TBR and how long they last to the "Library" section
+      adds the pages in the TBR to the "Library" section
     - ``rows`` (optional): the monthly snapshots of ``export_snapshots()``;
       they give the "TBR per year" table
     - ``last12``: dict with ``added`` and ``read`` of the last 12 months
@@ -384,8 +328,7 @@ def build_sections(data, tr, date_format, decimal_sep='.'):
             (tr("Unread (TBR)"), '{} ({})'.format(
                 data['backlog'],
                 percent(data['backlog'], data['total'], decimal_sep))),
-        ] + tbr_pages_rows(data.get('tbr_pages'), data.get('speed'), tr,
-                           decimal_sep),
+        ] + tbr_pages_rows(data.get('tbr_pages'), tr, decimal_sep),
     })
 
     added, read = data['last12']['added'], data['last12']['read']
@@ -410,14 +353,6 @@ def build_sections(data, tr, date_format, decimal_sep='.'):
                   _grouped(end, decimal_sep)]
                  for year, added, read, change, end in years]),
             'note': tr("The current year ends today."),
-        })
-
-    speed = data.get('speed')
-    if speed and speed['status'] != 'none':
-        sections.append({
-            'heading': tr("Reading speed"),
-            'rows': speed_rows(speed, tr, decimal_sep),
-            'note': speed_note(speed, tr),
         })
 
     fc = data['forecast']

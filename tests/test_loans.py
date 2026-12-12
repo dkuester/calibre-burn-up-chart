@@ -138,26 +138,3 @@ def test_candidates_use_the_default_columns(make_db):
     assert ln.candidates(db) == [1]
 
 
-def test_the_report_speed_counts_the_borrowed_books_too(make_db):
-    import export_reading_status as ers
-
-    def book(read_day, loan=None):
-        return {"timestamp": D(2024, 1, 1), "#gelesen": True,
-                "#last_read": read_day, "pages": 300, "#abo": loan,
-                "formats": ("EPUB",)}
-
-    db = make_db({1: book(D(2024, 2, 10)), 2: book(D(2024, 5, 15), True),
-                  3: {"timestamp": D(2024, 1, 1), "#gelesen": False,
-                      "pages": 200, "formats": ("EPUB",)}})
-    today = D(2024, 6, 15).date()
-    view = ln.stock_view(db, True, "#abo")
-    data = ers.collect_report_data(view, "#gelesen", "#last_read",
-                                   D(2030, 1, 1).date(), 0.5, today=today,
-                                   pages_column="pages")
-    whole = ers.reading_speed(db, "#gelesen", "#last_read", "pages",
-                              today=today)
-    stock = ers.reading_speed(view, "#gelesen", "#last_read", "pages",
-                              today=today)
-    assert data["speed"] == whole
-    assert whole["pages_per_month"] is not None
-    assert stock["pages_per_month"] is None     # one read month: no speed

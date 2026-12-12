@@ -189,7 +189,7 @@ FORECAST_MIN_MONTHS = 3
 FORECAST_FULL_MONTHS = 12
 FORECAST_MAX_MONTHS = 24
 # Share of the months dropped at each end of the trimmed mean (purchase
-# adherence, reading speed)
+# adherence)
 TRIM_SHARE = 0.2
 # Share of the months capped at each end of the capped mean (forecast)
 CAP_SHARE = 0.1
@@ -689,8 +689,7 @@ def tbr_pages(db_api, read_column=None, pages_column=None):
 
     The TBR is the unread books with a date added, as the burn-up chart
     counts it. A book without a page count is estimated with the median
-    page count of the library (as :func:`reading_speed` does for read
-    books); nothing is written to the database.
+    page count of the library; nothing is written to the database.
 
     :return: dict with ``books`` (books in the TBR), ``known_books`` (with
         a page count), ``known_pages`` (their pages), ``median_pages``
@@ -715,94 +714,6 @@ def tbr_pages(db_api, read_column=None, pages_column=None):
             "known_pages": known_pages, "median_pages": median,
             "estimated_pages": known_pages + (len(unread) - len(known))
             * median}
-
-
-def reading_speed(db_api, read_column=None, last_read_column=None,
-                  pages_column=None, today=None, months=FORECAST_MAX_MONTHS):
-    """Pages read per month and per day, from books with a known page count.
-
-    Uses the read dates of the books marked as read, with the same rules
-    as :func:`export_snapshots`: a read book without a usable read date
-    counts at its date added. A read book without a page count is
-    estimated with the median page count of the library (nothing is
-    written to the database). Only full months count (not the first, not
-    the current) and only the last ``months`` of them, as a trimmed mean,
-    so one month with a few long books does not dominate. Months with no
-    reading count as 0.
-
-    :return: dict with ``status`` (:data:`FORECAST_NONE` below
-        :data:`FORECAST_MIN_MONTHS` full months, else
-        :data:`FORECAST_OK`), ``months`` (full months used),
-        ``pages_per_month`` and ``pages_per_day`` (``None`` without
-        enough data), ``read_books`` and ``known_books`` (read books in
-        the window, with a known page count) and ``median_pages`` (the
-        estimate used for the others, ``None`` if there are none).
-    """
-    if read_column is None:
-        read_column = READ_COLUMN
-    if last_read_column is None:
-        last_read_column = LAST_READ_COLUMN
-
-    all_ids = db_api.all_book_ids()
-    added_map     = db_api.all_field_for("timestamp", all_ids)
-    read_map      = db_api.all_field_for(read_column, all_ids)
-    last_read_map = db_api.all_field_for(last_read_column, all_ids)
-    pages = book_pages(db_api, pages_column)
-    median = median_pages(pages)
-
-    per_month = defaultdict(lambda: [0, 0, 0])   # pages, known, read
-    for book_id in all_ids:
-        added = to_date(added_map.get(book_id))
-        if added is None or read_map.get(book_id) is not True:
-            continue
-        last_read = to_date(last_read_map.get(book_id))
-        when = added if (last_read is None or last_read < added) else last_read
-        entry = per_month[(when.year, when.month)]
-        entry[2] += 1
-        count = pages.get(book_id, 0)
-        if count > 0:
-            entry[0] += count
-            entry[1] += 1
-
-    if today is None:
-        today = date.today()
-
-    result = {"status": FORECAST_NONE, "months": 0, "pages_per_month": None,
-              "pages_per_day": None, "read_books": 0, "known_books": 0,
-              "median_pages": median}
-    if not per_month:
-        return result
-
-    # Every calendar month from the first to the last read month, then
-    # the full months only.
-    current = min(per_month)
-    last = max(per_month)
-    span = []
-    while current <= last:
-        span.append(current)
-        current = (current[0] + (current[1] == 12), current[1] % 12 + 1)
-
-    full = [per_month.get(key, [0, 0, 0]) for key in span[1:]
-            if month_end(*key) < month_end(today.year, today.month)]
-    window = full[-months:]
-    result["months"] = len(window)
-    result["read_books"] = sum(e[2] for e in window)
-    result["known_books"] = sum(e[1] for e in window)
-    if len(window) < FORECAST_MIN_MONTHS:
-        return result
-    if median is not None:
-        # Estimate the read books without a page count with the median.
-        monthly = [pages_m + (read_m - known_m) * median
-                   for pages_m, known_m, read_m in window]
-    else:
-        monthly = [pages_m for pages_m, _known, _read in window]
-    pages_per_month = trimmed_mean(monthly)
-    result.update({
-        "status": FORECAST_OK,
-        "pages_per_month": pages_per_month,
-        "pages_per_day": pages_per_month / DAYS_PER_MONTH,
-    })
-    return result
 
 
 # Problem kinds reported by find_date_problems()
@@ -1025,7 +936,7 @@ def collect_report_data(db_api, read_column, last_read_column, target_date,
 
     ``forecast`` is :func:`forecast_backlog`; ``pace`` and ``pace_soft``
     are :func:`required_pace` with its rates for TBR = 0 and for the
-    gentle reduction; ``speed`` is :func:`reading_speed`. With a
+    gentle reduction. With a
     ``target_buy_rate``, ``pace_target``/``pace_target_soft`` and
     ``adherence`` hold the figures at that purchase target. Also holds
     ``rows`` (from :func:`export_snapshots`), ``rates`` (from
@@ -1064,10 +975,6 @@ def collect_report_data(db_api, read_column, last_read_column, target_date,
                              if target_buy_rate is not None else None),
         "adherence": (purchase_adherence(rates, target_buy_rate)
                       if target_buy_rate is not None else None),
-        # every book read counts for the speed, a borrowed one too (the
-        # stock view of loans.py keeps the whole library in ``full``)
-        "speed": reading_speed(getattr(db_api, "full", db_api), read_column,
-                               last_read_column, pages_column, today=today),
         "tbr_pages": tbr_pages(db_api, read_column, pages_column),
         "delay": compute_reading_time(
             db_api, read_column, last_read_column)["statistics"],

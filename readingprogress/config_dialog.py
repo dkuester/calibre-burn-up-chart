@@ -205,8 +205,8 @@ class ConfigWidget(QWidget):
         self.loan_check.setToolTip(_(
             'Books from Kindle Unlimited, Skoobe, Onleihe or a library '
             'count as read, but not as added, in the TBR, the rates, the '
-            'forecast, the reading delay or the age of the TBR. The '
-            'reading speed still counts them. Off by default.'))
+            'forecast, the reading delay or the age of the TBR. '
+            'Off by default.'))
         layout.addRow(self.loan_check)
         self.loan_column_edit = QLineEdit()
         self.loan_column_edit.setText(config['loan_column'])

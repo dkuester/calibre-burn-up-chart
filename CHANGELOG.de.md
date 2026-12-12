@@ -16,6 +16,10 @@
   entfallen, ebenso der Abschnitt zum Jahresrückblick im Bericht. Stattdessen
   gibt es im Bericht den neuen Abschnitt „SuB pro Jahr“: Zugänge, gelesene
   Bücher, Veränderung und SuB am Ende jedes Jahres.
+- **Lesegeschwindigkeit:** Der Abschnitt „Reading speed“ im Bericht und die
+  Zeile in der Kopfzeile des Diagramms Kauf- gegen Leserate entfallen, ebenso
+  die Dauer bei den Seiten im SuB („Jahre bei der Lesegeschwindigkeit“). Die
+  Seiten im SuB und die Einstellung „Seitenzahl-Spalte“ bleiben.
 
 ## [1.12.0] – 2026-12-01
 

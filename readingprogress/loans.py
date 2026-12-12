@@ -7,9 +7,9 @@ so it must leave the stock calculation completely: total, read, books
 added, the rates, the forecast, the reading delay and the age of the TBR.
 Taking it out of ``total`` only would make the TBR (total − read) too
 small. :class:`StockView` therefore hides those books from every
-calculation that reads the library through ``all_book_ids()``; the figures
-that count every book read (the reading speed) use
-:func:`full_library` to get the unfiltered library back.
+calculation that reads the library through ``all_book_ids()``; code that
+needs every book uses :func:`full_library` to get the unfiltered library
+back.
 
 A book counts as borrowed if its yes/no column is Yes **or** its source
 column holds one of the configured values (case, surrounding spaces and
