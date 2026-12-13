@@ -57,8 +57,20 @@ Calibre danach neu starten. Das Plugin wird nicht hot-reloaded.
   PyQt6 (offscreen) und Attrappen für calibres GUI-Module
   (`tests/qt_shims.py`). Es prüft nur, dass nichts eine Ausnahme wirft, nicht
   das Aussehen. Ohne PyQt6 wird die Datei übersprungen; installieren mit
-  `pip install -r requirements-qt.txt`. Läuft in der CI als eigener Job
-  `qt-smoke`. Neue Dialoge bekommen dort einen Test.
+  `pip install -r requirements-qt.txt`. Alle `tests/test_qt_*.py` laufen in
+  der CI als eigener Job `qt-tests` (offscreen, ohne Coverage). Neue Dialoge
+  bekommen in `test_qt_smoke.py` einen Test.
+
+- `tools/update_translations.py` pflegt die deutsche `.po`
+  (`readingprogress/translations/de/LC_MESSAGES/`): extrahiert die Strings
+  aus `_()`/`tr()` mit `xgettext`, meldet nicht übersetzte und verwaiste
+  Einträge (`--prune` entfernt sie, `--build` baut die `.mo` mit
+  `msgfmt -c`). Neue Strings trägt man von Hand einzeilig ein; das Werkzeug
+  bricht nichts um. `description` in `__init__.py` ist ein normaler String
+  und steht in `EXTRA_IDS`. Reines Entwicklerwerkzeug (braucht GNU gettext),
+  nicht im Release-ZIP, nicht im Coverage-Gate, aber getestet
+  (`tests/test_update_translations.py`, prüft auch die eingecheckte `.po`
+  und dass die `.mo` zur `.po` passt).
 
 ## Dateien nicht anfassen
 
