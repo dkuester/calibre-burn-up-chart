@@ -1,4 +1,15 @@
-## [Unreleased]
+## [2.0.0] – 2026-12-13
+
+This release trims the plugin to the TBR. The reading statistics below were
+removed because the plugin [Reading Nook](https://www.mobileread.com/forums/showthread.php?t=376498)
+implements them much better. Reading Progress keeps reading `#gelesen` and
+`#last_read`, so the burn-up chart, the forecast and the data quality check
+work as before. Version 1.12.0 still has the removed features.
+
+### Added
+
+- **Report:** The new section "TBR per year" lists books added, books read,
+  the change and the TBR at the end of each year.
 
 ### Removed
 

@@ -1,4 +1,16 @@
-## [Unreleased]
+## [2.0.0] – 2026-12-13
+
+Diese Version beschränkt das Plugin auf den SuB. Die unten genannten
+Lesestatistiken entfallen, weil das Plugin
+[Reading Nook](https://www.mobileread.com/forums/showthread.php?t=376498)
+sie viel besser umsetzt. Reading Progress liest weiter `#gelesen` und
+`#last_read`, Burn-up-Chart, Prognose und Datenqualität arbeiten wie bisher.
+Version 1.12.0 enthält die entfernten Funktionen noch.
+
+### Hinzugefügt
+
+- **Bericht:** Der neue Abschnitt „SuB pro Jahr“ nennt Zugänge, gelesene
+  Bücher, Veränderung und SuB am Ende jedes Jahres.
 
 ### Entfernt
 
