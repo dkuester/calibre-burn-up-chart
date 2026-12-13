@@ -117,7 +117,15 @@ def test_build_mo_matches_the_po(tmp_path):
     assert "Open" not in cat  # empty msgstr is not compiled
 
 
-def test_main_reports_problems_with_exit_status(tmp_path, capsys, monkeypatch):
+@pytest.fixture
+def gettext_present(monkeypatch):
+    """main() checks for xgettext; the tests below stub extract() anyway."""
+    monkeypatch.setattr(ut.shutil, "which", lambda name: "/usr/bin/" + name)
+
+
+def test_main_reports_problems_with_exit_status(
+    tmp_path, capsys, monkeypatch, gettext_present
+):
     po = _po(tmp_path)
     monkeypatch.setattr(ut, "extract", lambda src: {"Hello", "New"})
     code = ut.main(["--po", str(po), "--src", str(tmp_path)])
@@ -126,7 +134,9 @@ def test_main_reports_problems_with_exit_status(tmp_path, capsys, monkeypatch):
     assert "New" in out and "Gone" in out
 
 
-def test_main_prune_and_build_fix_the_orphans(tmp_path, capsys, monkeypatch):
+def test_main_prune_and_build_fix_the_orphans(
+    tmp_path, capsys, monkeypatch, gettext_present
+):
     po = _po(tmp_path)
     monkeypatch.setattr(ut, "extract", lambda src: {"Hello", 'Quote "x"', "Open"})
     built = []
@@ -138,7 +148,9 @@ def test_main_prune_and_build_fix_the_orphans(tmp_path, capsys, monkeypatch):
     assert built == [(po, po.with_suffix(".mo"))]
 
 
-def test_main_clean_catalog_returns_zero(tmp_path, monkeypatch, capsys):
+def test_main_clean_catalog_returns_zero(
+    tmp_path, monkeypatch, capsys, gettext_present
+):
     po = _po(tmp_path, 'msgid "A"\nmsgstr "B"\n')
     monkeypatch.setattr(ut, "extract", lambda src: {"A"})
     assert ut.main(["--po", str(po), "--src", str(tmp_path)]) == 0
