@@ -23,9 +23,11 @@ from calibre_plugins.readingprogress.chart_dialog import (
     PEN_NOPEN,
     RENDER_ANTIALIASING,
     RENDER_TEXT_ANTIALIASING,
+    KeyboardChart,
     _cursor_pos,
     _global_pos,
     add_export_buttons,
+    add_table_button,
     build_series_colors,
     chrome_for,
     show_paint_error,
@@ -83,7 +85,7 @@ def _faded(color, alpha):
     return faded
 
 
-class TagChartWidget(QWidget):
+class TagChartWidget(KeyboardChart, QWidget):
     """Draws the tags with the most unread books as horizontal bars.
 
     ``data`` is the dict from ``tag_stats.tag_breakdown()``;
@@ -107,9 +109,12 @@ class TagChartWidget(QWidget):
         self._hover = None
         self.setMinimumSize(700, 450)
         self.setMouseTracking(True)
+        self._kb_setup()
         self.setAccessibleName(_("TBR by tag chart"))
         self.setAccessibleDescription(
-            _("Chart. Values appear as tooltips when you point at it with the mouse."))
+            _("Chart. Move through the bars with the arrow keys, press "
+              "Enter to show the books. The values are also available "
+              "as a table."))
 
     # ------------------------------------------------------------------
     # Geometry
@@ -164,6 +169,7 @@ class TagChartWidget(QWidget):
     def paintEvent(self, event):
         try:
             self._do_paint()
+            self._kb_paint()
         except Exception as e:
             show_paint_error(self, e)
 
@@ -317,12 +323,44 @@ class TagChartWidget(QWidget):
         if index is None:
             QToolTip.hideText()
             return
+        QToolTip.showText(_global_pos(event), self._bar_text(index), self)
+
+    def _bar_text(self, index):
         entry = self.top[index]
-        text = _("{tag}\n{unread} unread · {read} read · {share} % unread\n"
+        return _("{tag}\n{unread} unread · {read} read · {share} % unread\n"
                  "Click to show the unread books in calibre").format(
             tag=entry['tag'], unread=entry['unread'], read=entry['read'],
             share=_percent(entry['share'], self.decimal_sep))
-        QToolTip.showText(_global_pos(event), text, self)
+
+    # --- keyboard and table ---------------------------------------------
+    def _kb_count(self):
+        return len(self.top)
+
+    def _kb_text(self, index):
+        return self._bar_text(index)
+
+    def _kb_marker(self, index):
+        plot = self._plot_rect()
+        slot = self._slot(plot)
+        return QRectF(20, plot.top() + index * slot,
+                      plot.right() + COUNT_WIDTH - 20, slot)
+
+    def _kb_select(self, index):
+        self._hover = index
+
+    def _kb_activate(self, index):
+        if self.on_bar_clicked is not None:
+            self.on_bar_clicked(self.top[index]['book_ids'])
+
+    def table_headers(self):
+        return [_("Tag"), _("Unread"), _("Read"), _("Unread share (%)"),
+                _("Above average")]
+
+    def table_rows(self):
+        return [[e['tag'], e['unread'], e['read'],
+                 round(100 * e['share']),
+                 _("Yes") if self._above(e) else _("No")]
+                for e in self.top]
 
     def leaveEvent(self, event):
         if self._hover is not None:
@@ -362,6 +400,7 @@ class TagChartDialog(QDialog):
               "calibre. A book has several tags, so the bars do not add up "
               "to the number of books."), self))
         row.addStretch()
+        add_table_button(row, self.chart)
         add_export_buttons(row, self.chart, 'tbr-by-tag')
         btn = QPushButton(_("&Close"))
         btn.clicked.connect(self.reject)

@@ -21,9 +21,11 @@ from calibre_plugins.readingprogress.chart_dialog import (
     PEN_NOPEN,
     RENDER_ANTIALIASING,
     RENDER_TEXT_ANTIALIASING,
+    KeyboardChart,
     _cursor_pos,
     _global_pos,
     add_export_buttons,
+    add_table_button,
     build_series_colors,
     chrome_for,
     show_paint_error,
@@ -69,7 +71,7 @@ CURSOR_ARROW = Qt.CursorShape.ArrowCursor
 ELIDE_RIGHT  = Qt.TextElideMode.ElideRight
 
 
-class SeriesBacklogWidget(QWidget):
+class SeriesBacklogWidget(KeyboardChart, QWidget):
     """Draws the series with the most unread books as horizontal bars.
 
     ``data`` is the dict from ``series.backlog_by_series()``, ``backlog``
@@ -94,9 +96,12 @@ class SeriesBacklogWidget(QWidget):
         self._hover = None
         self.setMinimumSize(700, 450)
         self.setMouseTracking(True)
+        self._kb_setup()
         self.setAccessibleName(_("TBR by series chart"))
         self.setAccessibleDescription(
-            _("Chart. Values appear as tooltips when you point at it with the mouse."))
+            _("Chart. Move through the bars with the arrow keys, press "
+              "Enter to show the books. The values are also available "
+              "as a table."))
 
     # ------------------------------------------------------------------
     # Geometry
@@ -149,6 +154,7 @@ class SeriesBacklogWidget(QWidget):
     def paintEvent(self, event):
         try:
             self._do_paint()
+            self._kb_paint()
         except Exception as e:
             show_paint_error(self, e)
 
@@ -260,14 +266,47 @@ class SeriesBacklogWidget(QWidget):
         if index is None:
             QToolTip.hideText()
             return
+        QToolTip.showText(_global_pos(event), self._bar_text(index), self)
+
+    def _bar_text(self, index):
         entry = self.top[index]
-        text = _("{series}\n{unread} unread · {read} of {total} read\n"
+        return _("{series}\n{unread} unread · {read} of {total} read\n"
                  "{share} % of the TBR\n"
                  "Click to show the unread books in calibre").format(
             series=entry['series'], unread=entry['unread'],
             read=entry['read'], total=entry['total'],
-            share=percent_text(entry['unread'], self.backlog, self.decimal_sep))
-        QToolTip.showText(_global_pos(event), text, self)
+            share=percent_text(entry['unread'], self.backlog,
+                               self.decimal_sep))
+
+    # --- keyboard and table ---------------------------------------------
+    def _kb_count(self):
+        return len(self.top)
+
+    def _kb_text(self, index):
+        return self._bar_text(index)
+
+    def _kb_marker(self, index):
+        plot = self._plot_rect()
+        slot = self._slot(plot)
+        return QRectF(20, plot.top() + index * slot,
+                      plot.right() + COUNT_WIDTH - 20, slot)
+
+    def _kb_select(self, index):
+        self._hover = index
+
+    def _kb_activate(self, index):
+        if self.on_bar_clicked is not None:
+            self.on_bar_clicked(self.top[index]['book_ids'])
+
+    def table_headers(self):
+        return [_("Series"), _("Unread"), _("Read"), _("Total"),
+                _("Share of the TBR (%)")]
+
+    def table_rows(self):
+        backlog = self.backlog or 1
+        return [[e['series'], e['unread'], e['read'], e['total'],
+                 round(100 * e['unread'] / backlog)]
+                for e in self.top]
 
     def leaveEvent(self, event):
         if self._hover is not None:
@@ -307,6 +346,7 @@ class SeriesBacklogDialog(QDialog):
             _("Click a bar to show the unread books of that series in "
               "calibre."), self))
         row.addStretch()
+        add_table_button(row, self.chart)
         add_export_buttons(row, self.chart, 'tbr-by-series')
         btn = QPushButton(_("&Close"))
         btn.clicked.connect(self.reject)
