@@ -10,6 +10,9 @@ from datetime import date
 
 from calibre.gui2 import choose_save_file, error_dialog
 from calibre_plugins.readingprogress.chart_common import (
+    MARKER_BACKLOG,
+    MARKER_READ,
+    MARKER_TOTAL,
     TIME_RANGES,
     View,
     axis_ticks,
@@ -18,9 +21,11 @@ from calibre_plugins.readingprogress.chart_common import (
     ensure_png_suffix,
     export_filename,
     fit_x_range,
+    font_scale,
     format_number,
     is_dark_background,
     legend_on_left,
+    marker_indexes,
     nice_step,
     pan_view,
     tick_decimals,
@@ -68,6 +73,7 @@ from qt.core import (
     QComboBox,
     QDialog,
     QFont,
+    QFontDatabase,
     QFontMetrics,
     QHBoxLayout,
     QLabel,
@@ -161,6 +167,31 @@ class KeyboardChart:
     ``_kb_setup()`` in ``__init__`` and ``_kb_paint()`` after drawing.
     """
 
+    # --- drawing at the user's text size -----------------------------------
+    # The charts are drawn in their own coordinates (fonts in points,
+    # margins in pixels) on a canvas zoomed by ``ui_scale()``; with a
+    # larger application font everything grows together.
+    def _ui_scale(self):
+        return ui_scale()
+
+    def _lw(self):
+        """Width in the chart's coordinates."""
+        return self.width() / self._ui_scale()
+
+    def _lh(self):
+        """Height in the chart's coordinates."""
+        return self.height() / self._ui_scale()
+
+    def _lrect(self):
+        return QRectF(0, 0, self._lw(), self._lh())
+
+    def _begin_painting(self):
+        """A painter on this widget with the zoom applied."""
+        painter = QPainter(self)
+        scale = self._ui_scale()
+        painter.scale(scale, scale)
+        return painter
+
     def _kb_setup(self):
         self.setFocusPolicy(FOCUS_POLICY)
         self._kb_index = None
@@ -195,7 +226,7 @@ class KeyboardChart:
         self._kb_select(index)
         text = self._kb_text(index)
         self.setAccessibleDescription(text)
-        anchor = self._kb_marker(index).center().toPoint()
+        anchor = (self._kb_marker(index).center() * self._ui_scale()).toPoint()
         QToolTip.showText(self.mapToGlobal(anchor), text, self)
         self.update()
 
@@ -270,10 +301,10 @@ class KeyboardChart:
         """Focus ring around the chart and a frame on the current item."""
         if not (self._kb_ring and self.hasFocus()):
             return
-        painter = QPainter(self)
+        painter = self._begin_painting()
         pen = QPen(self.palette().color(QPalette.ColorRole.Highlight), 3)
         painter.setPen(pen)
-        painter.drawRect(QRectF(self.rect()).adjusted(1.5, 1.5, -1.5, -1.5))
+        painter.drawRect(self._lrect().adjusted(1.5, 1.5, -1.5, -1.5))
         if self._kb_index is not None:
             painter.setPen(QPen(self.chrome['text'], 2, PEN_DASH))
             painter.drawRect(self._kb_marker(self._kb_index)
@@ -342,9 +373,31 @@ def add_table_button(row, widget):
     row.addWidget(btn)
 
 
+def ui_scale():
+    """Zoom of the chart drawing: the application font relative to the
+    system's default font (see ``font_scale``)."""
+    system = QFontDatabase.systemFont(QFontDatabase.SystemFont.GeneralFont)
+    return font_scale(QApplication.font().pointSizeF(),
+                      system.pointSizeF())
+
+
+def scaled_size(width, height):
+    """A window size in the chart's coordinates as pixels, grown with the
+    text size (``ui_scale``) but not beyond the screen."""
+    scale = ui_scale()
+    size = (round(width * scale), round(height * scale))
+    screen = QApplication.primaryScreen()
+    if screen is not None:
+        available = screen.availableGeometry()
+        size = (min(size[0], int(available.width() * 0.95)),
+                min(size[1], int(available.height() * 0.95)))
+    return size
+
+
 def _cursor_pos(event):
-    """Cursor position of a mouse/wheel event as QPointF."""
-    return event.position()
+    """Cursor position of a mouse/wheel event as QPointF, in the chart's
+    own (zoomed, see ``ui_scale``) coordinates."""
+    return event.position() / ui_scale()
 
 
 def _global_pos(event):
@@ -548,10 +601,34 @@ class AxesRenderer:
         painter.restore()
 
 
+def draw_marker(painter, center, shape, color, fill=None, size=5.5):
+    """A small mark of ``shape`` ('circle', 'square', 'diamond') at
+    ``center``, filled with ``fill`` and outlined in ``color``."""
+    painter.save()
+    painter.setPen(QPen(color, 2))
+    painter.setBrush(fill if fill is not None else color)
+    if shape == 'circle':
+        painter.drawEllipse(center, size, size)
+    elif shape == 'square':
+        painter.drawRect(QRectF(center.x() - size, center.y() - size,
+                                2 * size, 2 * size))
+    else:
+        painter.drawPolygon(QPolygonF([
+            QPointF(center.x(), center.y() - size * 1.35),
+            QPointF(center.x() + size * 1.35, center.y()),
+            QPointF(center.x(), center.y() + size * 1.35),
+            QPointF(center.x() - size * 1.35, center.y())]))
+    painter.restore()
+
+
 class SeriesRenderer:
     """Draws data series and target/reference lines."""
 
-    def draw_series(self, painter, scale, rows, index, color, width):
+    def draw_series(self, painter, scale, rows, index, color, width,
+                    marker=None, marker_fill=None):
+        """A line through the monthly values; with ``marker`` (a shape
+        name) also a few marks on it, so the series differs by more than
+        its color. ``marker_fill`` is the chart background."""
         pen = QPen(color, width)
         pen.setCapStyle(CAP_ROUND)
         pen.setJoinStyle(JOIN_ROUND)
@@ -565,6 +642,12 @@ class SeriesRenderer:
 
         for i in range(len(points) - 1):
             painter.drawLine(points[i], points[i + 1])
+
+        if marker is not None:
+            plot = scale.plot
+            for i in marker_indexes([p.x() for p in points], plot.left(),
+                                    plot.right()):
+                draw_marker(painter, points[i], marker, color, marker_fill)
 
     def draw_reference_line(self, painter, scale, start, end, color, style,
                             width):
@@ -740,9 +823,10 @@ class LegendRenderer:
         target_soft_i = round(target_soft)
 
         entries = [
-            (_("Total library"), colors['total'], PEN_SOLID),
-            (_("Read (cumulative)"), colors['read'], PEN_SOLID),
-            (_("Backlog (TBR)"), colors['backlog'], PEN_SOLID),
+            (_("Total library"), colors['total'], PEN_SOLID, MARKER_TOTAL),
+            (_("Read (cumulative)"), colors['read'], PEN_SOLID, MARKER_READ),
+            (_("Backlog (TBR)"), colors['backlog'], PEN_SOLID,
+             MARKER_BACKLOG),
         ]
         reference_entries = [
             (_("Goal: TBR = 0 on {date}").format(date=date_str),
@@ -773,9 +857,10 @@ class LegendRenderer:
         lines) the box goes top left unless it hides more of them there
         than top right; ``left`` is then ignored.
 
-        ``entries`` are ``(text, color, pen_style)``; a ``pen_style`` of
-        ``None`` draws a filled swatch instead of a line, ``PEN_NOPEN``
-        no mark at all.
+        ``entries`` are ``(text, color, pen_style)`` or, for a line with
+        markers, ``(text, color, pen_style, marker_shape)``; a
+        ``pen_style`` of ``None`` draws a filled swatch instead of a
+        line, ``PEN_NOPEN`` no mark at all.
         """
         font = QFont()
         font.setPointSize(10)
@@ -804,7 +889,7 @@ class LegendRenderer:
         painter.drawRoundedRect(
             QRectF(box_x, box_y, box_width, box_height), 5, 5)
 
-        for i, (text, color, style) in enumerate(entries):
+        for i, (text, color, style, *marker) in enumerate(entries):
             row_y = box_y + padding + i * row_height + row_height / 2
             if style is None:
                 painter.setPen(QPen(PEN_NOPEN))
@@ -819,6 +904,10 @@ class LegendRenderer:
                     QPointF(box_x + padding, row_y),
                     QPointF(box_x + padding + line_width, row_y),
                 )
+                if marker:
+                    draw_marker(painter, QPointF(
+                        box_x + padding + line_width / 2, row_y),
+                        marker[0], color, QColor(*chrome['box_bg']))
             painter.setPen(chrome['text'])
             painter.drawText(
                 QRectF(box_x + padding + line_width + 8,
@@ -862,7 +951,7 @@ class ChartWidget(KeyboardChart, QWidget):
         self._series = SeriesRenderer()
         self._legend = LegendRenderer()
         self._annotation = AnnotationRenderer()
-        self.setMinimumSize(700, 450)
+        self.setMinimumSize(*scaled_size(700, 450))
         self.setMouseTracking(True)
         self._kb_setup()
         self.setAccessibleName(_("Burn-up chart"))
@@ -892,15 +981,15 @@ class ChartWidget(KeyboardChart, QWidget):
             show_paint_error(self, e)
 
     def _do_paint(self):
-        painter = QPainter(self)
+        painter = self._begin_painting()
         painter.setRenderHint(RENDER_ANTIALIASING, True)
         painter.setRenderHint(RENDER_TEXT_ANTIALIASING, True)
 
-        painter.fillRect(self.rect(), self.chrome['background'])
+        painter.fillRect(self._lrect(), self.chrome['background'])
 
         if not self.rows or len(self.rows) < 2:
             painter.setPen(self.chrome['text'])
-            painter.drawText(self.rect(), ALIGN_CENTER, _("No data"))
+            painter.drawText(self._lrect(), ALIGN_CENTER, _("No data"))
             painter.end()
             return
 
@@ -955,13 +1044,17 @@ class ChartWidget(KeyboardChart, QWidget):
             color=self.colors['stable'], style=PEN_DOT, width=2,
         )
 
+        background = self.chrome['background']
         self._series.draw_series(painter, scale, self.rows,
-                                 index=1, color=self.colors['total'], width=2)
+                                 index=1, color=self.colors['total'], width=2,
+                                 marker=MARKER_TOTAL, marker_fill=background)
         self._series.draw_series(painter, scale, self.rows,
-                                 index=2, color=self.colors['read'], width=2.5)
+                                 index=2, color=self.colors['read'], width=2.5,
+                                 marker=MARKER_READ, marker_fill=background)
         self._series.draw_series(painter, scale, self.rows,
                                  index=3, color=self.colors['backlog'],
-                                 width=3)
+                                 width=3, marker=MARKER_BACKLOG,
+                                 marker_fill=background)
 
         painter.restore()
 
@@ -1066,8 +1159,8 @@ class ChartWidget(KeyboardChart, QWidget):
         return QRectF(
             MARGIN_LEFT,
             top,
-            max(50, self.width()  - MARGIN_LEFT - MARGIN_RIGHT),
-            max(50, self.height() - top - MARGIN_BOTTOM),
+            max(50, self._lw()  - MARGIN_LEFT - MARGIN_RIGHT),
+            max(50, self._lh() - top - MARGIN_BOTTOM),
         )
 
     def _fit_x_range(self):
@@ -1249,7 +1342,7 @@ class ChartDialog(QDialog):
                  decimal_sep='.', target_buy_rate=None, forecast_hint=None):
         super().__init__(parent)
         self.setWindowTitle(_("Reading progress"))
-        self.resize(1200, 750)
+        self.resize(*scaled_size(1200, 750))
 
         layout = QVBoxLayout(self)
         self.chart = ChartWidget(rows, target_date, reduction_factor,

@@ -39,6 +39,7 @@ from calibre_plugins.readingprogress.chart_dialog import (
     add_time_range_box,
     build_series_colors,
     chrome_for,
+    scaled_size,
     show_paint_error,
 )
 from calibre_plugins.readingprogress.chart_keys import (
@@ -67,7 +68,6 @@ from qt.core import (
     QFontMetrics,
     QHBoxLayout,
     QLabel,
-    QPainter,
     QPen,
     QPointF,
     QPushButton,
@@ -121,7 +121,7 @@ class DelayChartWidget(KeyboardChart, QWidget):
         self._view = None          # None = auto-fit; else a View namedtuple
         self._press_pos = None     # pixel position of the mouse press
         self._pan_view = None      # view captured at the press
-        self.setMinimumSize(700, 450)
+        self.setMinimumSize(*scaled_size(700, 450))
         self.setMouseTracking(True)
         self._kb_setup()
         self.setAccessibleName(_("Reading delay chart"))
@@ -158,8 +158,8 @@ class DelayChartWidget(KeyboardChart, QWidget):
         return QRectF(
             MARGIN_LEFT,
             MARGIN_TOP,
-            max(50, self.width()  - MARGIN_LEFT - MARGIN_RIGHT),
-            max(50, self.height() - MARGIN_TOP  - MARGIN_BOTTOM),
+            max(50, self._lw()  - MARGIN_LEFT - MARGIN_RIGHT),
+            max(50, self._lh() - MARGIN_TOP  - MARGIN_BOTTOM),
         )
 
     def _fit_view(self):
@@ -191,14 +191,14 @@ class DelayChartWidget(KeyboardChart, QWidget):
             show_paint_error(self, e)
 
     def _do_paint(self):
-        painter = QPainter(self)
+        painter = self._begin_painting()
         painter.setRenderHint(RENDER_ANTIALIASING, True)
         painter.setRenderHint(RENDER_TEXT_ANTIALIASING, True)
-        painter.fillRect(self.rect(), self.chrome['background'])
+        painter.fillRect(self._lrect(), self.chrome['background'])
 
         if not self.visible:
             painter.setPen(self.chrome['text'])
-            painter.drawText(self.rect(), ALIGN_CENTER,
+            painter.drawText(self._lrect(), ALIGN_CENTER,
                              _("No data available for this analysis."))
             painter.end()
             return
@@ -471,7 +471,7 @@ class DelayChartDialog(QDialog):
         super().__init__(parent)
         self.on_show = on_show
         self.setWindowTitle(_("Time between purchase and reading"))
-        self.resize(1200, 750)
+        self.resize(*scaled_size(1200, 750))
 
         layout = QVBoxLayout(self)
         self.chart = DelayChartWidget(points, date_format, decimal_sep, self,

@@ -28,6 +28,7 @@ from calibre_plugins.readingprogress.chart_dialog import (
     add_table_button,
     build_series_colors,
     chrome_for,
+    scaled_size,
     show_paint_error,
 )
 from calibre_plugins.readingprogress.chart_logic import (
@@ -43,7 +44,6 @@ from qt.core import (
     QFontMetrics,
     QHBoxLayout,
     QLabel,
-    QPainter,
     QPen,
     QPointF,
     QPushButton,
@@ -98,7 +98,7 @@ class AgeChartWidget(KeyboardChart, QWidget):
         self.color_bar = series['backlog']
         self.color_hover = series['backlog'].lighter(125)
         self._hover = None
-        self.setMinimumSize(700, 450)
+        self.setMinimumSize(*scaled_size(700, 450))
         self.setMouseTracking(True)
         self._kb_setup()
         self.setAccessibleName(_("Age of the TBR chart"))
@@ -114,8 +114,8 @@ class AgeChartWidget(KeyboardChart, QWidget):
         return QRectF(
             MARGIN_LEFT,
             MARGIN_TOP,
-            max(50, self.width()  - MARGIN_LEFT - MARGIN_RIGHT),
-            max(50, self.height() - MARGIN_TOP  - MARGIN_BOTTOM),
+            max(50, self._lw()  - MARGIN_LEFT - MARGIN_RIGHT),
+            max(50, self._lh() - MARGIN_TOP  - MARGIN_BOTTOM),
         )
 
     def _y_axis(self):
@@ -152,14 +152,14 @@ class AgeChartWidget(KeyboardChart, QWidget):
             show_paint_error(self, e)
 
     def _do_paint(self):
-        painter = QPainter(self)
+        painter = self._begin_painting()
         painter.setRenderHint(RENDER_ANTIALIASING, True)
         painter.setRenderHint(RENDER_TEXT_ANTIALIASING, True)
-        painter.fillRect(self.rect(), self.chrome['background'])
+        painter.fillRect(self._lrect(), self.chrome['background'])
 
         if not self.total:
             painter.setPen(self.chrome['text'])
-            painter.drawText(self.rect(), ALIGN_CENTER, _("No data"))
+            painter.drawText(self._lrect(), ALIGN_CENTER, _("No data"))
             painter.end()
             return
 
@@ -338,7 +338,7 @@ class AgeChartDialog(QDialog):
         super().__init__(parent)
         self.on_show = on_show
         self.setWindowTitle(_("Age of the TBR"))
-        self.resize(1200, 750)
+        self.resize(*scaled_size(1200, 750))
 
         layout = QVBoxLayout(self)
         self.chart = AgeChartWidget(buckets, max_years, summary, decimal_sep,

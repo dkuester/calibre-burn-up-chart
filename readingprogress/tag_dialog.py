@@ -30,6 +30,7 @@ from calibre_plugins.readingprogress.chart_dialog import (
     add_table_button,
     build_series_colors,
     chrome_for,
+    scaled_size,
     show_paint_error,
 )
 from calibre_plugins.readingprogress.localization import _
@@ -40,7 +41,6 @@ from qt.core import (
     QFontMetrics,
     QHBoxLayout,
     QLabel,
-    QPainter,
     QPen,
     QPointF,
     QPushButton,
@@ -107,7 +107,7 @@ class TagChartWidget(KeyboardChart, QWidget):
         self.color_hover = series['backlog'].lighter(125)
         self.color_read = _faded(series['read'], READ_ALPHA)
         self._hover = None
-        self.setMinimumSize(700, 450)
+        self.setMinimumSize(*scaled_size(700, 450))
         self.setMouseTracking(True)
         self._kb_setup()
         self.setAccessibleName(_("TBR by tag chart"))
@@ -134,8 +134,8 @@ class TagChartWidget(KeyboardChart, QWidget):
         return QRectF(
             left,
             MARGIN_TOP,
-            max(50, self.width() - left - MARGIN_RIGHT - COUNT_WIDTH),
-            max(50, self.height() - MARGIN_TOP - MARGIN_BOTTOM),
+            max(50, self._lw() - left - MARGIN_RIGHT - COUNT_WIDTH),
+            max(50, self._lh() - MARGIN_TOP - MARGIN_BOTTOM),
         )
 
     def _x_axis(self):
@@ -174,14 +174,14 @@ class TagChartWidget(KeyboardChart, QWidget):
             show_paint_error(self, e)
 
     def _do_paint(self):
-        painter = QPainter(self)
+        painter = self._begin_painting()
         painter.setRenderHint(RENDER_ANTIALIASING, True)
         painter.setRenderHint(RENDER_TEXT_ANTIALIASING, True)
-        painter.fillRect(self.rect(), self.chrome['background'])
+        painter.fillRect(self._lrect(), self.chrome['background'])
 
         if not self.top:
             painter.setPen(self.chrome['text'])
-            painter.drawText(self.rect(), ALIGN_CENTER, _("No data"))
+            painter.drawText(self._lrect(), ALIGN_CENTER, _("No data"))
             painter.end()
             return
 
@@ -194,7 +194,7 @@ class TagChartWidget(KeyboardChart, QWidget):
         painter.end()
 
     def _draw_header(self, painter):
-        width = self.width() - 40
+        width = self._lw() - 40
         font = QFont()
         font.setPointSize(14)
         font.setBold(True)
@@ -387,7 +387,7 @@ class TagChartDialog(QDialog):
         super().__init__(parent)
         self.on_show = on_show
         self.setWindowTitle(_("TBR by tag"))
-        self.resize(1200, 750)
+        self.resize(*scaled_size(1200, 750))
 
         layout = QVBoxLayout(self)
         self.chart = TagChartWidget(data, decimal_sep, self, colors=colors,
