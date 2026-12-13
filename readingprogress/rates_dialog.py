@@ -111,6 +111,9 @@ class RatesChartWidget(QWidget):
         self._legend = LegendRenderer()
         self.setMinimumSize(700, 450)
         self.setMouseTracking(True)
+        self.setAccessibleName(_("Purchase rate and reading rate chart"))
+        self.setAccessibleDescription(
+            _("Chart. Values appear as tooltips when you point at it with the mouse."))
 
     def set_time_range(self, time_range):
         self.time_range = time_range
@@ -350,7 +353,7 @@ class RatesChartDialog(QDialog):
                            on_time_range_changed)
         add_export_buttons(row, self.chart, 'rates')
         row.addStretch()
-        btn = QPushButton(_("Close"))
+        btn = QPushButton(_("&Close"))
         btn.clicked.connect(self.reject)
         row.addWidget(btn)
         layout.addLayout(row)

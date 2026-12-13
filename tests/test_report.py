@@ -158,10 +158,19 @@ def test_html_escapes_and_embeds_images():
     assert text.startswith('<!DOCTYPE html>')
     assert '<title>A &amp; B</title>' in text
     assert '<td>&lt;b&gt;&lt; 1 year</td>' in text
-    assert '<th class="num">&lt;b&gt;Books</th>' in text
+    assert '<th scope="col" class="num">&lt;b&gt;Books</th>' in text
+    assert '<html lang="en">' in text
+    assert '<table aria-labelledby="s0">' in text
+    assert '<th scope="row">' in text
     assert '<p class="note">' in text
     assert 'alt="Chart &lt;1&gt;" src="data:image/png;base64,QUJD"' in text
     assert text.rstrip().endswith('</body></html>')
+
+
+def test_html_language_is_set():
+    text = report.build_report(_data(), report.HTML, _tr, '%d.%m.%Y',
+                               title='T', lang='de-DE')
+    assert '<html lang="de-DE">' in text
 
 
 def test_markdown_ignores_images():

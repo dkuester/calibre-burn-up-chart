@@ -103,7 +103,7 @@ class ForecastReviewDialog(QDialog):
 
         row = QHBoxLayout()
         row.addStretch()
-        close_btn = QPushButton(_("Close"))
+        close_btn = QPushButton(_("&Close"))
         close_btn.clicked.connect(self.accept)
         row.addWidget(close_btn)
         layout.addLayout(row)

@@ -72,7 +72,7 @@ class UsageDialog(QDialog):
         reset_btn.clicked.connect(self._reset)
         row.addWidget(reset_btn)
         row.addStretch()
-        close_btn = QPushButton(_("Close"))
+        close_btn = QPushButton(_("&Close"))
         close_btn.clicked.connect(self.accept)
         row.addWidget(close_btn)
         layout.addLayout(row)

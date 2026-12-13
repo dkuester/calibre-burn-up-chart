@@ -114,6 +114,9 @@ class DelayChartWidget(QWidget):
         self._pan_view = None      # view captured at the press
         self.setMinimumSize(700, 450)
         self.setMouseTracking(True)
+        self.setAccessibleName(_("Reading delay chart"))
+        self.setAccessibleDescription(
+            _("Chart. Values appear as tooltips when you point at it with the mouse."))
         self.set_time_range(time_range)
 
     def set_time_range(self, time_range):
@@ -406,7 +409,7 @@ class DelayChartDialog(QDialog):
         row.addStretch()
         row.addWidget(QLabel(_("Click a point to show the book in calibre."),
                              self))
-        btn = QPushButton(_("Close"))
+        btn = QPushButton(_("&Close"))
         btn.clicked.connect(self.reject)
         row.addWidget(btn)
         layout.addLayout(row)

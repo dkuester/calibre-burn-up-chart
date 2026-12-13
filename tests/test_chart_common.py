@@ -324,3 +324,29 @@ def test_valid_series_colors_without_overrides_uses_the_theme():
     assert cc.valid_series_colors(True, None, _valid_hex) == \
         cc.DARK_DEFAULT_COLORS
     assert cc.valid_series_colors(False, {}, _valid_hex) == cc.DEFAULT_COLORS
+
+
+# --- Accessibility: WCAG 1.4.11 non-text contrast (>= 3:1) -----------------
+
+def test_default_series_colors_have_enough_contrast():
+    for colors, background in ((cc.DEFAULT_COLORS, "#ffffff"),
+                               (cc.DARK_DEFAULT_COLORS, "#2b2b2b")):
+        for key, color in colors.items():
+            assert cc.contrast_ratio(color, background) >= 3.0, key
+
+
+def test_delay_colors_have_enough_contrast():
+    for dark, background in ((False, "#ffffff"), (True, "#2b2b2b")):
+        for key, color in cc.DELAY_COLORS[dark].items():
+            assert cc.contrast_ratio(color, background) >= 3.0, key
+
+
+def test_read_and_backlog_differ_in_lightness():
+    """Not only in hue, so they stay apart for red-green color blindness."""
+    for colors in (cc.DEFAULT_COLORS, cc.DARK_DEFAULT_COLORS):
+        assert cc.contrast_ratio(colors["read"], colors["backlog"]) >= 1.5
+
+
+def test_contrast_ratio_extremes():
+    assert round(cc.contrast_ratio("#000000", "#ffffff")) == 21
+    assert cc.contrast_ratio("#777777", "#777777") == 1.0

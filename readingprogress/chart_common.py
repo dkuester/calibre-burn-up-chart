@@ -13,20 +13,20 @@ from datetime import date, timedelta
 
 # Configurable series colors, light-theme defaults (hex strings).
 DEFAULT_COLORS = {
-    "total":    "#888888",
-    "read":     "#2a9d8f",
-    "backlog":  "#e76f51",
+    "total":    "#757575",
+    "read":     "#0f5f54",
+    "backlog":  "#e4572e",
     "goal":     "#264653",
-    "stable":   "#f4a261",
-    "soft":     "#8ecae6",
+    "stable":   "#c2620a",
+    "soft":     "#3a86a8",
     "forecast": "#8338ec",
 }
 
 # Series colors tuned for a dark theme (higher luminance for contrast).
 DARK_DEFAULT_COLORS = {
     "total":    "#b8b8b8",
-    "read":     "#3fd0b0",
-    "backlog":  "#ff8a75",
+    "read":     "#1a9a82",
+    "backlog":  "#ffb0a0",
     "goal":     "#8fc3d9",
     "stable":   "#ffb066",
     "soft":     "#a5d8f0",
@@ -61,16 +61,34 @@ CHROME = {
 # configurable), per theme.
 DELAY_COLORS = {
     False: {
-        "points": "#2a9d8f",
+        "points": "#0f5f54",
         "median": "#264653",
-        "mean":   "#f4a261",
+        "mean":   "#c2620a",
     },
     True: {
-        "points": "#3fd0b0",
+        "points": "#1a9a82",
         "median": "#8fc3d9",
         "mean":   "#ffb066",
     },
 }
+
+
+def relative_luminance(hex_color):
+    """WCAG relative luminance (0..1) of a ``#rrggbb`` color."""
+    value = hex_color.lstrip("#")
+    channels = []
+    for i in (0, 2, 4):
+        c = int(value[i:i + 2], 16) / 255.0
+        channels.append(c / 12.92 if c <= 0.03928
+                        else ((c + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+
+def contrast_ratio(color_a, color_b):
+    """WCAG contrast ratio (1..21) between two ``#rrggbb`` colors."""
+    high, low = sorted((relative_luminance(color_a),
+                        relative_luminance(color_b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
 
 
 def is_dark_background(rgb):
