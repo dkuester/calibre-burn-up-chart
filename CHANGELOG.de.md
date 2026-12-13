@@ -12,6 +12,12 @@ Version 1.12.0 enthält die entfernten Funktionen noch.
 - **Bericht:** Der neue Abschnitt „SuB pro Jahr“ nennt Zugänge, gelesene
   Bücher, Veränderung und SuB am Ende jedes Jahres.
 
+### Behoben
+
+- **Bericht:** Ein Jahr ohne jedes Ereignis fehlt in „SuB pro Jahr“ nicht mehr
+  (das Folgejahr hätte beide gezeigt). Eine unbrauchbare „Seitenzahl-Spalte“
+  stoppt den Bericht nicht mehr; die Seiten im SuB entfallen dann.
+
 ### Entfernt
 
 - **Lesestatus:** Statusspalte und Fortschrittsspalte entfallen samt ihren

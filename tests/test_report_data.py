@@ -67,3 +67,20 @@ def test_collect_report_data_empty_library(make_db):
     with pytest.raises(ers.NoDataError):
         ers.collect_report_data(make_db({}), '#gelesen', '#last_read',
                                 date(2030, 1, 1), 0.5, today=TODAY)
+
+
+def test_an_unusable_page_count_column_does_not_stop_the_report(make_db):
+    db = _library(make_db)
+
+    def broken(field, ids):
+        raise KeyError(field)
+
+    original = db.all_field_for
+    db.all_field_for = lambda field, ids: (
+        broken(field, ids) if field == '#nopages'
+        else original(field, ids))
+    data = ers.collect_report_data(db, '#gelesen', '#last_read',
+                                   date(2030, 1, 1), 0.5, today=TODAY,
+                                   pages_column='#nopages')
+    assert data['tbr_pages'] is None
+    assert data['total'] == 6

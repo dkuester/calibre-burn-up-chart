@@ -448,7 +448,8 @@ def tbr_by_year(rows):
 
     ``rows`` are the monthly snapshots of ``export_snapshots()``
     ``(date, total, read, backlog)``. The last snapshot of a year is its
-    end (the current year ends today); the first year starts from nothing.
+    end (the current year ends today); a year without any snapshot has
+    no change; the first year starts from nothing.
 
     :return: ``[(year, added, read, change of the TBR, TBR at the end)]``,
         oldest year first.
@@ -456,8 +457,10 @@ def tbr_by_year(rows):
     last = {row[0].year: row for row in rows}
     result = []
     prev_total = prev_read = prev_backlog = 0
-    for year in sorted(last):
-        _day, total, read, backlog = last[year]
+    for year in range(min(last, default=0), max(last, default=-1) + 1):
+        # a year without an event keeps the figures of the year before
+        _day, total, read, backlog = last.get(
+            year, (None, prev_total, prev_read, prev_backlog))
         result.append((year, total - prev_total, read - prev_read,
                        backlog - prev_backlog, backlog))
         prev_total, prev_read, prev_backlog = total, read, backlog
