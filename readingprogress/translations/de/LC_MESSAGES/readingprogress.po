@@ -1124,3 +1124,6 @@ msgstr "Details zeigen…"
 
 msgid "TBR"
 msgstr "SuB"
+
+msgid "Low contrast against the chart background (below 3:1): {names}. These lines may be hard to see."
+msgstr "Geringer Kontrast zum Diagrammhintergrund (unter 3:1): {names}. Diese Linien sind womöglich schlecht zu erkennen."
