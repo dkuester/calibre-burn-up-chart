@@ -33,6 +33,11 @@ from calibre_plugins.readingprogress.chart_keys import (
     ACTIVATE,
     FIRST,
     MOVES,
+    PAN_LEFT,
+    PAN_RIGHT,
+    RESET,
+    ZOOM_IN,
+    ZOOM_OUT,
     key_command,
     move_index,
 )
@@ -214,8 +219,30 @@ class KeyboardChart:
                 self._kb_activate(self._kb_index)
             return True
         handled = self._kb_view_command(command)
+        if handled:
+            self._kb_revalidate()
         self.update()
         return handled
+
+    def _kb_reset(self):
+        """Forget the cursor (the items changed, e.g. a new time range)."""
+        self._kb_index = None
+        self._kb_select(None)
+        QToolTip.hideText()
+
+    def _kb_revalidate(self):
+        """After zoom/pan: keep the cursor on a visible item (the nearest
+        one), or drop it if none is left."""
+        index = self._kb_index
+        if index is None:
+            return
+        count = self._kb_count()
+        valid = [i for i in range(count) if self._kb_valid(i)]
+        if not valid:
+            self._kb_reset()
+            return
+        nearest = min(valid, key=lambda i: abs(i - index))
+        self._kb_goto(nearest)
 
     def keyPressEvent(self, event):
         if self._kb_handle(event):
@@ -801,7 +828,7 @@ class LegendRenderer:
             )
 
 
-class ChartWidget(QWidget):
+class ChartWidget(KeyboardChart, QWidget):
     """Draws the burn-up chart; holds only the orchestration."""
 
     def __init__(self, rows, target_date, reduction_factor, date_format,
@@ -837,6 +864,7 @@ class ChartWidget(QWidget):
         self._annotation = AnnotationRenderer()
         self.setMinimumSize(700, 450)
         self.setMouseTracking(True)
+        self._kb_setup()
         self.setAccessibleName(_("Burn-up chart"))
         self.setAccessibleDescription(self._summary_text())
 
@@ -849,14 +877,17 @@ class ChartWidget(QWidget):
             return _("No data")
         last = self.rows[-1]
         return _("{date}: total {total}, read {read}, backlog {backlog}. "
-                 "Values over time appear as tooltips when you point at "
-                 "the chart with the mouse.").format(
+                 "Move through the months with the arrow keys; plus and "
+                 "minus zoom, Shift with the arrow keys moves the view, 0 "
+                 "resets it. The values are also available as a "
+                 "table.").format(
             date=last[0].strftime(self.date_format),
             total=last[1], read=last[2], backlog=last[3])
 
     def paintEvent(self, event):
         try:
             self._do_paint()
+            self._kb_paint()
         except Exception as e:
             show_paint_error(self, e)
 
@@ -1059,6 +1090,7 @@ class ChartWidget(QWidget):
         """Switches the time range and resets zoom/pan."""
         self.time_range = time_range
         self._view = None
+        self._kb_reset()
         self.update()
 
     def _scale_for(self, plot):
@@ -1146,13 +1178,66 @@ class ChartWidget(QWidget):
             QToolTip.hideText()
             return
 
-        text = _("{date}\nTotal: {total}\nRead: {read} ({read_share})\n"
+        QToolTip.showText(_global_pos(event), self._row_text(best), self)
+
+    def _row_text(self, row):
+        return _("{date}\nTotal: {total}\nRead: {read} ({read_share})\n"
                  "Backlog: {backlog} ({backlog_share})").format(
-            date=best[0].strftime(self.date_format),
-            total=best[1], read=best[2], backlog=best[3],
-            read_share=percent(best[2], best[1], self.decimal_sep),
-            backlog_share=percent(best[3], best[1], self.decimal_sep))
-        QToolTip.showText(_global_pos(event), text, self)
+            date=row[0].strftime(self.date_format),
+            total=row[1], read=row[2], backlog=row[3],
+            read_share=percent(row[2], row[1], self.decimal_sep),
+            backlog_share=percent(row[3], row[1], self.decimal_sep))
+
+    # ------------------------------------------------------------------
+    # Keyboard and table
+    # ------------------------------------------------------------------
+    def _kb_count(self):
+        return len(self.rows) if len(self.rows) >= 2 else 0
+
+    def _kb_valid(self, index):
+        x_min, x_max, _y = self._current_view()
+        return x_min <= self.rows[index][0] <= x_max
+
+    def _kb_text(self, index):
+        return self._row_text(self.rows[index])
+
+    def _kb_marker(self, index):
+        plot = self._plot_rect()
+        x = self._scale_for(plot).date_to_x(self.rows[index][0])
+        return QRectF(x - 6, plot.top(), 12, plot.height())
+
+    def _kb_view_command(self, command):
+        if command == ZOOM_IN or command == ZOOM_OUT:
+            plot = self._plot_rect()
+            if self._kb_index is None:
+                x = plot.center().x()
+            else:
+                x = self._kb_marker(self._kb_index).center().x()
+            self._zoom_at(QPointF(x, plot.center().y()),
+                          ZOOM_IN_FACTOR if command == ZOOM_IN
+                          else ZOOM_OUT_FACTOR)
+        elif command == RESET:
+            self._view = None
+        elif command == PAN_LEFT or command == PAN_RIGHT:
+            x_min, x_max, y_max = self._current_view()
+            step = max(1, (x_max - x_min).days // 10)
+            self._view = pan_view(
+                x_min, x_max, y_max, *self._fit_x_range(),
+                -step if command == PAN_LEFT else step)
+        else:
+            return False
+        return True
+
+    def table_headers(self):
+        return [_("Date"), _("Total"), _("Read"), _("Backlog"),
+                _("Read share (%)"), _("Backlog share (%)")]
+
+    def table_rows(self):
+        return [[(row[0].strftime(self.date_format), row[0].toordinal()),
+                 row[1], row[2], row[3],
+                 round(100 * row[2] / row[1]) if row[1] else 0,
+                 round(100 * row[3] / row[1]) if row[1] else 0]
+                for row in self.rows]
 
 
 class ChartDialog(QDialog):
@@ -1183,6 +1268,7 @@ class ChartDialog(QDialog):
         info_btn = QPushButton(_("How is this c&alculated?"))
         info_btn.clicked.connect(self._show_help)
         row.addWidget(info_btn)
+        add_table_button(row, self.chart)
         add_export_buttons(row, self.chart, 'burn-up')
         row.addStretch()
         btn = QPushButton(_("&Close"))

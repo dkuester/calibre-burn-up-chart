@@ -1053,12 +1053,6 @@ msgstr "Diagramm: SuB nach Reihen"
 msgid "Reading delay chart"
 msgstr "Diagramm: Lesedauer nach dem Kauf"
 
-msgid "Chart. Values appear as tooltips when you point at it with the mouse."
-msgstr "Diagramm. Die Werte erscheinen als Tooltip, wenn man mit der Maus darauf zeigt."
-
-msgid "{date}: total {total}, read {read}, backlog {backlog}. Values over time appear as tooltips when you point at the chart with the mouse."
-msgstr "{date}: Gesamt {total}, gelesen {read}, SuB {backlog}. Die Werte im Zeitverlauf erscheinen als Tooltip, wenn man mit der Maus auf das Diagramm zeigt."
-
 msgid "&Data as table"
 msgstr "&Daten als Tabelle"
 
@@ -1088,3 +1082,24 @@ msgstr "Gesamt"
 
 msgid "Unread share (%)"
 msgstr "Anteil ungelesen (%)"
+
+msgid "Backlog"
+msgstr "SuB"
+
+msgid "Backlog share (%)"
+msgstr "Anteil SuB (%)"
+
+msgid "Read share (%)"
+msgstr "Anteil gelesen (%)"
+
+msgid "Outlier"
+msgstr "Ausreißer"
+
+msgid "Chart. Move through the months with the arrow keys. The values are also available as a table."
+msgstr "Diagramm. Mit den Pfeiltasten durch die Monate gehen. Die Werte gibt es auch als Tabelle."
+
+msgid "Chart. Move through the books with the arrow keys, press Enter to show the book. Plus and minus zoom, Shift with the arrow keys moves the view, 0 resets it. The values are also available as a table."
+msgstr "Diagramm. Mit den Pfeiltasten durch die Bücher gehen, mit der Eingabetaste das Buch anzeigen. Plus und Minus zoomen, Umschalt mit den Pfeiltasten verschiebt die Ansicht, 0 setzt sie zurück. Die Werte gibt es auch als Tabelle."
+
+msgid "{date}: total {total}, read {read}, backlog {backlog}. Move through the months with the arrow keys; plus and minus zoom, Shift with the arrow keys moves the view, 0 resets it. The values are also available as a table."
+msgstr "{date}: Gesamt {total}, gelesen {read}, SuB {backlog}. Mit den Pfeiltasten durch die Monate gehen; Plus und Minus zoomen, Umschalt mit den Pfeiltasten verschiebt die Ansicht, 0 setzt sie zurück. Die Werte gibt es auch als Tabelle."

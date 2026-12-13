@@ -50,8 +50,9 @@ Calibre danach neu starten. Das Plugin wird nicht hot-reloaded.
   Fehler in Qt-Callbacks sammelt `qt_support.ERRORS`, weil PyQt6 sonst den
   Prozess abbricht.
 
-- `tests/test_qt_keyboard.py` bedient die Balkendiagramme mit simulierten
-  Tasten (Pfeile, Pos1/Ende, Enter) und prüft die Tabellenansicht. Die
+- `tests/test_qt_keyboard.py` bedient alle sechs Diagramme mit simulierten
+  Tasten (Pfeile, Pos1/Ende, Enter, Zoom, Verschieben) und prüft die
+  Tabellenansicht. Die
   Tastenregeln selbst stehen Qt-frei in `chart_keys.py` (Tests:
   `test_chart_keys.py`).
 
