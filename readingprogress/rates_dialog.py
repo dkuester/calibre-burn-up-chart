@@ -27,11 +27,13 @@ from calibre_plugins.readingprogress.chart_dialog import (
     RENDER_TEXT_ANTIALIASING,
     TOOLTIP_RADIUS,
     AxesRenderer,
+    KeyboardChart,
     LegendRenderer,
     SeriesRenderer,
     _cursor_pos,
     _global_pos,
     add_export_buttons,
+    add_table_button,
     add_time_range_box,
     build_series_colors,
     chrome_for,
@@ -80,7 +82,7 @@ SUMMARY_MONTHS = 12
 Y_HEADROOM = 1.25
 
 
-class RatesChartWidget(QWidget):
+class RatesChartWidget(KeyboardChart, QWidget):
     """Draws books added vs. books read per month.
 
     ``rates`` is the list from ``compute_rates()``:
@@ -111,12 +113,15 @@ class RatesChartWidget(QWidget):
         self._legend = LegendRenderer()
         self.setMinimumSize(700, 450)
         self.setMouseTracking(True)
+        self._kb_setup()
         self.setAccessibleName(_("Purchase rate and reading rate chart"))
         self.setAccessibleDescription(
-            _("Chart. Values appear as tooltips when you point at it with the mouse."))
+            _("Chart. Move through the months with the arrow keys. The "
+              "values are also available as a table."))
 
     def set_time_range(self, time_range):
         self.time_range = time_range
+        self._kb_reset()
         self.update()
 
     # ------------------------------------------------------------------
@@ -125,6 +130,7 @@ class RatesChartWidget(QWidget):
     def paintEvent(self, event):
         try:
             self._do_paint()
+            self._kb_paint()
         except Exception as e:
             show_paint_error(self, e)
 
@@ -322,14 +328,51 @@ class RatesChartWidget(QWidget):
             QToolTip.hideText()
             return
 
+        QToolTip.showText(_global_pos(event), self._month_text(best), self)
+
+    def _month_text(self, row):
         text = _("{month}\nAdded: {added} (average {added_avg})\n"
                  "Read: {read} (average {read_avg})").format(
-            month=best[0].strftime('%m/%Y'),
-            added=best[1], added_avg=self._number(best[3]),
-            read=best[2], read_avg=self._number(best[4]))
-        if best[0] in self.outlier_days:
+            month=row[0].strftime('%m/%Y'),
+            added=row[1], added_avg=self._number(row[3]),
+            read=row[2], read_avg=self._number(row[4]))
+        if row[0] in self.outlier_days:
             text += "\n" + _("Outlier: far above the usual month")
-        QToolTip.showText(_global_pos(event), text, self)
+        return text
+
+    # ------------------------------------------------------------------
+    # Keyboard and table
+    # ------------------------------------------------------------------
+    def _kb_count(self):
+        if len(self.rates) < 2 or self._scale(self._plot_rect()) is None:
+            return 0
+        return len(self.rates)
+
+    def _kb_valid(self, index):
+        x_min, x_max = self._x_range()
+        return x_min <= self.rates[index][0] <= x_max
+
+    def _kb_text(self, index):
+        return self._month_text(self.rates[index])
+
+    def _kb_marker(self, index):
+        plot = self._plot_rect()
+        scale = self._scale(plot)[0]
+        x = scale.date_to_x(self.rates[index][0])
+        return QRectF(x - 6, plot.top(), 12, plot.height())
+
+    def table_headers(self):
+        return [_("Month"), _("Added"), _("Read"),
+                _("Added (12-month average)"), _("Read (12-month average)"),
+                _("Outlier")]
+
+    def table_rows(self):
+        return [[(row[0].strftime('%m/%Y'), row[0].toordinal()),
+                 row[1], row[2],
+                 (self._number(row[3]), row[3]),
+                 (self._number(row[4]), row[4]),
+                 _("Yes") if row[0] in self.outlier_days else _("No")]
+                for row in self.rates]
 
 
 class RatesChartDialog(QDialog):
@@ -351,6 +394,7 @@ class RatesChartDialog(QDialog):
         row = QHBoxLayout()
         add_time_range_box(self, row, self.chart, time_range,
                            on_time_range_changed)
+        add_table_button(row, self.chart)
         add_export_buttons(row, self.chart, 'rates')
         row.addStretch()
         btn = QPushButton(_("&Close"))

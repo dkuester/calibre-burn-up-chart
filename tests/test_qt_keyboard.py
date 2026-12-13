@@ -211,3 +211,153 @@ def test_table_cells_sort_by_their_number(qt):
     assert [table.item(r, 0).text() for r in range(2)] == ["a", "b"]
     table.sortItems(1, Qt.SortOrder.DescendingOrder)
     assert [table.item(r, 0).text() for r in range(2)] == ["b", "a"]
+
+
+# --- time series: burn-up, rates and the delay scatter plot ---------------
+
+TIME_CHARTS = [
+    pytest.param(dialogs.burn_up, "Total:", id="burn-up"),
+    pytest.param(dialogs.rates, "Added:", id="rates"),
+    pytest.param(dialogs.delay, "days until read", id="delay"),
+]
+
+
+@pytest.mark.parametrize("build, needle", TIME_CHARTS)
+def test_time_chart_cursor_moves_and_shows_the_item(qt, shown, build,
+                                                    needle):
+    dialog = _open(build(qt))
+    chart = dialog.chart
+    del shown[:]
+    _focus(chart)
+    first = _last(shown)
+    assert needle in first
+    assert chart.accessibleDescription() == first
+    _key(chart, Qt.Key.Key_Right)
+    assert _last(shown) != first
+    _key(chart, Qt.Key.Key_Left)
+    assert _last(shown) == first
+    _key(chart, Qt.Key.Key_End)
+    last = _last(shown)
+    assert last != first
+    _key(chart, Qt.Key.Key_Right)
+    assert _last(shown) == last
+    _key(chart, Qt.Key.Key_PageUp)
+    assert _last(shown) != last
+    _key(chart, Qt.Key.Key_Home)
+    assert _last(shown) == first
+    _key(chart, Qt.Key.Key_PageDown)
+    assert _last(shown) != first
+    assert qt_support.ERRORS == []
+    dialog.close()
+
+
+@pytest.mark.parametrize("build, needle", TIME_CHARTS)
+def test_time_chart_frames_the_current_item(qt, shown, build, needle):
+    dialog = _open(build(qt))
+    chart = dialog.chart
+    plain = chart.grab().toImage()
+    _focus(chart)
+    framed = chart.grab().toImage()
+    assert framed != plain
+    _key(chart, Qt.Key.Key_End)
+    assert chart.grab().toImage() != framed
+    assert qt_support.ERRORS == []
+    dialog.close()
+
+
+@pytest.mark.parametrize("build, needle", TIME_CHARTS)
+def test_time_chart_table_has_a_row_per_item(qt, shown, build, needle):
+    dialog = _open(build(qt))
+    chart = dialog.chart
+    headers, rows = chart.table_headers(), chart.table_rows()
+    assert rows and all(len(r) == len(headers) for r in rows)
+    module = qt.load("chart_dialog")
+    shown_table = module.ChartTableDialog(chart.accessibleName(), headers,
+                                          rows)
+    assert shown_table.table.rowCount() == len(rows)
+    assert [b for b in dialog.findChildren(QPushButton)
+            if b.text().replace("&", "") == "Data as table"]
+    dialog.close()
+
+
+@pytest.mark.parametrize("build", [dialogs.burn_up, dialogs.rates,
+                                   dialogs.delay],
+                         ids=["burn-up", "rates", "delay"])
+def test_a_new_time_range_drops_the_cursor(qt, shown, build):
+    dialog = _open(build(qt))
+    chart = dialog.chart
+    _focus(chart)
+    assert chart._kb_index is not None
+    chart.set_time_range("2y")
+    assert chart._kb_index is None
+    _key(chart, Qt.Key.Key_Right)           # and the chart still works
+    assert qt_support.ERRORS == []
+    dialog.close()
+
+
+@pytest.mark.parametrize("build", [dialogs.burn_up, dialogs.delay],
+                         ids=["burn-up", "delay"])
+def test_zoom_pan_and_reset_by_keyboard(qt, shown, build):
+    dialog = _open(build(qt))
+    chart = dialog.chart
+    _focus(chart)
+    assert chart._view is None
+    for _step in range(4):
+        _key(chart, Qt.Key.Key_Plus)
+    zoomed = chart._view
+    assert zoomed is not None
+    assert (zoomed.x_max - zoomed.x_min) < (
+        chart._fit_x_range()[1] - chart._fit_x_range()[0]
+        if build is dialogs.burn_up
+        else chart._fit_view().x_max - chart._fit_view().x_min)
+    assert chart._kb_valid(chart._kb_index)     # the cursor stays in view
+
+    _key(chart, Qt.Key.Key_Right, Qt.KeyboardModifier.ShiftModifier)
+    panned = chart._view
+    assert panned.x_min > zoomed.x_min
+    _key(chart, Qt.Key.Key_Left, Qt.KeyboardModifier.ShiftModifier)
+    assert chart._view.x_min == zoomed.x_min
+    assert chart._kb_valid(chart._kb_index)
+
+    _key(chart, Qt.Key.Key_Minus)
+    assert (chart._view is None
+            or chart._view.x_max - chart._view.x_min
+            > zoomed.x_max - zoomed.x_min)
+    _key(chart, Qt.Key.Key_0)
+    assert chart._view is None
+    assert qt_support.ERRORS == []
+    dialog.close()
+
+
+def test_burn_up_zoom_without_a_cursor_zooms_to_the_middle(qt, shown):
+    dialog = _open(dialogs.burn_up(qt))
+    chart = dialog.chart
+    _focus(chart, MOUSE)
+    assert chart._kb_index is None
+    _key(chart, Qt.Key.Key_Equal)
+    assert chart._view is not None
+    dialog.close()
+
+
+def test_rates_chart_ignores_zoom_keys(qt, shown):
+    dialog = _open(dialogs.rates(qt))
+    chart = dialog.chart
+    _focus(chart)
+    before = _last(shown)
+    _key(chart, Qt.Key.Key_Plus)
+    _key(chart, Qt.Key.Key_Left, Qt.KeyboardModifier.ShiftModifier)
+    assert _last(shown) == before
+    assert qt_support.ERRORS == []
+    dialog.close()
+
+
+def test_delay_enter_shows_the_book(qt, shown):
+    clicked = []
+    dialog = _open(dialogs.delay(qt, on_show=clicked.append))
+    chart = dialog.chart
+    _focus(chart)
+    text = _last(shown)
+    _key(chart, Qt.Key.Key_Return)
+    assert len(clicked) == 1 and len(clicked[0]) == 1
+    assert f"Book {clicked[0][0]}" in text
+    assert not dialog.isVisible()

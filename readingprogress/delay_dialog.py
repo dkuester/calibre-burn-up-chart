@@ -31,13 +31,22 @@ from calibre_plugins.readingprogress.chart_dialog import (
     ZOOM_IN_FACTOR,
     ZOOM_OUT_FACTOR,
     AxesRenderer,
+    KeyboardChart,
     _cursor_pos,
     _global_pos,
     add_export_buttons,
+    add_table_button,
     add_time_range_box,
     build_series_colors,
     chrome_for,
     show_paint_error,
+)
+from calibre_plugins.readingprogress.chart_keys import (
+    PAN_LEFT,
+    PAN_RIGHT,
+    RESET,
+    ZOOM_IN,
+    ZOOM_OUT,
 )
 from calibre_plugins.readingprogress.chart_logic import (
     PlotScale,
@@ -83,7 +92,7 @@ CLICK_SLOP = 4.0
 POINT_RADIUS = 3.5
 
 
-class DelayChartWidget(QWidget):
+class DelayChartWidget(KeyboardChart, QWidget):
     """Scatter plot with median and mean lines.
 
     ``points`` are ``(read_date, days, book_id)`` tuples; ``books`` maps
@@ -114,9 +123,13 @@ class DelayChartWidget(QWidget):
         self._pan_view = None      # view captured at the press
         self.setMinimumSize(700, 450)
         self.setMouseTracking(True)
+        self._kb_setup()
         self.setAccessibleName(_("Reading delay chart"))
         self.setAccessibleDescription(
-            _("Chart. Values appear as tooltips when you point at it with the mouse."))
+            _("Chart. Move through the books with the arrow keys, press "
+              "Enter to show the book. Plus and minus zoom, Shift with "
+              "the arrow keys moves the view, 0 resets it. The values "
+              "are also available as a table."))
         self.set_time_range(time_range)
 
     def set_time_range(self, time_range):
@@ -124,6 +137,7 @@ class DelayChartWidget(QWidget):
         zoom/pan."""
         self.time_range = time_range
         self._view = None
+        self._kb_reset()
         self.visible = []
         self.statistics = None
         if self.points:
@@ -134,6 +148,7 @@ class DelayChartWidget(QWidget):
             self.statistics = delay_statistics(self.visible)
         if self.statistics is not None:
             self.y_unit, self.y_factor = delay_unit(self.statistics['max'])
+        self._ordered = sorted(self.visible)
         self.update()
 
     # ------------------------------------------------------------------
@@ -171,6 +186,7 @@ class DelayChartWidget(QWidget):
     def paintEvent(self, event):
         try:
             self._do_paint()
+            self._kb_paint()
         except Exception as e:
             show_paint_error(self, e)
 
@@ -344,12 +360,74 @@ class DelayChartWidget(QWidget):
         if point is None:
             QToolTip.hideText()
             return
+        QToolTip.showText(_global_pos(event), self._point_text(point), self)
+
+    def _point_text(self, point):
         title, authors = self.books.get(point[2], ('', ''))
-        text = _("{title}\n{authors}\nRead on {date} · {days} days until "
+        return _("{title}\n{authors}\nRead on {date} · {days} days until "
                  "read\nClick to show it in calibre").format(
             title=title, authors=authors,
             date=point[0].strftime(self.date_format), days=point[1])
-        QToolTip.showText(_global_pos(event), text, self)
+
+    # ------------------------------------------------------------------
+    # Keyboard and table
+    # ------------------------------------------------------------------
+    def _kb_count(self):
+        return len(self._ordered) if self.statistics is not None else 0
+
+    def _kb_valid(self, index):
+        x_min, x_max, _y = self._current_view()
+        return x_min <= self._ordered[index][0] <= x_max
+
+    def _kb_text(self, index):
+        return self._point_text(self._ordered[index])
+
+    def _kb_marker(self, index):
+        plot = self._plot_rect()
+        pos = self._point_pos(self._scale(plot), self._ordered[index])
+        return QRectF(pos.x() - 7, pos.y() - 7, 14, 14)
+
+    def _kb_activate(self, index):
+        if self.on_point_clicked is not None:
+            self.on_point_clicked(self._ordered[index][2])
+
+    def _kb_view_command(self, command):
+        if self.statistics is None:
+            return False
+        x_min, x_max, y_max = self._current_view()
+        fit = self._fit_view()
+        if command == ZOOM_IN or command == ZOOM_OUT:
+            plot = self._plot_rect()
+            if self._kb_index is None:
+                x = plot.center().x()
+            else:
+                x = self._kb_marker(self._kb_index).center().x()
+            self._view = zoom_view(
+                x_min, x_max, y_max, fit.x_min, fit.x_max, fit.y_max,
+                cursor_fraction(x, plot.left(), plot.width()),
+                ZOOM_IN_FACTOR if command == ZOOM_IN else ZOOM_OUT_FACTOR)
+        elif command == RESET:
+            self._view = None
+        elif command == PAN_LEFT or command == PAN_RIGHT:
+            step = max(1, (x_max - x_min).days // 10)
+            self._view = pan_view(x_min, x_max, y_max, fit.x_min, fit.x_max,
+                                  -step if command == PAN_LEFT else step)
+        else:
+            return False
+        return True
+
+    def table_headers(self):
+        return [_("Title"), _("Authors"), _("Read on"),
+                _("Days until read")]
+
+    def table_rows(self):
+        rows = []
+        for date_, days, book_id in self._ordered:
+            title, authors = self.books.get(book_id, ('', ''))
+            rows.append([title, authors,
+                         (date_.strftime(self.date_format),
+                          date_.toordinal()), days])
+        return rows
 
     def mouseReleaseEvent(self, event):
         if event.button() != LEFT_BUTTON or self._press_pos is None:
@@ -405,6 +483,7 @@ class DelayChartDialog(QDialog):
         row = QHBoxLayout()
         add_time_range_box(self, row, self.chart, time_range,
                            on_time_range_changed)
+        add_table_button(row, self.chart)
         add_export_buttons(row, self.chart, 'delay')
         row.addStretch()
         row.addWidget(QLabel(_("Click a point to show the book in calibre."),
