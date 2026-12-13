@@ -73,6 +73,25 @@ DELAY_COLORS = {
 }
 
 
+# WCAG 1.4.11: lines and other graphics need this contrast to the background.
+MIN_GRAPHIC_CONTRAST = 3.0
+
+
+def low_contrast_keys(colors, background, minimum=MIN_GRAPHIC_CONTRAST):
+    """Keys of ``colors`` (key -> ``#rrggbb``) whose contrast to
+    ``background`` is below ``minimum``, in the order of ``colors``.
+    Values that are not a valid color are skipped."""
+    low = []
+    for key, color in colors.items():
+        try:
+            ratio = contrast_ratio(color, background)
+        except ValueError:
+            continue
+        if ratio < minimum:
+            low.append(key)
+    return low
+
+
 def relative_luminance(hex_color):
     """WCAG relative luminance (0..1) of a ``#rrggbb`` color."""
     value = hex_color.lstrip("#")

@@ -487,3 +487,49 @@ def test_an_unchecked_purchase_target_is_stored_as_off(settings):
     widget.target_buy_check.setChecked(False)
     widget.save_settings()
     assert action.env.config["target_buy_rate"] is None
+
+
+# --- settings: help text and color contrast (WCAG 1.3.1, 1.4.11) -------------
+
+HELPED_FIELDS = ["count_usage_check", "genre_column_edit", "loan_check",
+                 "loan_column_edit", "loan_source_edit", "loan_values_edit",
+                 "loan_aliases_edit"]
+
+
+@pytest.mark.parametrize("name", HELPED_FIELDS)
+def test_a_field_help_is_not_only_a_tooltip(settings, name):
+    from PyQt6.QtWidgets import QLabel
+
+    widget, _action, _gui, _shown = settings
+    field = getattr(widget, name)
+    text = field.toolTip()
+    assert text
+    assert field.accessibleDescription() == text
+    labels = [label for label in widget.findChildren(QLabel)
+              if label.text() == text]
+    assert len(labels) == 1
+    assert labels[0].wordWrap() is True
+
+
+def test_usual_colors_give_no_contrast_warning(settings):
+    widget, _action, _gui, _shown = settings
+    assert widget.color_warning.isHidden() is True
+
+
+def test_a_color_that_is_hard_to_see_is_warned_about(settings, monkeypatch):
+    from PyQt6.QtGui import QPalette
+
+    widget, _action, _gui, _shown = settings
+    background = widget.palette().color(QPalette.ColorRole.Window)
+    monkeypatch.setattr(QColorDialog, "getColor",
+                        staticmethod(lambda current, parent: background))
+    widget._pick_color("read")
+    assert widget.color_warning.isHidden() is False
+    text = widget.color_warning.text()
+    assert "Low contrast" in text and "Read (cumulative) color" in text
+    assert "Total library color" not in text
+    widget.save_settings()                  # a warning, not a block
+    assert settings[1].env.config["color_read"] == background.name()
+
+    widget._reset_colors()
+    assert widget.color_warning.isHidden() is True

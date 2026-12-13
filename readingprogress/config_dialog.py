@@ -11,6 +11,7 @@ from calibre_plugins.readingprogress.chart_common import (
     DARK_DEFAULT_COLORS,
     DEFAULT_COLORS,
     is_dark_background,
+    low_contrast_keys,
 )
 from calibre_plugins.readingprogress.config_helpers import (
     DAYS_IN_TBR_LABEL,
@@ -106,14 +107,15 @@ class ConfigWidget(QWidget):
         self.count_usage_check = QCheckBox(_(
             'Count which features I use (stays on this computer)'))
         self.count_usage_check.setChecked(bool(config['count_usage']))
-        self.count_usage_check.setToolTip(_(
+        usage_help = _(
             'Off by default. When on, the plugin counts how often each of '
             'its features is opened, per month for the last 12 months, and '
             'keeps only those numbers on this computer: no titles, no '
             'library data, nothing is sent anywhere. "Show usage…" shows '
             'all of it and can copy or delete it. Turning this off stops '
-            'the counting; the numbers stay until you delete them there.'))
+            'the counting; the numbers stay until you delete them there.')
         layout.addRow(self.count_usage_check)
+        self._describe(layout, self.count_usage_check, usage_help)
         self.usage_btn = QPushButton(_('Show usage…'))
         self.usage_btn.clicked.connect(self._show_usage)
         layout.addRow(self.usage_btn)
@@ -144,6 +146,12 @@ class ConfigWidget(QWidget):
         reset_btn = QPushButton(_('Reset colors to theme defaults'))
         reset_btn.clicked.connect(self._reset_colors)
         layout.addRow(reset_btn)
+        self._color_names = {key: text.rstrip(':')
+                             for key, text in color_labels.items()}
+        self.color_warning = QLabel()
+        self.color_warning.setWordWrap(True)
+        layout.addRow(self.color_warning)
+        self._refresh_color_warning()
 
         # --- Custom columns ---
         self.read_column_edit = QLineEdit()
@@ -184,11 +192,12 @@ class ConfigWidget(QWidget):
         self.genre_column_edit = QLineEdit()
         self.genre_column_edit.setText(config['genre_column'])
         self.genre_column_edit.setPlaceholderText(DEFAULT_GENRE_COLUMN)
-        self.genre_column_edit.setToolTip(_(
+        tag_help = _(
             'The field "TBR by tag" groups the books by: "tags" is '
             'calibre\'s own tags; a custom column of tags (with leading #, '
-            'e.g. a genre column) can be used instead.'))
+            'e.g. a genre column) can be used instead.')
         layout.addRow(_('Tag column:'), self.genre_column_edit)
+        self._describe(layout, self.genre_column_edit, tag_help)
 
         # --- "Days in TBR" composite column ---
         self.tbr_column_btn = QPushButton(_('Create column "Days in TBR"'))
@@ -203,20 +212,22 @@ class ConfigWidget(QWidget):
         self.loan_check = QCheckBox(
             _('Count subscription/loan books as read only'))
         self.loan_check.setChecked(bool(config['loan_enabled']))
-        self.loan_check.setToolTip(_(
+        loan_help = _(
             'Books from Kindle Unlimited, Skoobe, Onleihe or a library '
             'count as read, but not as added, in the TBR, the rates, the '
             'forecast, the reading delay or the age of the TBR. '
-            'Off by default.'))
+            'Off by default.')
         layout.addRow(self.loan_check)
+        self._describe(layout, self.loan_check, loan_help)
         self.loan_column_edit = QLineEdit()
         self.loan_column_edit.setText(config['loan_column'])
         self.loan_column_edit.setPlaceholderText(DEFAULT_LOAN_COLUMN)
-        self.loan_column_edit.setToolTip(_(
+        loan_column_help = _(
             'A Yes/No column; a book with Yes counts as borrowed. The '
-            'data quality check can mark likely placeholders for you.'))
+            'data quality check can mark likely placeholders for you.')
         layout.addRow(_('Subscription/loan column (Yes/No):'),
                       self.loan_column_edit)
+        self._describe(layout, self.loan_column_edit, loan_column_help)
         self.loan_column_btn = QPushButton(
             _('Create column "Subscription/loan"'))
         self.loan_column_btn.clicked.connect(self._create_loan_column)
@@ -228,26 +239,29 @@ class ConfigWidget(QWidget):
         self.loan_source_edit = QLineEdit()
         self.loan_source_edit.setText(config['loan_source_column'])
         self.loan_source_edit.setPlaceholderText('#quelle')
-        self.loan_source_edit.setToolTip(_(
+        source_help = _(
             'Optional: a column that says where a book came from (e.g. '
             '#quelle). Books whose value is one of the values below count '
-            'as borrowed too. Leave it empty if you do not keep one.'))
+            'as borrowed too. Leave it empty if you do not keep one.')
         layout.addRow(_('Source column (optional):'), self.loan_source_edit)
+        self._describe(layout, self.loan_source_edit, source_help)
         self.loan_values_edit = QLineEdit()
         self.loan_values_edit.setText(config['loan_values'])
         self.loan_values_edit.setPlaceholderText(DEFAULT_LOAN_VALUES)
-        self.loan_values_edit.setToolTip(_(
+        values_help = _(
             'Source values that mean "borrowed", separated by commas. '
-            'Upper/lower case and spaces at the edges do not matter.'))
+            'Upper/lower case and spaces at the edges do not matter.')
         layout.addRow(_('Borrowed source values:'), self.loan_values_edit)
+        self._describe(layout, self.loan_values_edit, values_help)
         self.loan_aliases_edit = QLineEdit()
         self.loan_aliases_edit.setText(config['loan_aliases'])
         self.loan_aliases_edit.setPlaceholderText(
             'KU = Kindle Unlimited; Kindle Unl. = Kindle Unlimited')
-        self.loan_aliases_edit.setToolTip(_(
+        aliases_help = _(
             'Other spellings of a value above, as "spelling = value", '
-            'separated by semicolons.'))
+            'separated by semicolons.')
         layout.addRow(_('Source aliases:'), self.loan_aliases_edit)
+        self._describe(layout, self.loan_aliases_edit, aliases_help)
 
         # --- Merged series names ---
         self.series_merge_edit = QPlainTextEdit()
@@ -366,6 +380,18 @@ class ConfigWidget(QWidget):
                 '\n'.join(describe_column_problems(problems, _)),
                 show=True)
 
+    @staticmethod
+    def _describe(layout, widget, text):
+        """Help text for ``widget``: as the tooltip, as its accessible
+        description (a screen reader reads it) and as a visible line below
+        the field, so it does not depend on hovering (WCAG 1.4.13)."""
+        widget.setToolTip(text)
+        widget.setAccessibleDescription(text)
+        label = QLabel(text)
+        label.setWordWrap(True)
+        layout.addRow(label)
+        return label
+
     def _update_color_button(self, btn, hex_value):
         color = QColor(hex_value)
         if not color.isValid():
@@ -375,6 +401,20 @@ class ConfigWidget(QWidget):
             ' border: 1px solid #999999;'
         )
         btn.setText(color.name())
+
+    def _refresh_color_warning(self):
+        """Says which colors are hard to see on the chart background (a
+        warning, the choice stays free; WCAG 1.4.11)."""
+        background = self.palette().color(QPalette.ColorRole.Window).name()
+        low = low_contrast_keys(
+            {key: btn.text() for key, btn in self._color_buttons.items()},
+            background)
+        if low:
+            self.color_warning.setText(_(
+                'Low contrast against the chart background (below 3:1): '
+                '{names}. These lines may be hard to see.').format(
+                names=', '.join(self._color_names[key] for key in low)))
+        self.color_warning.setVisible(bool(low))
 
     def _theme_default(self, key):
         bg = self.palette().color(QPalette.ColorRole.Window)
@@ -387,11 +427,13 @@ class ConfigWidget(QWidget):
         if color.isValid():
             self._update_color_button(self._color_buttons[key], color.name())
             self._color_modified[key] = True
+            self._refresh_color_warning()
 
     def _reset_colors(self):
         for key, btn in self._color_buttons.items():
             self._update_color_button(btn, self._theme_default(key))
             self._color_modified[key] = False
+        self._refresh_color_warning()
 
     # ------------------------------------------------------------------
     # "Days in TBR" column

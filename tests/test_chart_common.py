@@ -380,3 +380,15 @@ def test_marker_shapes_differ_per_series():
 ])
 def test_font_scale(app, system, expected):
     assert cc.font_scale(app, system) == expected
+
+
+def test_low_contrast_keys_names_the_colors_that_are_hard_to_see():
+    colors = {"a": "#ffffff", "b": "#000000", "c": "#eeeeee", "d": "nope"}
+    assert cc.low_contrast_keys(colors, "#ffffff") == ["a", "c"]
+    assert cc.low_contrast_keys(colors, "#ffffff", minimum=1.0) == []
+    assert cc.low_contrast_keys({}, "#ffffff") == []
+
+
+def test_the_default_colors_pass_on_usual_backgrounds():
+    assert cc.low_contrast_keys(cc.DEFAULT_COLORS, "#ececec") == []
+    assert cc.low_contrast_keys(cc.DARK_DEFAULT_COLORS, "#2b2b2b") == []

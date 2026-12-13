@@ -25,5 +25,7 @@ Open:
 - **Known limit.** The plugin cannot expose single bars or points to a
   screen reader: PyQt6 has no `QAccessible` interface to implement. The
   table view is the way to the individual values.
-- **Check the colors** of a custom palette against 3:1 on the chart
-  background; the defaults are tested (`test_chart_common.py`).
+- **System high-contrast mode.** The charts use their own palette and do
+  not follow a high-contrast theme of the system. Custom colors that fall
+  below 3:1 on the chart background get a warning in the settings; the
+  defaults are tested (`test_chart_common.py`).

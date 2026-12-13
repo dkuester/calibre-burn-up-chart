@@ -26,6 +26,7 @@ Offen:
 - **Bekannte Grenze.** Das Plugin kann einzelne Balken oder Punkte nicht
   für Screenreader bereitstellen: PyQt6 hat keine `QAccessible`-Schnittstelle
   zum Implementieren. Zu den einzelnen Werten führt die Tabellenansicht.
-- **Farben prüfen.** Eigene Paletten sollten auf dem Diagrammhintergrund
-  mindestens 3:1 erreichen; die Standardfarben sind getestet
-  (`test_chart_common.py`).
+- **Hochkontrastmodus des Systems.** Die Charts nutzen ihre eigene
+  Palette und folgen einem Hochkontrast-Thema des Systems nicht. Eigene
+  Farben unter 3:1 auf dem Diagrammhintergrund bekommen in den Einstellungen
+  eine Warnung; die Standardfarben sind getestet (`test_chart_common.py`).
