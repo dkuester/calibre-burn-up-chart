@@ -37,7 +37,7 @@ def chart_env(qt):
 
 def _button(dialog, text):
     for button in dialog.findChildren(QPushButton):
-        if button.text() == text:
+        if button.text().replace("&", "") == text:
             return button
     raise AssertionError(f"no button {text!r}")
 

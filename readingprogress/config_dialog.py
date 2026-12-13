@@ -137,6 +137,7 @@ class ConfigWidget(QWidget):
                 btn, config[f'color_{key}'] or self._theme_default(key))
             btn.clicked.connect(
                 lambda checked=False, k=key: self._pick_color(k))
+            btn.setAccessibleName(color_labels[key].rstrip(':'))
             layout.addRow(color_labels[key], btn)
             self._color_buttons[key] = btn
 

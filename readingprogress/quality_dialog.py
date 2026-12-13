@@ -166,26 +166,26 @@ class QualityDialog(QDialog):
         layout.addWidget(self.tabs, 1)
 
         row = QHBoxLayout()
-        self.show_selected_btn = QPushButton(_("Show selected in calibre"))
+        self.show_selected_btn = QPushButton(_("Show &selected in calibre"))
         self.show_selected_btn.setEnabled(False)
         self.show_selected_btn.clicked.connect(
             lambda: self._show(self._selected_ids()))
         row.addWidget(self.show_selected_btn)
-        show_all_btn = QPushButton(_("Show all in calibre"))
+        show_all_btn = QPushButton(_("Show a&ll in calibre"))
         show_all_btn.clicked.connect(
             lambda: self._show(self._page()[1]))
         row.addWidget(show_all_btn)
-        csv_btn = QPushButton(_("Save as CSV…"))
+        csv_btn = QPushButton(_("Save as CS&V…"))
         csv_btn.clicked.connect(lambda: self._page()[2]())
         row.addWidget(csv_btn)
-        self.merge_btn = QPushButton(_("Merge names"))
+        self.merge_btn = QPushButton(_("&Merge names"))
         self.merge_btn.setToolTip(_(
             "Counts the selected series names as one series in \"TBR by "
             "series\" and this check. The names in "
             "calibre stay unchanged; the list is in the settings."))
         self.merge_btn.clicked.connect(self._merge_selected)
         row.addWidget(self.merge_btn)
-        self.mark_btn = QPushButton(_("Mark as subscription/loan"))
+        self.mark_btn = QPushButton(_("Mar&k as subscription/loan"))
         self.mark_btn.setToolTip(_(
             "Sets the Yes/No column for the selected books, after you "
             "confirm. They then leave the TBR, the purchase rate and the "
@@ -194,7 +194,7 @@ class QualityDialog(QDialog):
         self.mark_btn.clicked.connect(self._mark_selected)
         row.addWidget(self.mark_btn)
         row.addStretch()
-        close_btn = QPushButton(_("Close"))
+        close_btn = QPushButton(_("&Close"))
         close_btn.clicked.connect(self.reject)
         row.addWidget(close_btn)
         layout.addLayout(row)

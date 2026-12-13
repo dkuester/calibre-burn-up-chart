@@ -94,6 +94,9 @@ class SeriesBacklogWidget(QWidget):
         self._hover = None
         self.setMinimumSize(700, 450)
         self.setMouseTracking(True)
+        self.setAccessibleName(_("TBR by series chart"))
+        self.setAccessibleDescription(
+            _("Chart. Values appear as tooltips when you point at it with the mouse."))
 
     # ------------------------------------------------------------------
     # Geometry
@@ -305,7 +308,7 @@ class SeriesBacklogDialog(QDialog):
               "calibre."), self))
         row.addStretch()
         add_export_buttons(row, self.chart, 'tbr-by-series')
-        btn = QPushButton(_("Close"))
+        btn = QPushButton(_("&Close"))
         btn.clicked.connect(self.reject)
         row.addWidget(btn)
         layout.addLayout(row)

@@ -493,30 +493,37 @@ _HTML_STYLE = (
     'h1{font-size:1.6em}h2{font-size:1.2em;margin-top:1.8em}'
     'table{border-collapse:collapse;min-width:24em}'
     'td,th{border-bottom:1px solid #ddd;padding:.3em .8em;text-align:left}'
+    'th[scope=row]{font-weight:normal}'
     'td.num,th.num{text-align:right}'
     'img{max-width:100%;border:1px solid #ddd;margin:.5em 0}'
     '.note{color:#666}'
 )
 
 
-def render_html(title, sections, images=None):
-    """HTML page; ``images`` is a list of (caption, base64 PNG)."""
+def render_html(title, sections, images=None, lang='en'):
+    """HTML page; ``images`` is a list of (caption, base64 PNG).
+
+    ``lang`` is the page language (WCAG 3.1.1)."""
     esc = html.escape
-    parts = ['<!DOCTYPE html>', '<html><head><meta charset="utf-8">',
+    parts = ['<!DOCTYPE html>',
+             '<html lang="{}"><head><meta charset="utf-8">'.format(esc(lang)),
              '<title>{}</title>'.format(esc(title)),
              '<style>{}</style>'.format(_HTML_STYLE), '</head><body>',
              '<h1>{}</h1>'.format(esc(title))]
-    for section in sections:
-        parts.append('<h2>{}</h2>'.format(esc(section['heading'])))
-        parts.append('<table>')
+    for n, section in enumerate(sections):
+        parts.append('<h2 id="s{}">{}</h2>'.format(
+            n, esc(section['heading'])))
+        parts.append('<table aria-labelledby="s{}">'.format(n))
         if 'rows' in section:
             for label, value in section['rows']:
-                parts.append('<tr><td>{}</td><td class="num">{}</td></tr>'
+                parts.append('<tr><th scope="row">{}</th>'
+                             '<td class="num">{}</td></tr>'
                              .format(esc(label), esc(value)))
         else:
             headers, rows = section['table']
             parts.append('<tr>' + ''.join(
-                '<th{}>{}</th>'.format(' class="num"' if i else '', esc(h))
+                '<th scope="col"{}>{}</th>'.format(
+                    ' class="num"' if i else '', esc(h))
                 for i, h in enumerate(headers)) + '</tr>')
             for row in rows:
                 parts.append('<tr>' + ''.join(
@@ -536,14 +543,14 @@ def render_html(title, sections, images=None):
 
 
 def build_report(data, fmt, tr, date_format, decimal_sep='.', title='',
-                 images=None):
+                 images=None, lang='en'):
     """Complete report text in ``fmt`` (:data:`MARKDOWN` or :data:`HTML`).
 
     Images are only embedded in HTML.
     """
     sections = build_sections(data, tr, date_format, decimal_sep)
     if fmt == HTML:
-        return render_html(title, sections, images)
+        return render_html(title, sections, images, lang)
     return render_markdown(title, sections)
 
 

@@ -223,15 +223,15 @@ msgstr "Spalte Seitenzahl:"
 msgid "Reading progress"
 msgstr "Lesefortschritt"
 
-msgid "Close"
-msgstr "Schließen"
+msgid "&Close"
+msgstr "&Schließen"
 
 # Export buttons (both chart dialogs)
-msgid "Save as PNG…"
-msgstr "Als PNG speichern…"
+msgid "Save as &PNG…"
+msgstr "Als &PNG speichern…"
 
-msgid "Copy to clipboard"
-msgstr "In Zwischenablage kopieren"
+msgid "Copy to c&lipboard"
+msgstr "In &Zwischenablage kopieren"
 
 msgid "Save chart as PNG"
 msgstr "Chart als PNG speichern"
@@ -249,8 +249,8 @@ msgid "Chart copied to clipboard"
 msgstr "Chart in die Zwischenablage kopiert"
 
 # Time range selector (burn-up chart)
-msgid "Time range:"
-msgstr "Zeitraum:"
+msgid "Time &range:"
+msgstr "&Zeitraum:"
 
 msgid "All time"
 msgstr "Alles"
@@ -468,14 +468,14 @@ msgstr "Vor Aufnahme"
 msgid "Without file"
 msgstr "Ohne Datei"
 
-msgid "Show selected in calibre"
-msgstr "Ausgewählte in calibre zeigen"
+msgid "Show &selected in calibre"
+msgstr "&Ausgewählte in calibre zeigen"
 
-msgid "Show all in calibre"
-msgstr "Alle in calibre zeigen"
+msgid "Show a&ll in calibre"
+msgstr "A&lle in calibre zeigen"
 
-msgid "Save as CSV…"
-msgstr "Als CSV speichern…"
+msgid "Save as CS&V…"
+msgstr "Als CS&V speichern…"
 
 msgid "Problem"
 msgstr "Problem"
@@ -803,8 +803,8 @@ msgstr "Zeilen mit nur einem Namen werden ignoriert: {names}"
 msgid "Names in more than one line only count for the first: {names}"
 msgstr "Namen in mehreren Zeilen gelten nur für die erste: {names}"
 
-msgid "Merge names"
-msgstr "Namen zusammenfassen"
+msgid "&Merge names"
+msgstr "Namen &zusammenfassen"
 
 msgid "Merged as \"{name}\""
 msgstr "Zusammengefasst als „{name}“"
@@ -969,8 +969,8 @@ msgstr "Die Bücher konnten nicht markiert werden"
 msgid "The column {column} could not be set."
 msgstr "Die Spalte {column} konnte nicht gesetzt werden."
 
-msgid "Mark as subscription/loan"
-msgstr "Als Abo/Leihe markieren"
+msgid "Mar&k as subscription/loan"
+msgstr "Als Abo/Leihe mar&kieren"
 
 msgid "Sets the Yes/No column for the selected books, after you confirm. They then leave the TBR, the purchase rate and the forecast and count only as read. Remove the tick in calibre to undo it."
 msgstr "Setzt die Ja/Nein-Spalte für die ausgewählten Bücher, nach deiner Bestätigung. Sie verlassen dann SuB, Kaufrate und Prognose und zählen nur als gelesen. Zum Rückgängigmachen den Haken in calibre entfernen."
@@ -1034,3 +1034,27 @@ msgstr "<b>Zieldatum:</b> Datum, an dem der SuB (Backlog) auf 0 sein soll.<br><b
 
 msgid "Share of the TBR left on the target date: 0.50 means the TBR is halved by then."
 msgstr "Anteil des SuB, der am Zieldatum übrig sein soll: 0,50 heißt, der SuB ist dann halbiert."
+
+msgid "How is this c&alculated?"
+msgstr "Wie wird das &berechnet?"
+
+msgid "Age of the TBR chart"
+msgstr "Diagramm: Alter des SuB"
+
+msgid "Purchase rate and reading rate chart"
+msgstr "Diagramm: Kaufrate und Leserate"
+
+msgid "TBR by tag chart"
+msgstr "Diagramm: SuB nach Schlagwort"
+
+msgid "TBR by series chart"
+msgstr "Diagramm: SuB nach Reihen"
+
+msgid "Reading delay chart"
+msgstr "Diagramm: Lesedauer nach dem Kauf"
+
+msgid "Chart. Values appear as tooltips when you point at it with the mouse."
+msgstr "Diagramm. Die Werte erscheinen als Tooltip, wenn man mit der Maus darauf zeigt."
+
+msgid "{date}: total {total}, read {read}, backlog {backlog}. Values over time appear as tooltips when you point at the chart with the mouse."
+msgstr "{date}: Gesamt {total}, gelesen {read}, SuB {backlog}. Die Werte im Zeitverlauf erscheinen als Tooltip, wenn man mit der Maus auf das Diagramm zeigt."

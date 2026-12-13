@@ -328,6 +328,8 @@ class ReadingProgressAction(InterfaceAction):
         text, tooltip = self._status_summary()
         button.setText(text)
         button.setToolTip(tooltip)
+        button.setAccessibleName(text)
+        button.setAccessibleDescription(tooltip)
 
     def _status_summary(self):
         """``(text, tooltip)`` for the status bar; never shows a dialog
@@ -849,7 +851,8 @@ class ReadingProgressAction(InterfaceAction):
             data, fmt, _, _date_format(), _decimal_separator(),
             title=_('Reading progress report – {date}').format(
                 date=today.strftime(_date_format())),
-            images=images)
+            images=images,
+            lang=(get_lang() or 'en').replace('_', '-'))
         try:
             with open(path, 'w', encoding='utf-8') as f:
                 f.write(text)

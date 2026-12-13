@@ -107,6 +107,9 @@ class TagChartWidget(QWidget):
         self._hover = None
         self.setMinimumSize(700, 450)
         self.setMouseTracking(True)
+        self.setAccessibleName(_("TBR by tag chart"))
+        self.setAccessibleDescription(
+            _("Chart. Values appear as tooltips when you point at it with the mouse."))
 
     # ------------------------------------------------------------------
     # Geometry
@@ -360,7 +363,7 @@ class TagChartDialog(QDialog):
               "to the number of books."), self))
         row.addStretch()
         add_export_buttons(row, self.chart, 'tbr-by-tag')
-        btn = QPushButton(_("Close"))
+        btn = QPushButton(_("&Close"))
         btn.clicked.connect(self.reject)
         row.addWidget(btn)
         layout.addLayout(row)

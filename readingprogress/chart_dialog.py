@@ -208,11 +208,11 @@ def add_export_buttons(row, widget, kind):
 
     ``kind`` names the chart in the suggested file name.
     """
-    save_btn = QPushButton(_("Save as PNG…"))
+    save_btn = QPushButton(_("Save as &PNG…"))
     save_btn.clicked.connect(lambda: save_chart_png(widget, kind))
     row.addWidget(save_btn)
 
-    copy_btn = QPushButton(_("Copy to clipboard"))
+    copy_btn = QPushButton(_("Copy to c&lipboard"))
     copy_btn.clicked.connect(
         lambda: copy_chart_to_clipboard(widget, copy_btn))
     row.addWidget(copy_btn)
@@ -242,7 +242,9 @@ def add_time_range_box(parent, row, chart, time_range, on_changed):
             on_changed(key)
 
     box.currentIndexChanged.connect(changed)
-    row.addWidget(QLabel(_("Time range:"), parent))
+    label = QLabel(_("Time &range:"), parent)
+    label.setBuddy(box)
+    row.addWidget(label)
     row.addWidget(box)
 
 
@@ -639,10 +641,23 @@ class ChartWidget(QWidget):
         self._annotation = AnnotationRenderer()
         self.setMinimumSize(700, 450)
         self.setMouseTracking(True)
+        self.setAccessibleName(_("Burn-up chart"))
+        self.setAccessibleDescription(self._summary_text())
 
     # ------------------------------------------------------------------
     # Drawing (with error handling, so an error does not kill Calibre)
     # ------------------------------------------------------------------
+    def _summary_text(self):
+        """Current figures as text, for screen readers."""
+        if not self.rows:
+            return _("No data")
+        last = self.rows[-1]
+        return _("{date}: total {total}, read {read}, backlog {backlog}. "
+                 "Values over time appear as tooltips when you point at "
+                 "the chart with the mouse.").format(
+            date=last[0].strftime(self.date_format),
+            total=last[1], read=last[2], backlog=last[3])
+
     def paintEvent(self, event):
         try:
             self._do_paint()
@@ -969,12 +984,12 @@ class ChartDialog(QDialog):
         row = QHBoxLayout()
         add_time_range_box(self, row, self.chart, time_range,
                            on_time_range_changed)
-        info_btn = QPushButton(_("How is this calculated?"))
+        info_btn = QPushButton(_("How is this c&alculated?"))
         info_btn.clicked.connect(self._show_help)
         row.addWidget(info_btn)
         add_export_buttons(row, self.chart, 'burn-up')
         row.addStretch()
-        btn = QPushButton(_("Close"))
+        btn = QPushButton(_("&Close"))
         btn.clicked.connect(self.reject)
         row.addWidget(btn)
         layout.addLayout(row)
