@@ -160,9 +160,11 @@ python3 -m venv .venv
 .venv/bin/ruff check .          # lint
 ```
 
-Optionally, `pip install -r requirements-qt.txt` adds PyQt6 so that
-`tests/test_qt_smoke.py` also opens and draws every dialog (offscreen, no
-calibre needed); without it that file is skipped.
+Optionally, `pip install -r requirements-qt.txt` adds PyQt6 so that the
+`tests/test_qt_*.py` files also open and draw every dialog and exercise the
+charts, toolbar action, dialog flows and export (offscreen, no calibre
+needed); without it those files are skipped. CI runs them in a separate
+`qt-tests` job.
 
 CI runs ruff and pytest (Python 3.10 and 3.12) on every push to `main` and
 every pull request.
@@ -183,6 +185,12 @@ calibre-debug -e readingprogress/export_reading_status.py       # writes /tmp/re
 
 Neighbouring forecasts overlap, so differences of a few books between methods are
 noise. The tool is not part of the release zip.
+
+**Translations.** `tools/update_translations.py` (needs GNU gettext) extracts the
+strings wrapped in `_()`/`tr()` and reports entries of the German `.po` that are
+untranslated or orphaned; `--prune` removes orphans and `--build` recompiles the
+`.mo` with `msgfmt -c`. New strings are added to the `.po` by hand, one line per
+`msgid`/`msgstr`. `tests/test_update_translations.py` checks the checked-in catalog.
 
 <details>
 <summary><strong>Project structure</strong></summary>
@@ -222,6 +230,7 @@ readingprogress/
 └── translations/de/LC_MESSAGES/readingprogress.{po,mo}
 tests/                       # pytest suite
 tools/backtest_forecast.py   # forecast back-test (development only, see below)
+tools/update_translations.py # .po check/prune/.mo build (development only, needs gettext)
 make_icon.py                 # draws images/icon.png (needs matplotlib, development only)
 ```
 

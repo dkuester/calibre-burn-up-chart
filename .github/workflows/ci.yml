@@ -41,10 +41,11 @@ jobs:
       - name: Run tests (coverage enforced via pytest addopts)
         run: python -m pytest
 
-  qt-smoke:
-    # Opens and draws every dialog with a plain PyQt6 (offscreen); catches
-    # breakage the Qt-free suite cannot see. Kept apart so the main job
-    # needs no Qt libraries.
+  qt-tests:
+    # Runs every tests/test_qt_*.py with a plain PyQt6 (offscreen): the
+    # dialog smoke test, mouse interaction, toolbar action, dialog flows and
+    # export. Catches breakage the Qt-free suite cannot see. Kept apart so
+    # the main job needs no Qt libraries.
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -64,10 +65,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-qt.txt
 
-      - name: Run the dialog smoke tests
+      - name: Run the Qt tests
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python -m pytest tests/test_qt_smoke.py --no-cov -rs
+        run: python -m pytest tests/test_qt_*.py --no-cov -rs
 
   package:
     # Builds the plugin zip exactly as release.yml does, so a broken
