@@ -35,6 +35,7 @@ from calibre_plugins.readingprogress.chart_dialog import (
     _cursor_pos,
     _global_pos,
     add_export_buttons,
+    add_hint,
     add_table_button,
     add_time_range_box,
     build_series_colors,
@@ -67,7 +68,6 @@ from qt.core import (
     QFont,
     QFontMetrics,
     QHBoxLayout,
-    QLabel,
     QPen,
     QPointF,
     QPushButton,
@@ -365,7 +365,7 @@ class DelayChartWidget(KeyboardChart, QWidget):
     def _point_text(self, point):
         title, authors = self.books.get(point[2], ('', ''))
         return _("{title}\n{authors}\nRead on {date} · {days} days until "
-                 "read\nClick to show it in calibre").format(
+                 "read\nClick or press Enter to show it in calibre").format(
             title=title, authors=authors,
             date=point[0].strftime(self.date_format), days=point[1])
 
@@ -479,6 +479,10 @@ class DelayChartDialog(QDialog):
                                       time_range=time_range,
                                       on_point_clicked=self._show)
         layout.addWidget(self.chart, 1)
+        add_hint(layout, _(
+            "Click a point, or move with the arrow keys and press Enter, "
+            "to show the book in calibre. Plus and minus zoom, Shift with "
+            "the arrow keys moves the view, 0 resets the view."))
 
         row = QHBoxLayout()
         add_time_range_box(self, row, self.chart, time_range,
@@ -486,8 +490,6 @@ class DelayChartDialog(QDialog):
         add_table_button(row, self.chart)
         add_export_buttons(row, self.chart, 'delay')
         row.addStretch()
-        row.addWidget(QLabel(_("Click a point to show the book in calibre."),
-                             self))
         btn = QPushButton(_("&Close"))
         btn.clicked.connect(self.reject)
         row.addWidget(btn)

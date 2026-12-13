@@ -272,7 +272,7 @@ class SeriesBacklogWidget(KeyboardChart, QWidget):
         entry = self.top[index]
         return _("{series}\n{unread} unread · {read} of {total} read\n"
                  "{share} % of the TBR\n"
-                 "Click to show the unread books in calibre").format(
+                 "Click or press Enter to show the unread books in calibre").format(
             series=entry['series'], unread=entry['unread'],
             read=entry['read'], total=entry['total'],
             share=percent_text(entry['unread'], self.backlog,
@@ -342,9 +342,11 @@ class SeriesBacklogDialog(QDialog):
         layout.addWidget(self.chart, 1)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel(
-            _("Click a bar to show the unread books of that series in "
-              "calibre."), self))
+        hint = QLabel(
+            _("Click a bar, or move with the arrow keys and press Enter, "
+              "to show the unread books of that series in calibre."), self)
+        hint.setWordWrap(True)
+        row.addWidget(hint, 1)
         row.addStretch()
         add_table_button(row, self.chart)
         add_export_buttons(row, self.chart, 'tbr-by-series')

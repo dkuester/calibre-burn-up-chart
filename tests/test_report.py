@@ -397,3 +397,31 @@ def test_no_tbr_per_year_without_snapshots():
     assert _year_section([]) is None
     sections = report.build_sections(_data(), _tr, '%Y-%m-%d')
     assert 'TBR per year' not in [s['heading'] for s in sections]
+
+
+def test_html_image_uses_the_given_alt_text_or_the_caption():
+    text = report.render_html('T', [], images=[
+        ('One', 'QUJD', 'A <b> text'), ('Two', 'QUJD', None),
+        ('Three', 'QUJD')])
+    assert 'alt="A &lt;b&gt; text"' in text
+    assert 'alt="Two"' in text
+    assert 'alt="Three"' in text
+
+
+def test_chart_alt_texts_carry_the_latest_figures():
+    data = {'rows': [(date(2025, 1, 1), 10, 4, 6),
+                     (date(2025, 2, 1), 12, 5, 7)],
+            'rates': [(date(2025, 1, 1), 1, 1, 1.0, 0.5),
+                      (date(2025, 2, 1), 2, 1, 1.25, 0.75)]}
+    texts = report.chart_alt_texts(data, lambda t: t, ',', '%d.%m.%Y')
+    assert "01.02.2025: total 12, read 5, backlog 7" in texts['burn_up']
+    assert "TBR per year" in texts['burn_up']
+    assert "02/2025" in texts['rates']
+    assert "1,2 books added" in texts['rates']
+    assert "0,8 books read" in texts['rates']
+
+
+def test_chart_alt_texts_without_data_have_no_entries():
+    assert report.chart_alt_texts({}, lambda t: t) == {}
+    assert report.chart_alt_texts({'rows': [], 'rates': []},
+                                  lambda t: t) == {}

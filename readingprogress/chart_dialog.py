@@ -89,6 +89,7 @@ from qt.core import (
     Qt,
     QTableWidget,
     QTableWidgetItem,
+    QTimer,
     QToolTip,
     QVBoxLayout,
     QWidget,
@@ -472,11 +473,29 @@ def save_chart_png(widget, kind):
                      show=True)
 
 
+COPIED_MS = 2000
+
+
 def copy_chart_to_clipboard(widget, button):
-    """Copies ``widget`` as currently shown to the clipboard as an image."""
+    """Copies ``widget`` as currently shown to the clipboard as an image.
+
+    The confirmation is also the button's text for a moment, not only a
+    tooltip, so a screen reader that stays on the button reads it
+    (WCAG 4.1.3).
+    """
     QApplication.clipboard().setPixmap(widget.grab())
     QToolTip.showText(button.mapToGlobal(QPoint(0, button.height())),
                       _("Chart copied to clipboard"), button)
+    label = button.text()
+    button.setText(_("Copied"))
+    QTimer.singleShot(COPIED_MS, lambda: button.setText(label))
+
+
+def add_hint(layout, text):
+    """A line of help text (how to use the chart) above the buttons."""
+    hint = QLabel(text)
+    hint.setWordWrap(True)
+    layout.addWidget(hint)
 
 
 def add_export_buttons(row, widget, kind):
@@ -1354,6 +1373,11 @@ class ChartDialog(QDialog):
                                  target_buy_rate=target_buy_rate,
                                  forecast_hint=forecast_hint)
         layout.addWidget(self.chart, 1)
+        add_hint(layout, _(
+            "Keyboard: Tab to the chart, ←/→ move through the "
+            "months, Page Up/Down jump a year, Home/End go to the first "
+            "and last month, plus and minus zoom, Shift with ←/→ "
+            "moves the view, 0 resets the view."))
 
         row = QHBoxLayout()
         add_time_range_box(self, row, self.chart, time_range,

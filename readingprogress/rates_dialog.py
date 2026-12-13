@@ -35,6 +35,7 @@ from calibre_plugins.readingprogress.chart_dialog import (
     _cursor_pos,
     _global_pos,
     add_export_buttons,
+    add_hint,
     add_table_button,
     add_time_range_box,
     build_series_colors,
@@ -398,6 +399,10 @@ class RatesChartDialog(QDialog):
                                       colors=colors, time_range=time_range,
                                       target=target, adherence=adherence)
         layout.addWidget(self.chart, 1)
+        add_hint(layout, _(
+            "Keyboard: Tab to the chart, ←/→ move through the months, "
+            "Page Up/Down jump a year, Home/End go to the first and last "
+            "month."))
 
         row = QHBoxLayout()
         add_time_range_box(self, row, self.chart, time_range,

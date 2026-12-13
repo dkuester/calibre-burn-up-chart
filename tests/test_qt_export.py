@@ -119,6 +119,21 @@ def test_a_chart_is_copied_to_the_clipboard(chart_env, monkeypatch, kind,
     dialog.close()
 
 
+@pytest.mark.parametrize("kind, build", CHARTS, ids=IDS)
+def test_copying_is_confirmed_by_the_button_text_too(chart_env, monkeypatch,
+                                                      kind, build):
+    module = chart_env.load("chart_dialog")
+    monkeypatch.setattr(module, "COPIED_MS", 20)
+    dialog = _open(build(chart_env))
+    button = _button(dialog, "Copy to clipboard")
+    label = button.text()
+    button.click()
+    assert button.text() == "Copied"
+    QTest.qWait(120)
+    assert button.text() == label
+    dialog.close()
+
+
 # --- time range -------------------------------------------------------------
 
 TIME_RANGE_CHARTS = [

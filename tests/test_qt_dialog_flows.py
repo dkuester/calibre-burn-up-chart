@@ -131,6 +131,8 @@ def test_marking_borrowed_books_after_confirmation(quality):
         for column in range(table.columnCount()):
             assert table.item(row, column).flags() == \
                 Qt.ItemFlag.NoItemFlags
+        # and they say so in words, not only by being grey
+        assert table.item(row, 0).text().startswith("Marked: ")
     assert dialog.mark_btn.isEnabled() is False
 
 
@@ -177,7 +179,9 @@ def test_merging_several_names_of_a_series(quality):
     groups = action.env.config["series_merge"]
     assert len(groups) == 1
     assert {name.strip().lower() for name in groups[0]} == {"dune"}
-    assert "Merged as" in table.item(variants[0], 2).text()
+    text = table.item(variants[0], 2).text()
+    assert "Merged as" in text
+    assert "next time the check runs" in text      # not only a tooltip
     assert dialog.merge_btn.isEnabled() is False        # already merged
 
 
