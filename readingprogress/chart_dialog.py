@@ -29,6 +29,13 @@ from calibre_plugins.readingprogress.chart_common import (
     year_tick_step,
     zoom_view,
 )
+from calibre_plugins.readingprogress.chart_keys import (
+    ACTIVATE,
+    FIRST,
+    MOVES,
+    key_command,
+    move_index,
+)
 from calibre_plugins.readingprogress.chart_logic import (
     PlotScale,
     column_widths,
@@ -50,6 +57,7 @@ from calibre_plugins.readingprogress.report import (
     percent,
 )
 from qt.core import (
+    QAbstractItemView,
     QApplication,
     QColor,
     QComboBox,
@@ -68,6 +76,8 @@ from qt.core import (
     QPushButton,
     QRectF,
     Qt,
+    QTableWidget,
+    QTableWidgetItem,
     QToolTip,
     QVBoxLayout,
     QWidget,
@@ -94,6 +104,23 @@ JOIN_ROUND = Qt.PenJoinStyle.RoundJoin
 
 LEFT_BUTTON = Qt.MouseButton.LeftButton
 
+FOCUS_POLICY = Qt.FocusPolicy.StrongFocus
+FOCUS_BY_KEY = (Qt.FocusReason.TabFocusReason,
+                Qt.FocusReason.BacktabFocusReason)
+SHIFT = Qt.KeyboardModifier.ShiftModifier
+
+# Qt key -> the key names of ``chart_keys``
+KEY_NAMES = {
+    Qt.Key.Key_Left: 'Left', Qt.Key.Key_Right: 'Right',
+    Qt.Key.Key_Up: 'Up', Qt.Key.Key_Down: 'Down',
+    Qt.Key.Key_Home: 'Home', Qt.Key.Key_End: 'End',
+    Qt.Key.Key_PageUp: 'PageUp', Qt.Key.Key_PageDown: 'PageDown',
+    Qt.Key.Key_Return: 'Return', Qt.Key.Key_Enter: 'Enter',
+    Qt.Key.Key_Space: 'Space',
+    Qt.Key.Key_Plus: '+', Qt.Key.Key_Equal: '=',
+    Qt.Key.Key_Minus: '-', Qt.Key.Key_0: '0',
+}
+
 RENDER_ANTIALIASING      = QPainter.RenderHint.Antialiasing
 RENDER_TEXT_ANTIALIASING = QPainter.RenderHint.TextAntialiasing
 
@@ -117,6 +144,175 @@ BAND_ALPHA = 50
 ZOOM_IN_FACTOR  = 1.25
 ZOOM_OUT_FACTOR = 0.8
 TOOLTIP_RADIUS  = 14.0
+
+
+class KeyboardChart:
+    """Mixin for chart widgets: keyboard cursor through the chart's items.
+
+    The key rules are in ``chart_keys``. A chart provides ``_kb_count``,
+    ``_kb_text(i)`` (what the tooltip shows) and ``_kb_marker(i)`` (the
+    item's rectangle), and may override ``_kb_valid``, ``_kb_select``,
+    ``_kb_activate`` and ``_kb_view_command`` (zoom/pan). Call
+    ``_kb_setup()`` in ``__init__`` and ``_kb_paint()`` after drawing.
+    """
+
+    def _kb_setup(self):
+        self.setFocusPolicy(FOCUS_POLICY)
+        self._kb_index = None
+        self._kb_ring = False      # show the focus ring (not after a click)
+
+    # --- hooks -------------------------------------------------------
+    def _kb_count(self):
+        raise NotImplementedError
+
+    def _kb_valid(self, index):
+        return True
+
+    def _kb_text(self, index):
+        raise NotImplementedError
+
+    def _kb_marker(self, index):
+        raise NotImplementedError
+
+    def _kb_select(self, index):
+        """The cursor moved to ``index`` (None = it left the chart)."""
+
+    def _kb_activate(self, index):
+        """Enter/Space on ``index`` (what a click does)."""
+
+    def _kb_view_command(self, command):
+        """Zoom/pan/reset; True if the chart handled ``command``."""
+        return False
+
+    # --- behaviour -----------------------------------------------------
+    def _kb_goto(self, index):
+        self._kb_index = index
+        self._kb_select(index)
+        text = self._kb_text(index)
+        self.setAccessibleDescription(text)
+        anchor = self._kb_marker(index).center().toPoint()
+        QToolTip.showText(self.mapToGlobal(anchor), text, self)
+        self.update()
+
+    def _kb_handle(self, event):
+        name = KEY_NAMES.get(event.key())
+        command = key_command(name, bool(event.modifiers() & SHIFT))
+        if command is None:
+            return False
+        self._kb_ring = True
+        if command in MOVES:
+            index = move_index(self._kb_index, self._kb_count(), command,
+                               self._kb_valid)
+            if index is None:
+                return False
+            self._kb_goto(index)
+            return True
+        if command == ACTIVATE:
+            # Also without a selection: Enter must not reach the dialog,
+            # where it would press its default button.
+            if self._kb_index is not None:
+                self._kb_activate(self._kb_index)
+            return True
+        handled = self._kb_view_command(command)
+        self.update()
+        return handled
+
+    def keyPressEvent(self, event):
+        if self._kb_handle(event):
+            event.accept()
+        else:
+            super().keyPressEvent(event)
+
+    def focusInEvent(self, event):
+        super().focusInEvent(event)
+        self._kb_ring = event.reason() in FOCUS_BY_KEY
+        if self._kb_ring and self._kb_count():
+            index = move_index(None, self._kb_count(), FIRST, self._kb_valid)
+            if index is not None:
+                self._kb_goto(index)
+        self.update()
+
+    def focusOutEvent(self, event):
+        super().focusOutEvent(event)
+        QToolTip.hideText()
+        self._kb_index = None
+        self._kb_select(None)
+        self.update()
+
+    def _kb_paint(self):
+        """Focus ring around the chart and a frame on the current item."""
+        if not (self._kb_ring and self.hasFocus()):
+            return
+        painter = QPainter(self)
+        pen = QPen(self.palette().color(QPalette.ColorRole.Highlight), 3)
+        painter.setPen(pen)
+        painter.drawRect(QRectF(self.rect()).adjusted(1.5, 1.5, -1.5, -1.5))
+        if self._kb_index is not None:
+            painter.setPen(QPen(self.chrome['text'], 2, PEN_DASH))
+            painter.drawRect(self._kb_marker(self._kb_index)
+                             .adjusted(-2, -2, 2, 2))
+        painter.end()
+
+
+class _TableCell(QTableWidgetItem):
+    """Table cell that sorts by ``key`` instead of its display text."""
+
+    def __init__(self, text, key):
+        super().__init__(text)
+        self.key = key
+
+    def __lt__(self, other):
+        return self.key < getattr(other, 'key', self.key)
+
+
+class ChartTableDialog(QDialog):
+    """The data of a chart as a table (an alternative to the drawing, for
+    keyboard and screen reader users).
+
+    ``rows`` is a list of rows; a cell is a text or a ``(text, sort key)``
+    pair.
+    """
+
+    def __init__(self, title, headers, rows, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        self.resize(760, 520)
+        layout = QVBoxLayout(self)
+        self.table = QTableWidget(len(rows), len(headers), self)
+        self.table.setHorizontalHeaderLabels(headers)
+        self.table.setEditTriggers(
+            QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.setSelectionBehavior(
+            QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.verticalHeader().setVisible(False)
+        self.table.setAccessibleName(title)
+        for r, cells in enumerate(rows):
+            for c, cell in enumerate(cells):
+                text, key = cell if isinstance(cell, tuple) else (cell, cell)
+                self.table.setItem(r, c, _TableCell(str(text), key))
+        self.table.resizeColumnsToContents()
+        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.setSortingEnabled(True)
+        layout.addWidget(self.table, 1)
+        row = QHBoxLayout()
+        row.addStretch()
+        btn = QPushButton(_("&Close"))
+        btn.clicked.connect(self.reject)
+        row.addWidget(btn)
+        layout.addLayout(row)
+
+
+def add_table_button(row, widget):
+    """Adds 'Data as table' to ``row``; ``widget`` provides
+    ``table_headers()`` and ``table_rows()``."""
+    btn = QPushButton(_("&Data as table"))
+
+    def show():
+        ChartTableDialog(widget.accessibleName(), widget.table_headers(),
+                         widget.table_rows(), widget.window()).exec()
+
+    btn.clicked.connect(show)
+    row.addWidget(btn)
 
 
 def _cursor_pos(event):

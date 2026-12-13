@@ -21,9 +21,11 @@ from calibre_plugins.readingprogress.chart_dialog import (
     PEN_NOPEN,
     RENDER_ANTIALIASING,
     RENDER_TEXT_ANTIALIASING,
+    KeyboardChart,
     _cursor_pos,
     _global_pos,
     add_export_buttons,
+    add_table_button,
     build_series_colors,
     chrome_for,
     show_paint_error,
@@ -71,7 +73,7 @@ def bucket_label(index, bucket_count, max_years):
     return report_bucket_label(_, index, bucket_count, max_years)
 
 
-class AgeChartWidget(QWidget):
+class AgeChartWidget(KeyboardChart, QWidget):
     """Draws the age distribution as bars.
 
     ``buckets`` is the list from ``age_buckets()`` (book ids per year of
@@ -98,9 +100,12 @@ class AgeChartWidget(QWidget):
         self._hover = None
         self.setMinimumSize(700, 450)
         self.setMouseTracking(True)
+        self._kb_setup()
         self.setAccessibleName(_("Age of the TBR chart"))
         self.setAccessibleDescription(
-            _("Chart. Values appear as tooltips when you point at it with the mouse."))
+            _("Chart. Move through the bars with the arrow keys, press "
+              "Enter to show the books. The values are also available "
+              "as a table."))
 
     # ------------------------------------------------------------------
     # Geometry
@@ -142,6 +147,7 @@ class AgeChartWidget(QWidget):
     def paintEvent(self, event):
         try:
             self._do_paint()
+            self._kb_paint()
         except Exception as e:
             show_paint_error(self, e)
 
@@ -265,13 +271,47 @@ class AgeChartWidget(QWidget):
         if index is None:
             QToolTip.hideText()
             return
+        QToolTip.showText(_global_pos(event), self._bar_text(index), self)
+
+    def _bar_text(self, index):
         count = len(self.buckets[index])
         share = '{:.0f}'.format(100 * count / self.total)
-        text = _("{label}\n{count} books · {share} %\n"
+        return _("{label}\n{count} books · {share} %\n"
                  "Click to show them in calibre").format(
             label=bucket_label(index, len(self.buckets), self.max_years),
             count=count, share=share)
-        QToolTip.showText(_global_pos(event), text, self)
+
+    # --- keyboard and table ---------------------------------------------
+    def _kb_count(self):
+        return len(self.buckets) if self.total else 0
+
+    def _kb_valid(self, index):
+        return bool(self.buckets[index])
+
+    def _kb_text(self, index):
+        return self._bar_text(index)
+
+    def _kb_marker(self, index):
+        plot = self._plot_rect()
+        slot = plot.width() / len(self.buckets)
+        return QRectF(plot.left() + index * slot, plot.top(), slot,
+                      plot.height())
+
+    def _kb_select(self, index):
+        self._hover = index
+
+    def _kb_activate(self, index):
+        if self.on_bar_clicked is not None:
+            self.on_bar_clicked(self.buckets[index])
+
+    def table_headers(self):
+        return [_("Age"), _("Books"), _("Share of the TBR (%)")]
+
+    def table_rows(self):
+        total = self.total or 1
+        return [[(bucket_label(i, len(self.buckets), self.max_years), i),
+                 len(ids), round(100 * len(ids) / total)]
+                for i, ids in enumerate(self.buckets)]
 
     def leaveEvent(self, event):
         if self._hover is not None:
@@ -311,6 +351,7 @@ class AgeChartDialog(QDialog):
         row.addWidget(QLabel(_("Click a bar to show its books in calibre."),
                              self))
         row.addStretch()
+        add_table_button(row, self.chart)
         add_export_buttons(row, self.chart, 'tbr-age')
         btn = QPushButton(_("&Close"))
         btn.clicked.connect(self.reject)

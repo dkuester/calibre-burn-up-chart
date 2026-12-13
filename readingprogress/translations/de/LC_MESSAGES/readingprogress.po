@@ -1058,3 +1058,33 @@ msgstr "Diagramm. Die Werte erscheinen als Tooltip, wenn man mit der Maus darauf
 
 msgid "{date}: total {total}, read {read}, backlog {backlog}. Values over time appear as tooltips when you point at the chart with the mouse."
 msgstr "{date}: Gesamt {total}, gelesen {read}, SuB {backlog}. Die Werte im Zeitverlauf erscheinen als Tooltip, wenn man mit der Maus auf das Diagramm zeigt."
+
+msgid "&Data as table"
+msgstr "&Daten als Tabelle"
+
+msgid "Above average"
+msgstr "Überdurchschnittlich"
+
+msgid "Age"
+msgstr "Alter"
+
+msgid "Chart. Move through the bars with the arrow keys, press Enter to show the books. The values are also available as a table."
+msgstr "Diagramm. Mit den Pfeiltasten durch die Balken gehen, mit der Eingabetaste die Bücher anzeigen. Die Werte gibt es auch als Tabelle."
+
+msgid "No"
+msgstr "Nein"
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "Share of the TBR (%)"
+msgstr "Anteil am SuB (%)"
+
+msgid "Tag"
+msgstr "Schlagwort"
+
+msgid "Total"
+msgstr "Gesamt"
+
+msgid "Unread share (%)"
+msgstr "Anteil ungelesen (%)"
