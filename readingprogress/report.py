@@ -500,8 +500,36 @@ _HTML_STYLE = (
 )
 
 
+def chart_alt_texts(data, tr, decimal_sep='.', date_format='%Y-%m-%d'):
+    """Alt texts for the report's chart images, with the latest figures
+    (WCAG 1.1.1), keyed ``'burn_up'`` and ``'rates'``; a chart without
+    data has no entry."""
+    texts = {}
+    rows = data.get('rows') or ()
+    if rows:
+        day, total, read, backlog = rows[-1][:4]
+        texts['burn_up'] = tr(
+            "Burn-up chart. On {date}: total {total}, read {read}, backlog "
+            "{backlog}. The figures per year are in the table "
+            "\"TBR per year\" above.").format(
+            date=day.strftime(date_format), total=total, read=read,
+            backlog=backlog)
+    rates = data.get('rates') or ()
+    if rates:
+        month, _added, _read, added_avg, read_avg = rates[-1][:5]
+        texts['rates'] = tr(
+            "Purchase rate vs. reading rate. In {month}, the 12-month "
+            "average was {added} books added and {read} books read per "
+            "month.").format(
+            month=month.strftime('%m/%Y'),
+            added=('{:.1f}'.format(added_avg)).replace('.', decimal_sep),
+            read=('{:.1f}'.format(read_avg)).replace('.', decimal_sep))
+    return texts
+
+
 def render_html(title, sections, images=None, lang='en'):
-    """HTML page; ``images`` is a list of (caption, base64 PNG).
+    """HTML page; ``images`` is a list of (caption, base64 PNG) or
+    (caption, base64 PNG, alt text); without alt text the caption is used.
 
     ``lang`` is the page language (WCAG 3.1.1)."""
     esc = html.escape
@@ -534,10 +562,10 @@ def render_html(title, sections, images=None, lang='en'):
         if section.get('note'):
             parts.append('<p class="note">{}</p>'.format(
                 esc(section['note'])))
-    for caption, png_base64 in images or ():
+    for caption, png_base64, *alt in images or ():
         parts.append('<h2>{}</h2>'.format(esc(caption)))
         parts.append('<img alt="{}" src="data:image/png;base64,{}">'.format(
-            esc(caption), png_base64))
+            esc(alt[0] if alt and alt[0] else caption), png_base64))
     parts.append('</body></html>')
     return '\n'.join(parts) + '\n'
 

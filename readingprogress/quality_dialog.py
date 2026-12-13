@@ -503,10 +503,9 @@ class QualityDialog(QDialog):
             for r in range(table.rowCount()):
                 if table.item(r, 0).problem is p:
                     item = table.item(r, 2)
-                    item.setText(_("Merged as \"{name}\"").format(
-                        name=p['display']))
-                    item.setToolTip(_("Counted as one series the next time "
-                                      "the check runs."))
+                    item.setText(_("Merged as \"{name}\" (counted as one "
+                                   "series the next time the check "
+                                   "runs)").format(name=p['display']))
         self._update_buttons()
 
     def _mark_selected(self):
@@ -530,6 +529,10 @@ class QualityDialog(QDialog):
                     item = table.item(r, c)
                     item.setFlags(Qt.ItemFlag.NoItemFlags)
                     item.setToolTip(_("Marked as subscription/loan."))
+                # Not only greyed out and in a tooltip: the title says it
+                first = table.item(r, 0)
+                first.setText(_("Marked: {title}").format(
+                    title=first.text()))
         table.clearSelection()
         self._update_buttons()
 

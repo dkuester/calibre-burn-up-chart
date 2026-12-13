@@ -121,6 +121,28 @@ Monate, ein einzelner Sammelmonat verschiebt ihn kaum) der Steigung der Prognose
 Prognose beruht auf 24 Monaten und hinkt einer Verhaltensänderung hinterher; der kurzfristige
 Wert zeigt sie früher. Er braucht drei volle Monate und gehört zur Einstellung für das Monatsziel.
 
+### Tastatur und Screenreader
+
+Alle Charts lassen sich ohne Maus bedienen. Mit Tab geht man zum Chart,
+dann:
+
+| Taste | Wirkung |
+|---|---|
+| ← → (in den Balkendiagrammen auch ↑ ↓) | voriger / nächster Balken, Monat oder Buch |
+| Pos1, Ende | erster / letzter |
+| Bild ↑, Bild ↓ | ein Jahr zurück / vor (Burn-up, Raten, Lesedauer) |
+| Eingabetaste, Leertaste | Bücher in calibre zeigen (Balkendiagramme, Lesedauer) |
+| `+`, `-`, `0` | vergrößern, verkleinern, zurücksetzen (Burn-up, Lesedauer) |
+| Umschalt + ← → | gezoomte Ansicht verschieben (Burn-up, Lesedauer) |
+
+Der aktuelle Eintrag ist umrahmt und wird als Tooltip gezeigt. Jedes Chart
+hat einen Knopf „Daten als Tabelle“ mit denselben Zahlen als sortierbare
+Tabelle; das ist auch der Weg für einen Screenreader zu den Werten. Die
+Serien unterscheiden sich außer durch die Farbe auch durch die Form der
+Marker, und die Charts wachsen mit einer größeren Schrift der Anwendung.
+Der Knopf in der Statusleiste hat ein Kontextmenü (Rechtsklick oder
+Menütaste) mit „Details zeigen…“, dem Text des Tooltips in einem Dialog.
+
 ## Einstellungen
 
 Was du oft änderst, steht im Menü des Symbolleisten-Knopfs unter dem Report:

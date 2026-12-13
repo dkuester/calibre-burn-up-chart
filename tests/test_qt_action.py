@@ -9,6 +9,7 @@ import pytest
 
 pytest.importorskip("PyQt6")
 import qt_support  # noqa: E402
+from PyQt6.QtCore import Qt  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
 
 
@@ -389,3 +390,31 @@ def test_the_report_needs_usable_columns(act, tmp_path):
     qt_support.trigger(action.qaction.menu(), "Save report…")
     assert not target.exists()
     assert action.env.messages.calls[-1][0] == "error_dialog"
+
+
+def test_the_status_button_menu_offers_the_chart_and_the_details(
+        act, monkeypatch):
+    from PyQt6.QtCore import QPoint
+    from PyQt6.QtWidgets import QMenu
+
+    action, gui, shown = act
+    button = gui.status_bar.widgets[0]
+    assert button.focusPolicy() == Qt.FocusPolicy.StrongFocus
+    assert button.contextMenuPolicy() == Qt.ContextMenuPolicy.CustomContextMenu
+
+    menus = []
+    monkeypatch.setattr(QMenu, "exec",
+                        lambda self, pos=None: menus.append(self))
+    button.customContextMenuRequested.emit(QPoint(2, 2))
+    assert [a.text() for a in menus[0].actions()] == [
+        "Show burn-up chart", "Show details\u2026"]
+
+    menus[0].actions()[1].trigger()
+    call = action.env.messages.calls[-1]
+    assert call[0] == "info_dialog"
+    assert call[1][1] == "TBR"
+    assert "books" in call[1][2]                    # the tooltip's text
+    assert call[1][2].count("<br>") >= 1
+
+    menus[0].actions()[0].trigger()                 # opens the chart
+    assert shown

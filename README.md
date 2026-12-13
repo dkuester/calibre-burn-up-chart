@@ -118,6 +118,26 @@ month hardly moves it) against the slope of the forecast. The forecast rests on 
 lags behind a change in behaviour; the short-term value shows it sooner. It needs three full
 months and belongs to the monthly-goal setting.
 
+### Keyboard and screen readers
+
+All charts can be used without a mouse. Tab moves to the chart; then:
+
+| Key | Action |
+|---|---|
+| ← → (also ↑ ↓ in the bar charts) | previous / next bar, month or book |
+| Home, End | first / last |
+| Page Up, Page Down | a year back / forward (burn-up, rates, delay) |
+| Enter, Space | show the books in calibre (bar charts, reading delay) |
+| `+`, `-`, `0` | zoom in, zoom out, reset (burn-up, reading delay) |
+| Shift + ← → | move the zoomed view (burn-up, reading delay) |
+
+The current item is framed and shown as a tooltip. Every chart has a
+"Data as table" button with the same figures as a sortable table, which is
+also the way for a screen reader to read the values. The series differ by
+marker shape as well as by color, and the charts grow with a larger
+application font. The status-bar button has a context menu (right click or
+the menu key) with "Show details…", the tooltip's text in a dialog.
+
 ## Configuration
 
 The settings you change often are in the toolbar menu, below the report: the

@@ -76,9 +76,9 @@ def _center(widget):
 # --- tooltips and clicks on bar charts ------------------------------------
 
 BAR_CHARTS = [
-    ("age", dialogs.age, "books ·", "Click to show them in calibre"),
-    ("series", dialogs.series_backlog, "% of the TBR", "Click to show"),
-    ("tags", dialogs.tags, "% unread", "Click to show"),
+    ("age", dialogs.age, "books ·", "Click or press Enter to show them in calibre"),
+    ("series", dialogs.series_backlog, "% of the TBR", "Click or press Enter to show"),
+    ("tags", dialogs.tags, "% unread", "Click or press Enter to show"),
 ]
 
 
@@ -184,7 +184,7 @@ def test_delay_tooltip_names_the_book_and_click_shows_it(qt, shown):
     point, text = hits[0]
     assert "Book " in text
     assert "days until read" in text
-    assert "Click to show it in calibre" in text
+    assert "Click or press Enter to show it in calibre" in text
 
     QTest.mouseClick(chart, LEFT, pos=point)
     assert len(clicked) == 1 and len(clicked[0]) == 1

@@ -11,7 +11,12 @@ import qt_dialogs as dialogs  # noqa: E402
 import qt_support  # noqa: E402
 from PyQt6.QtCore import Qt  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
-from PyQt6.QtWidgets import QPushButton, QTableWidget, QToolTip  # noqa: E402
+from PyQt6.QtWidgets import (  # noqa: E402
+    QLabel,
+    QPushButton,
+    QTableWidget,
+    QToolTip,
+)
 
 TAB = Qt.FocusReason.TabFocusReason
 MOUSE = Qt.FocusReason.MouseFocusReason
@@ -361,3 +366,15 @@ def test_delay_enter_shows_the_book(qt, shown):
     assert len(clicked) == 1 and len(clicked[0]) == 1
     assert f"Book {clicked[0][0]}" in text
     assert not dialog.isVisible()
+
+
+@pytest.mark.parametrize("build", [dialogs.burn_up, dialogs.rates,
+                                   dialogs.delay, dialogs.age,
+                                   dialogs.series_backlog, dialogs.tags],
+                         ids=["burn-up", "rates", "delay", "age", "series",
+                              "tags"])
+def test_every_chart_dialog_explains_the_keyboard(qt, build):
+    dialog = build(qt)
+    texts = [label.text() for label in dialog.findChildren(QLabel)]
+    assert any("arrow keys" in t or "\u2190/\u2192" in t for t in texts)
+    dialog.close()

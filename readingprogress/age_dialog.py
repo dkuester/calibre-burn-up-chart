@@ -277,7 +277,7 @@ class AgeChartWidget(KeyboardChart, QWidget):
         count = len(self.buckets[index])
         share = '{:.0f}'.format(100 * count / self.total)
         return _("{label}\n{count} books · {share} %\n"
-                 "Click to show them in calibre").format(
+                 "Click or press Enter to show them in calibre").format(
             label=bucket_label(index, len(self.buckets), self.max_years),
             count=count, share=share)
 
@@ -348,8 +348,11 @@ class AgeChartDialog(QDialog):
         layout.addWidget(self.chart, 1)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel(_("Click a bar to show its books in calibre."),
-                             self))
+        hint = QLabel(
+            _("Click a bar, or move with the arrow keys and press Enter, "
+              "to show its books in calibre."), self)
+        hint.setWordWrap(True)
+        row.addWidget(hint, 1)
         row.addStretch()
         add_table_button(row, self.chart)
         add_export_buttons(row, self.chart, 'tbr-age')

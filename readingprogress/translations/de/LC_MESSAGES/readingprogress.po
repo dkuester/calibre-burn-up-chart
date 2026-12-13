@@ -171,12 +171,6 @@ msgstr "Ungelesen"
 msgid "{mark} larger unread share than the library's {average} %"
 msgstr "{mark} größerer Anteil ungelesen als in der Bibliothek ({average} %)"
 
-msgid "{tag}\n{unread} unread · {read} read · {share} % unread\nClick to show the unread books in calibre"
-msgstr "{tag}\n{unread} ungelesen · {read} gelesen · {share} % ungelesen\nKlick zeigt die ungelesenen Bücher in calibre"
-
-msgid "Click a bar to show the unread books of that tag in calibre. A book has several tags, so the bars do not add up to the number of books."
-msgstr "Klick auf einen Balken zeigt die ungelesenen Bücher des Schlagworts in calibre. Ein Buch hat mehrere Schlagwörter, die Balken ergeben also nicht die Zahl der Bücher."
-
 msgid "Tag column:"
 msgstr "Schlagwort-Spalte:"
 
@@ -547,12 +541,6 @@ msgstr "{backlog} Bücher im SuB · {books} davon in {series} Reihen ({share} %)
 msgid "Unread books"
 msgstr "Ungelesene Bücher"
 
-msgid "{series}\n{unread} unread · {read} of {total} read\n{share} % of the TBR\nClick to show the unread books in calibre"
-msgstr "{series}\n{unread} ungelesen · {read} von {total} gelesen\n{share} % des SuB\nKlicken, um die ungelesenen Bücher in calibre zu zeigen"
-
-msgid "Click a bar to show the unread books of that series in calibre."
-msgstr "Klick auf einen Balken zeigt die ungelesenen Bücher der Reihe in calibre."
-
 # Age of the TBR chart
 msgid "Age of the TBR"
 msgstr "Altersverteilung des SuB"
@@ -572,21 +560,9 @@ msgstr "{count} ungelesene Bücher · Median-Alter {median} Jahre · ältestes s
 msgid "Time in the TBR"
 msgstr "Zeit im SuB"
 
-msgid "{label}\n{count} books · {share} %\nClick to show them in calibre"
-msgstr "{label}\n{count} Bücher · {share} %\nKlicken, um sie in calibre zu zeigen"
-
-msgid "Click a bar to show its books in calibre."
-msgstr "Klick auf einen Balken zeigt dessen Bücher in calibre."
-
 # Delay chart interaction
 msgid "Time between purchase and reading, last {years} years"
 msgstr "Zeit zwischen Kauf und Lesen, letzte {years} Jahre"
-
-msgid "{title}\n{authors}\nRead on {date} · {days} days until read\nClick to show it in calibre"
-msgstr "{title}\n{authors}\nGelesen am {date} · {days} Tage bis zum Lesen\nKlicken, um es in calibre zu zeigen"
-
-msgid "Click a point to show the book in calibre."
-msgstr "Klick auf einen Punkt zeigt das Buch in calibre."
 
 # Report
 msgid "Save report…"
@@ -805,12 +781,6 @@ msgstr "Namen in mehreren Zeilen gelten nur für die erste: {names}"
 
 msgid "&Merge names"
 msgstr "Namen &zusammenfassen"
-
-msgid "Merged as \"{name}\""
-msgstr "Zusammengefasst als „{name}“"
-
-msgid "Counted as one series the next time the check runs."
-msgstr "Zählt ab der nächsten Prüfung als eine Reihe."
 
 # Forecast in hindsight (forecast_dialog.py)
 msgid "Forecast in hindsight"
@@ -1103,3 +1073,54 @@ msgstr "Diagramm. Mit den Pfeiltasten durch die Bücher gehen, mit der Eingabeta
 
 msgid "{date}: total {total}, read {read}, backlog {backlog}. Move through the months with the arrow keys; plus and minus zoom, Shift with the arrow keys moves the view, 0 resets it. The values are also available as a table."
 msgstr "{date}: Gesamt {total}, gelesen {read}, SuB {backlog}. Mit den Pfeiltasten durch die Monate gehen; Plus und Minus zoomen, Umschalt mit den Pfeiltasten verschiebt die Ansicht, 0 setzt sie zurück. Die Werte gibt es auch als Tabelle."
+
+msgid "{label}\n{count} books · {share} %\nClick or press Enter to show them in calibre"
+msgstr "{label}\n{count} Bücher · {share} %\nKlicken oder Eingabetaste drücken, um sie in calibre zu zeigen"
+
+msgid "{series}\n{unread} unread · {read} of {total} read\n{share} % of the TBR\nClick or press Enter to show the unread books in calibre"
+msgstr "{series}\n{unread} ungelesen · {read} von {total} gelesen\n{share} % des SuB\nKlicken oder Eingabetaste drücken, um die ungelesenen Bücher in calibre zu zeigen"
+
+msgid "{tag}\n{unread} unread · {read} read · {share} % unread\nClick or press Enter to show the unread books in calibre"
+msgstr "{tag}\n{unread} ungelesen · {read} gelesen · {share} % ungelesen\nKlicken oder Eingabetaste drücken, um die ungelesenen Bücher in calibre zu zeigen"
+
+msgid "{title}\n{authors}\nRead on {date} · {days} days until read\nClick or press Enter to show it in calibre"
+msgstr "{title}\n{authors}\nGelesen am {date} · {days} Tage bis zum Lesen\nKlicken oder Eingabetaste drücken, um es in calibre zu zeigen"
+
+msgid "Burn-up chart. On {date}: total {total}, read {read}, backlog {backlog}. The figures per year are in the table \"TBR per year\" above."
+msgstr "Burn-up-Diagramm. Am {date}: Gesamt {total}, gelesen {read}, SuB {backlog}. Die Zahlen pro Jahr stehen oben in der Tabelle „SuB pro Jahr“."
+
+msgid "Click a bar, or move with the arrow keys and press Enter, to show its books in calibre."
+msgstr "Auf einen Balken klicken oder mit den Pfeiltasten wählen und die Eingabetaste drücken, um dessen Bücher in calibre zu zeigen."
+
+msgid "Click a bar, or move with the arrow keys and press Enter, to show the unread books of that series in calibre."
+msgstr "Auf einen Balken klicken oder mit den Pfeiltasten wählen und die Eingabetaste drücken, um die ungelesenen Bücher der Reihe in calibre zu zeigen."
+
+msgid "Click a bar, or move with the arrow keys and press Enter, to show the unread books of that tag in calibre. A book has several tags, so the bars do not add up to the number of books."
+msgstr "Auf einen Balken klicken oder mit den Pfeiltasten wählen und die Eingabetaste drücken, um die ungelesenen Bücher des Schlagworts in calibre zu zeigen. Ein Buch hat mehrere Schlagwörter, die Balken ergeben also nicht die Zahl der Bücher."
+
+msgid "Click a point, or move with the arrow keys and press Enter, to show the book in calibre. Plus and minus zoom, Shift with the arrow keys moves the view, 0 resets the view."
+msgstr "Auf einen Punkt klicken oder mit den Pfeiltasten wählen und die Eingabetaste drücken, um das Buch in calibre zu zeigen. Plus und Minus zoomen, Umschalt mit den Pfeiltasten verschiebt die Ansicht, 0 setzt sie zurück."
+
+msgid "Keyboard: Tab to the chart, ←/→ move through the months, Page Up/Down jump a year, Home/End go to the first and last month, plus and minus zoom, Shift with ←/→ moves the view, 0 resets the view."
+msgstr "Tastatur: Mit Tab zum Diagramm, ←/→ gehen durch die Monate, Bild ↑/↓ springen ein Jahr, Pos1/Ende gehen zum ersten und letzten Monat, Plus und Minus zoomen, Umschalt mit ←/→ verschiebt die Ansicht, 0 setzt sie zurück."
+
+msgid "Keyboard: Tab to the chart, ←/→ move through the months, Page Up/Down jump a year, Home/End go to the first and last month."
+msgstr "Tastatur: Mit Tab zum Diagramm, ←/→ gehen durch die Monate, Bild ↑/↓ springen ein Jahr, Pos1/Ende gehen zum ersten und letzten Monat."
+
+msgid "Marked: {title}"
+msgstr "Markiert: {title}"
+
+msgid "Merged as \"{name}\" (counted as one series the next time the check runs)"
+msgstr "Zusammengefasst als „{name}“ (zählt bei der nächsten Prüfung als eine Reihe)"
+
+msgid "Purchase rate vs. reading rate. In {month}, the 12-month average was {added} books added and {read} books read per month."
+msgstr "Kaufrate vs. Leserate. Im {month} lag der 12-Monats-Durchschnitt bei {added} gekauften und {read} gelesenen Büchern pro Monat."
+
+msgid "Show burn-up chart"
+msgstr "Burn-up-Chart zeigen"
+
+msgid "Show details…"
+msgstr "Details zeigen…"
+
+msgid "TBR"
+msgstr "SuB"

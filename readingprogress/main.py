@@ -1,3 +1,4 @@
+import html
 import os
 import traceback
 import zipfile
@@ -38,7 +39,7 @@ from calibre_plugins.readingprogress.status_bar import (
 )
 from calibre_plugins.readingprogress.stock import stock_for_config
 from calibre_plugins.readingprogress.usage_stats import record
-from qt.core import QIcon, QMenu, QPixmap, QTimer, QToolButton, pyqtSignal
+from qt.core import QIcon, QMenu, QPixmap, Qt, QTimer, QToolButton, pyqtSignal
 
 
 def _setup_config():
@@ -183,6 +184,7 @@ class ReadingProgressAction(InterfaceAction):
         QTimer.singleShot(0, self._activate_popup_mode)
 
         self._status_button = None
+        self._status_details = ''
         self._listening_db = None
         self._status_timer = QTimer(self)
         self._status_timer.setSingleShot(True)
@@ -224,6 +226,20 @@ class ReadingProgressAction(InterfaceAction):
         self._count('status_bar')
         self.show_chart()
 
+    def _status_menu(self, pos):
+        """Context menu of the status-bar button (right click or Menu
+        key): the burn-up chart and the details of the tooltip."""
+        button = self._status_button
+        menu = QMenu(button)
+        menu.addAction(_('Show burn-up chart'), self._status_clicked)
+        menu.addAction(_('Show details…'), self._show_status_details)
+        menu.exec(button.mapToGlobal(pos))
+
+    def _show_status_details(self):
+        """The tooltip's lines in a dialog, for those who cannot hover."""
+        text = html.escape(self._status_details).replace('\n', '<br>')
+        info_dialog(self.gui, _('TBR'), text, show=True)
+
     # ------------------------------------------------------------------
     # TBR in the status bar
     # ------------------------------------------------------------------
@@ -232,6 +248,12 @@ class ReadingProgressAction(InterfaceAction):
             button = QToolButton(self.gui.status_bar)
             button.setAutoRaise(True)
             button.clicked.connect(self._status_clicked)
+            # Reachable by keyboard; the details that are otherwise only
+            # in the tooltip are in the context menu (Menu key).
+            button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            button.setContextMenuPolicy(
+                Qt.ContextMenuPolicy.CustomContextMenu)
+            button.customContextMenuRequested.connect(self._status_menu)
             self.gui.status_bar.addPermanentWidget(button)
             self._status_button = button
             self._listen_to(self.gui.current_db)
@@ -328,6 +350,7 @@ class ReadingProgressAction(InterfaceAction):
         text, tooltip = self._status_summary()
         button.setText(text)
         button.setToolTip(tooltip)
+        self._status_details = tooltip
         button.setAccessibleName(text)
         button.setAccessibleDescription(tooltip)
 
@@ -790,6 +813,7 @@ class ReadingProgressAction(InterfaceAction):
         from calibre_plugins.readingprogress.report import (
             HTML,
             build_report,
+            chart_alt_texts,
             report_format,
         )
         from calibre_plugins.readingprogress.series import (
@@ -841,11 +865,13 @@ class ReadingProgressAction(InterfaceAction):
                 (_('Purchase rate vs. reading rate'), RatesChartWidget(
                     data['rates'], _decimal_separator(), colors=colors)),
             ]
-            for caption, widget in charts:
+            alts = chart_alt_texts(data, _, _decimal_separator(),
+                                   _date_format())
+            for (caption, widget), key in zip(charts, ('burn_up', 'rates')):
                 png = _chart_png_base64(widget)
                 widget.deleteLater()
                 if png:
-                    images.append((caption, png))
+                    images.append((caption, png, alts.get(key)))
 
         text = build_report(
             data, fmt, _, _date_format(), _decimal_separator(),

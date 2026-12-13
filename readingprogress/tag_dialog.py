@@ -328,7 +328,7 @@ class TagChartWidget(KeyboardChart, QWidget):
     def _bar_text(self, index):
         entry = self.top[index]
         return _("{tag}\n{unread} unread · {read} read · {share} % unread\n"
-                 "Click to show the unread books in calibre").format(
+                 "Click or press Enter to show the unread books in calibre").format(
             tag=entry['tag'], unread=entry['unread'], read=entry['read'],
             share=_percent(entry['share'], self.decimal_sep))
 
@@ -395,10 +395,13 @@ class TagChartDialog(QDialog):
         layout.addWidget(self.chart, 1)
 
         row = QHBoxLayout()
-        row.addWidget(QLabel(
-            _("Click a bar to show the unread books of that tag in "
-              "calibre. A book has several tags, so the bars do not add up "
-              "to the number of books."), self))
+        hint = QLabel(
+            _("Click a bar, or move with the arrow keys and press Enter, "
+              "to show the unread books of that tag in calibre. A book has "
+              "several tags, so the bars do not add up to the number of "
+              "books."), self)
+        hint.setWordWrap(True)
+        row.addWidget(hint, 1)
         row.addStretch()
         add_table_button(row, self.chart)
         add_export_buttons(row, self.chart, 'tbr-by-tag')
