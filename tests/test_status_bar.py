@@ -105,35 +105,6 @@ def test_borrowed_books_are_left_out_when_enabled(make_db, config):
     assert compute_status(db, config, _tr, ".", today=TODAY)[0] == "TBR: 3"
 
 
-def test_reading_status_goes_into_the_tooltip(make_db, config):
-    books = {**BOOKS}
-    books[2] = {**books[2], "#status": "wird gelesen"}
-    db = make_db(books)
-    db.field_metadata = _Meta({"#gelesen": "bool", "#last_read": "datetime",
-                               "#status": "enumeration"})
-    config.update(status_column="#status")
-    _text, tooltip = compute_status(db, config, _tr, ".", today=TODAY)
-    assert "1" in tooltip.splitlines()[2]
-
-
-def test_reading_status_failure_does_not_break_the_summary(db, config):
-    original = db.all_field_for
-
-    def broken(field, ids):
-        if field == "#status":
-            raise RuntimeError("no such column")
-        return original(field, ids)
-
-    db.all_field_for = broken
-    errors = []
-    config.update(status_column="#status")
-    text, _tooltip = compute_status(
-        db, config, _tr, ".", today=TODAY,
-        on_error=lambda: errors.append(1))
-    assert text == "TBR: 2"
-    assert errors == [1]
-
-
 def test_month_goal_lines_follow_the_switch(db, config):
     config["show_month_goal"] = False
     _text, off = compute_status(db, config, _tr, ".", today=TODAY)

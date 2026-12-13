@@ -1,3 +1,37 @@
+## [2.0.0] – 2026-12-13
+
+This release trims the plugin to the TBR. The reading statistics below were
+removed because the plugin [Reading Nook](https://www.mobileread.com/forums/showthread.php?t=376498)
+implements them much better. Reading Progress keeps reading `#gelesen` and
+`#last_read`, so the burn-up chart, the forecast and the data quality check
+work as before. Version 1.12.0 still has the removed features.
+
+### Added
+
+- **Report:** The new section "TBR per year" lists books added, books read,
+  the change and the TBR at the end of each year.
+
+### Removed
+
+- **Reading status:** The status and progress columns are gone, with their
+  settings ("Status column", values for "in progress" and "paused",
+  "Progress column"), the line for the books in progress in the status-bar
+  tooltip and the "Status" tab of the data quality check. The settings are
+  deleted from the plugin's settings file once.
+- **Started series:** The menu entry and dialog are gone. "TBR by series" and
+  the series checks of the data quality dialog stay.
+- **Yearly reading goal:** The menu entry, the dialog, the goal section of the
+  report and the module that read the data of the plugin "Reading Goal" are
+  gone.
+- **Books per year and Year in review:** Both menu entries and dialogs are
+  gone, with the year-review section of the report. The report has a new
+  section "TBR per year" instead: books added, books read, change and TBR at
+  the end of each year.
+- **Reading speed:** The "Reading speed" section of the report and the line in
+  the header of the purchase/reading rate chart are gone, and with them the
+  duration in "Pages in the TBR" (years at the reading speed). The pages in
+  the TBR stay, as does the setting "Page count column".
+
 ## [1.12.0] – 2026-12-01
 
 ### Added

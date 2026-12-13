@@ -79,7 +79,6 @@ BAR_CHARTS = [
     ("age", dialogs.age, "books ·", "Click to show them in calibre"),
     ("series", dialogs.series_backlog, "% of the TBR", "Click to show"),
     ("tags", dialogs.tags, "% unread", "Click to show"),
-    ("years", dialogs.years, "", ""),
 ]
 
 
@@ -118,8 +117,8 @@ def test_bar_chart_ignores_clicks_on_empty_space(qt, shown, name, build,
 
 
 @pytest.mark.parametrize("build", [dialogs.age, dialogs.series_backlog,
-                                   dialogs.tags, dialogs.years],
-                         ids=["age", "series", "tags", "years"])
+                                   dialogs.tags],
+                         ids=["age", "series", "tags"])
 def test_bar_chart_hover_highlight_follows_the_mouse(qt, shown, build):
     dialog = _open(build(qt))
     chart = dialog.chart
@@ -247,22 +246,3 @@ def test_rates_tooltip_shows_the_month(qt, shown):
     text = hits[0][1]
     assert "Added:" in text and "Read:" in text and "average" in text
     dialog.close()
-
-
-# --- reading goal -----------------------------------------------------------
-
-def test_goal_tooltips_name_months_and_books(qt, shown):
-    clicked = []
-    dialog = _open(dialogs.goal(qt, on_show=clicked.append), 1200, 800)
-    chart = dialog.chart
-    hits = _sweep(chart, shown, step=6)
-    assert hits
-    texts = [t for _p, t in hits]
-    assert any("Read in total:" in t for t in texts)      # month strip
-    book_hits = [(p, t) for p, t in hits if " of " in t and "books" in t]
-    assert book_hits
-    assert "Book " in book_hits[0][1]
-
-    QTest.mouseClick(chart, LEFT, pos=book_hits[0][0])
-    assert len(clicked) == 1 and clicked[0]
-    assert qt_support.ERRORS == []

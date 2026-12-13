@@ -20,6 +20,19 @@ the books you have read and your backlog (TBR) developed month by month, back
 to the oldest book in the library. Everything runs inside calibre; no extra
 Python installation is needed.
 
+> [!NOTE]
+> **Reading Progress and Reading Nook.** Since version 2.0.0 the plugin
+> concentrates on the TBR: burn-up chart, forecast, purchase and reading
+> rates, age, series and tags, data quality and the report. The reading
+> statistics (books and pages per year, year in review, yearly goal, reading
+> speed, reading status and progress) were removed because the plugin
+> [Reading Nook](https://www.mobileread.com/forums/showthread.php?t=376498)
+> implements them much better. Reading Nook keeps its own data; Reading
+> Progress still reads `#gelesen` and `#last_read` (see
+> [Requirements](#requirements)), so keep those columns up to date. For the
+> older features, the release [v1.12.0](https://github.com/dkuester/calibre-burn-up-chart/releases/tag/v1.12.0)
+> stays available.
+
 ---
 
 ## Features
@@ -31,24 +44,18 @@ Python installation is needed.
 | **Gentle reduction** | A second, more realistic reference line, e.g. TBR halved by the target date (adjustable factor). |
 | **Required pace** | Below the title, as a compact table (one row per goal, one column per way): how many books per month to read, or at most to buy, to reach the goal (TBR = 0 and gentle reduction) by the target date. The ways are "only read more", "only buy less" and a mixed one (halve the buying and read the rest); with a purchase target set, one column. The info button explains the calculation, including the typical purchase and reading rates it rests on. |
 | **Forecast** | Continues today's TBR with the typical month (mean of the last 24 full months, the 10 % highest and lowest months capped at their neighbours, so bulk imports barely count) as a dashed line, with a shaded band for 80 % of cases and the realistic month range for TBR = 0 – or how fast it grows. Needs 3 full months; marked as preliminary below 12. |
-| **Yearly reading goal** | With the separately installed [Reading Goal](https://www.mobileread.com/forums/showthread.php?t=355769) plugin: list books read against the target over the year, projection, required pace, pages, monthly figures, previous-year comparison and all books read according to your own data. Reading Goal's data is only read. |
-| **Purchase rate vs. reading rate** | Books added and books read per month as 12-month averages, with the reading speed (pages per month and per day) in the header; the area between them shows whether the backlog shrinks or grows. Months with far more books added or read than the months around them (by at least 20 books, e.g. a bulk purchase or import) are marked with a grey strip and noted in the hover tooltip, so a jump in an average is easy to explain. |
+| **Purchase rate vs. reading rate** | Books added and books read per month as 12-month averages; the area between them shows whether the backlog shrinks or grows. Months with far more books added or read than the months around them (by at least 20 books, e.g. a bulk purchase or import) are marked with a grey strip and noted in the hover tooltip, so a jump in an average is easy to explain. |
 | **Forecast in hindsight** | Checks the forecast against what followed: the share of forecasts whose band held the actual TBR, per horizon (3, 6, 12 months), the mean error in books and a table of the single forecasts. The first months are calculated afterwards from your monthly counts with today's method (a look back, marked "calculated"); from this version on the plugin also records each month's forecast, which then replaces the calculated one ("recorded"). With at least 20 comparisons the dialog says if the band looks too narrow or too wide. |
-| **Books per year** | Books read per calendar year as bars, with the part whose read date is only estimated (no last-read date, so the date added stands in) drawn lighter. The header gives the average of the last five full years and the best year; the current year is marked as year to date. The tooltip names the books with an estimated date and any outlier month; a click on a bar shows that year's books in calibre. |
-| **Year in review** | A short report on one calendar year (the current one, in January the one just ended): books read with the previous-year comparison (a running year is compared with the same months of the year before), pages read, best month, thickest book, the change of the TBR with books added and read, and the longest series of months in which the TBR fell. A note says how many read dates are only estimated and how many books have no page count. "Show … books in calibre" lists the year's books; the report can be saved as HTML or Markdown. All of it is calculated from the figures the other dialogs use. |
 | **Purchase target** | An optional cap on books bought per month. The burn-up chart then shows the reading rate that target implies (instead of the two computed ways), and the purchase-rate chart adds a dashed target line with the deviation from it (a trimmed average over a rolling 12 months, and how many books over plan). |
-| **Reading speed** | Pages read per month and per day in the report, from the books with a known page count (only full months, so one month with a few long books does not skew it). It says on how many read books a page count was available; books without one are estimated with the median page count. |
-| **Subscription and library books** | Books from Kindle Unlimited, Skoobe, Onleihe or a library count as read, but not as added: they leave the total, the TBR, the purchase rate, the forecast, the reading delay and the age of the TBR (taking them out of the total alone would make the TBR too small). Books per year, the year in review and the reading speed still count them and name how many were borrowed. A Yes/No column marks them (the plugin can create it), optionally also a source column with its values and aliases. The data quality check lists likely placeholders (added on the day they were read, no file) and marks the ones you select, after your confirmation; its "Sources" tab shows the values of the source column. Off by default. |
+| **Subscription and library books** | Books from Kindle Unlimited, Skoobe, Onleihe or a library count as read, but not as added: they leave the total, the TBR, the purchase rate, the forecast, the reading delay and the age of the TBR (taking them out of the total alone would make the TBR too small). A Yes/No column marks them (the plugin can create it), optionally also a source column with its values and aliases. The data quality check lists likely placeholders (added on the day they were read, no file) and marks the ones you select, after your confirmation; its "Sources" tab shows the values of the source column. Off by default. |
 | **Days in TBR column** | One click in the settings adds a calibre column with each book's days in the TBR, always up to date and sortable. |
-| **Age of the TBR** | Unread books by whole years since they were added; click a bar to show those books in calibre. The header also gives the pages in the TBR (page counts of its books, the rest estimated with the median) and how long they last at your reading speed. The report's "Library" section has the same two figures. |
+| **Age of the TBR** | Unread books by whole years since they were added; click a bar to show those books in calibre. The header also gives the pages in the TBR (page counts of its books, the rest estimated with the median). The report's "Library" section has the same figure. |
 | **TBR by tag** | The 20 tags (or genres) with the most unread books as horizontal bars, unread and – lighter – read, with the unread share; a tag whose share is above the library's average is marked (▲), so you see which genres pile up. Tags with fewer than five books are left out. A book has several tags, so the bars do not add up to the number of books; the header says how many books have no tag. A click on a bar shows that tag's unread books in calibre. The tag field is calibre's `tags` or a custom column of tags (setting "Tag column"). |
-| **Age of the TBR** | Unread books by whole years since they were added; click a bar to show those books in calibre. |
-| **Started series** | Series begun but not finished, with progress, the next unread volume and when the series was last read, stalled ones first; shows the next volume in calibre. |
 | **TBR by series** | The 20 series with the most unread books as bars, with their share of the TBR; click a bar to show the series' unread books in calibre. |
-| **TBR in the status bar** | Permanently "TBR: 1652 ▲172" with the change against 12 months ago; tooltip with read/total, books in progress, the monthly goal, milestone, records, the short-term trend and the required pace, click opens the burn-up chart. Can be turned off. |
+| **TBR in the status bar** | Permanently "TBR: 1652 ▲172" with the change against 12 months ago; tooltip with read/total, the monthly goal, milestone, records, the short-term trend and the required pace, click opens the burn-up chart. Can be turned off. |
 | **Merge series names** | One series under several names, e.g. read partly in German and partly in English (`Die Nebelgeborenen = Mistborn`), counts as one in the series analyses; a volume read in one language counts as read. Groups from the data quality check can be taken over with one click. The series names in calibre stay unchanged. |
-| **Report** | Saves the key figures as Markdown or as a single HTML page with the burn-up and rate charts, plus the yearly goal with Reading Goal. |
-| **Data quality check** | Lists read books without a read date or read before being added, and series problems: one series under several names, duplicate volume numbers and gaps (an earlier volume unread although a later one is read), plus days that look like a bulk import (many books from many series and authors), whose date added is probably wrong, and an "Unusual months" tab for months in the forecast window with far more books added than usual or many read books without a read date, which can skew the forecast (the burn-up chart then adds a line to the forecast legend; nothing is left out of the forecast). With a status column set, a "Status" tab lists books whose status does not fit: marked as read but "in progress" or "paused", begun (progress above 0 %) without a matching status, and "in progress" without any progress. Shows the books in calibre's book list for fixing. |
+| **Report** | Saves the key figures as Markdown or as a single HTML page with the burn-up and rate charts. Includes a table "TBR per year": books added, books read, change and TBR at the end of each year. |
+| **Data quality check** | Lists read books without a read date or read before being added, and series problems: one series under several names, duplicate volume numbers and gaps (an earlier volume unread although a later one is read), plus days that look like a bulk import (many books from many series and authors), whose date added is probably wrong, and an "Unusual months" tab for months in the forecast window with far more books added than usual or many read books without a read date, which can skew the forecast (the burn-up chart then adds a line to the forecast legend; nothing is left out of the forecast). Shows the books in calibre's book list for fixing. |
 | **Reading delay** | For each book marked as read: the time between adding it to calibre and reading it, as a scatter plot with median and mean; hover names the book, click shows it in calibre. |
 | **Time range** | Show all time, or only the last 5 or 2 years up to today. |
 | **Interactive** | Tooltips in every chart. In the burn-up and reading-delay charts, zoom with the mouse wheel, pan by dragging, double-click to reset. |
@@ -80,21 +87,16 @@ Python installation is needed.
 
 ## Usage
 
-The toolbar button opens a menu with five charts (six with Reading Goal), the started series, a data check and a report:
+The toolbar button opens a menu with the charts, a data check and a report:
 
 - **Burn-up chart**: library size, books read and backlog over time.
-- **Reading goal**: progress of the Reading Goal plugin's yearly list against the target. Shown only when the plugin has data for the current library.
 - **Time between purchase and reading**: the reading delay per book.
 - **Purchase rate vs. reading rate**: books added and read per month.
-- **Books per year**: books read per calendar year; a click on a bar shows that year's books in calibre.
-- **Year in review**: the key figures of one year, to save as a report.
 - **Forecast in hindsight**: how often the actual TBR stayed inside the forecast band 3, 6 and 12 months later (it should be 80 % of the time), with the mean error and every single comparison.
-- **Age of the TBR**: unread books by years since they were added, with the pages in the TBR and how long they last at your reading speed in the header.
+- **Age of the TBR**: unread books by years since they were added, with the pages in the TBR in the header.
 - **TBR by tag**: the tags (genres) with the most unread books and their unread share; a click shows the books.
-- **Age of the TBR**: unread books by years since they were added.
-- **Started series**: series begun but not finished, with the next volume to read.
 - **TBR by series**: the series with the most unread books.
-- **Check data quality**: read books without a usable read date, series problems (several names, duplicate volume numbers, gaps), bulk-import days and books whose status does not fit, to fix them in calibre; series under several names can be merged from there.
+- **Check data quality**: read books without a usable read date, series problems (several names, duplicate volume numbers, gaps), and bulk-import days, to fix them in calibre; series under several names can be merged from there.
 - **Save report…**: the key figures as Markdown, or as an HTML page with charts.
 
 The right of the status bar permanently shows the TBR, e.g. "TBR: 1652 ▲172"
@@ -110,12 +112,6 @@ that, the reduction streak counts the months in a row in which the TBR fell (the
 current month counts once it is below 0), with your record, and the next milestone
 (a round TBR below today's, in steps of 100) says how many books are to go.
 
-If the library has a status column (e.g. "TBR", "reading", "paused"), the tooltip also counts
-the books being read, paused and *started*, e.g. "In progress: 5 · paused: 4 · started: 6". A
-book counts as started if it is not read, its status is neither of the two and its progress
-column shows more than 0 % – begun without the status saying so. The line only appears for
-non-zero parts and the books are still counted in the TBR.
-
 Below the change against 12 months ago, "Last 6 months: +8.5 per month (typical) · forecast: +4.9"
 sets the typical monthly change of the TBR (the median of the last six full months, so one bulk
 month hardly moves it) against the slope of the forecast. The forecast rests on 24 months and so
@@ -129,7 +125,7 @@ switches *Show forecast line*, *Show the TBR in the status bar* and *Show the
 monthly goal in the tooltip*, and the submenu *Goals* (target date, gentle
 reduction, target purchase rate), each of which opens a small input. *Settings…*
 opens the full page. Menu and page store the same values. The columns, the
-status values, the subscription/loan setup and the colors stay on the page.
+subscription/loan setup and the colors stay on the page.
 
 *Preferences → Advanced → Plugins → Reading Progress → Customize plugin*:
 
@@ -139,19 +135,16 @@ status values, the subscription/loan setup and the colors stay on the page.
 | Gentle reduction (factor) | Share of the TBR left on the target date. `0.50` means the TBR is halved by then. |
 | Show forecast line | Draws the forecast line with its uncertainty band and note (on by default). |
 | Show the TBR in the status bar | Shows the whole library's TBR on the right of calibre's status bar (on by default). |
-| Status column (optional) | Column with the status of a book (enumeration or text, default `#status`). Counts the books in progress in the status-bar tooltip; empty turns it off. |
-| Values for "in progress" / "paused" | The status values that mean "being read" and "paused", comma separated, case does not matter. Defaults cover German and English. |
-| Progress column (optional) | Column with the reading progress in percent (default `#reading_progress`), for the "started" count; empty turns it off. |
 | Count which features I use | Off by default. Counts how often each feature is opened (per month, last 12 months) and keeps only these numbers on this computer – see [Privacy](#privacy). "Show usage…" shows, copies and deletes them. |
 | Tag column | The field "TBR by tag" groups the books by: `tags` (calibre's own tags, the default) or a custom column of tags, e.g. a genre column. |
 | Show the monthly goal and records in its tooltip | Adds the monthly goal, the reduction streak, the next milestone and the books read against the record to the tooltip (on by default). |
 | Colors | Color of each series and reference line. Empty means "follow the theme"; *Reset colors to theme defaults* clears all custom colors. |
 | Custom column "read" / "last read" | Lookup names of the two columns, if yours are named differently. |
 | Target purchase rate | Optional cap on books bought per month. If set, the burn-up chart shows the reading rate that target implies, and the "Purchase rate vs. reading rate" chart draws a target line and your deviation from it (rolling 12 months). |
-| Page count column | `pages` (calibre's own page count) by default. Set a custom column (e.g. from the Count Pages plugin) to use its page numbers for the reading speed instead; a custom column can also hold counts you add by hand, e.g. for paper books. |
+| Page count column | `pages` (calibre's own page count) by default. Set a custom column (e.g. from the Count Pages plugin) to use its page numbers for the pages in the TBR instead; a custom column can also hold counts you add by hand, e.g. for paper books. |
 | Create column "Days in TBR" | Adds a column `#days_in_tbr` that calibre computes itself: days between adding and reading for read books, days since adding for unread ones. Sort by it to find the books you have owned longest without reading. Restart calibre afterwards. |
 | Count subscription/loan books as read only | Turns the feature above on. Needs the Yes/No column (*Create column "Subscription/loan"* adds `#abo_leihe`; restart calibre afterwards) and/or a source column (e.g. `#quelle`) with the source values that mean "borrowed" (default `Kindle Unlimited, Skoobe, Onleihe, Bücherei`) and aliases for other spellings, e.g. `KU = Kindle Unlimited`. A book counts as borrowed if the column says Yes or its source matches. |
-| Merge series | One series per line, its names in calibre separated by `=`, e.g. `Die Nebelgeborenen = Mistborn`. The first name is displayed. "Started series", "TBR by series", the series checks and the report count them as one series. |
+| Merge series | One series per line, its names in calibre separated by `=`, e.g. `Die Nebelgeborenen = Mistborn`. The first name is displayed. "TBR by series", the series checks and the report count them as one series. |
 
 The settings are stored in `plugins/readingprogress.json` in calibre's
 configuration folder and persist across restarts.
@@ -209,24 +202,18 @@ readingprogress/
 ├── chart_logic.py           # Qt-free chart geometry, hit-testing, zoom/pan arithmetic
 ├── age_dialog.py            # age-of-the-TBR dialog
 ├── chart_dialog.py          # burn-up chart dialog (QPainter)
-├── goal_dialog.py           # yearly reading goal dialog
 ├── data_gaps.py             # Qt-free, months that skew the forecast
 ├── import_days.py           # Qt-free bulk-import day detection
 ├── quality_dialog.py        # data quality dialog
 ├── rates_dialog.py          # purchase rate vs. reading rate dialog
-├── year_dialog.py           # books-per-year dialog
-├── year_review.py           # Qt-free figures of the year in review
-├── year_review_dialog.py    # year-in-review dialog
-├── reading_goal.py          # Qt-free, read-only Reading Goal data
 ├── report.py                # Qt-free Markdown/HTML report
-├── series.py                # Qt-free series data, merging, series checks, started series, TBR by series
+├── series.py                # Qt-free series data, merging, series checks, TBR by series
 ├── tag_dialog.py            # TBR-by-tag dialog
 ├── quick_settings.py        # small input dialogs for the menu settings
 ├── loans.py                 # Qt-free: borrowed books left out of the stock
 ├── tag_stats.py             # Qt-free unread and read books per tag
 ├── series_backlog_dialog.py # TBR-by-series chart dialog
 ├── status_summary.py        # Qt-free text and tooltip of the status-bar TBR
-├── started_dialog.py        # started-series dialog
 ├── delay_dialog.py          # reading-delay chart dialog
 ├── export_reading_status.py # reads the live calibre database
 ├── localization.py          # gettext setup
@@ -292,7 +279,6 @@ titles or other book data – in the same settings file, on your computer only.
 |---|---|---|
 | [calibre](https://calibre-ebook.com) by Kovid Goyal | The host application: library, database, interface and plugin API. | GPL v3 |
 | [Qt 6](https://www.qt.io) and [PyQt6](https://www.riverbankcomputing.com/software/pyqt/) | Bundled with calibre; all dialogs and charts (QPainter). | LGPL v3 (Qt), GPL v3 (PyQt) |
-| [Reading Goal](https://www.mobileread.com/forums/showthread.php?t=355769) by Thiago Oliveira | calibre plugin whose yearly goal the "Reading goal" chart reads (read-only). | GPL v3 |
 | [pytest](https://pytest.org), [pytest-cov](https://github.com/pytest-dev/pytest-cov), [ruff](https://github.com/astral-sh/ruff), [matplotlib](https://matplotlib.org) | Development only: tests, coverage, lint and the icon. | MIT, MIT, MIT, PSF-based |
 
 ## AI assistance

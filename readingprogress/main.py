@@ -15,7 +15,6 @@ from calibre_plugins.readingprogress.config_helpers import (
     date_format,
     decimal_separator,
     describe_column_problems,
-    parse_status_values,
     usable_loan_columns,
 )
 from calibre_plugins.readingprogress.config_setup import (
@@ -23,8 +22,6 @@ from calibre_plugins.readingprogress.config_setup import (
     run_migrations,
 )
 from calibre_plugins.readingprogress.loans import (
-    full_library,
-    loans_by_year,
     parse_aliases,
     parse_values,
 )
@@ -145,18 +142,12 @@ class ReadingProgressAction(InterfaceAction):
         # Menu with both options – appears when clicking the arrow
         menu = QMenu(self.gui)
         menu.addAction(_('Burn-up chart'), self.show_chart)
-        # Only shown while Reading Goal has data for the current library
-        self.goal_action = menu.addAction(_('Reading goal'),
-                                          self.show_goal)
         menu.addAction(_('Time between purchase and reading'),
                        self.show_delay)
         menu.addAction(_('Purchase rate vs. reading rate'),
                        self.show_rates)
-        menu.addAction(_('Books per year'), self.show_years)
-        menu.addAction(_('Year in review'), self.show_year_review)
         menu.addAction(_('Forecast in hindsight'), self.show_forecast_review)
         menu.addAction(_('Age of the TBR'), self.show_age)
-        menu.addAction(_('Started series'), self.show_started)
         menu.addAction(_('TBR by series'), self.show_series_backlog)
         menu.addAction(_('TBR by tag'), self.show_tags)
         menu.addSeparator()
@@ -184,7 +175,6 @@ class ReadingProgressAction(InterfaceAction):
                         self._ask_purchase_target)
         menu.addAction(_('Settings…'), self._open_settings)
         menu.aboutToShow.connect(self._sync_switches)
-        menu.aboutToShow.connect(self._update_goal_action)
         self.qaction.setMenu(menu)
 
         # Reconfigure the QToolButton after the toolbar is created:
@@ -384,29 +374,6 @@ class ReadingProgressAction(InterfaceAction):
             show=True)
         return None
 
-    def _goal_years(self):
-        """Goal years of the Reading Goal plugin for the current library
-        (see ``reading_goal.parse_goal_data()``), or ``None``. Its file is
-        only read, never written."""
-        from calibre.utils.config import config_dir
-        from calibre_plugins.readingprogress.reading_goal import (
-            goal_data_path,
-            load_goal_data,
-        )
-        try:
-            library_id = self.gui.current_db.library_id
-        except Exception:
-            return None
-        return load_goal_data(goal_data_path(config_dir, library_id))
-
-    def _update_goal_action(self):
-        try:
-            visible = self._goal_years() is not None
-        except Exception as e:
-            print(f'ReadingProgress: Reading Goal data error: {e}')
-            visible = False
-        self.goal_action.setVisible(visible)
-
     @staticmethod
     def _colors():
         return {key: config[f'color_{key}'] for key in DEFAULT_COLORS}
@@ -474,28 +441,6 @@ class ReadingProgressAction(InterfaceAction):
                     target_buy_rate=config['target_buy_rate'],
                     forecast_hint=hint).exec()
 
-    def show_goal(self):
-        self._count('reading_goal')
-        from datetime import date
-
-        from calibre_plugins.readingprogress.goal_dialog import YearGoalDialog
-        from calibre_plugins.readingprogress.reading_goal import (
-            library_events,
-        )
-
-        years = self._goal_years()
-        if years is None:
-            self.gui.status_bar.show_message(
-                _('The Reading Goal plugin has no data for this library.'),
-                8000)
-            return
-        events = self._read_library(library_events)
-        if events is None:
-            return
-        YearGoalDialog(years, events, date.today(), _date_format(),
-                       _decimal_separator(), self.gui, colors=self._colors(),
-                       on_show=self._show_in_library).exec()
-
     def show_delay(self):
         self._count('delay')
         from calibre_plugins.readingprogress.delay_dialog import DelayChartDialog
@@ -537,26 +482,17 @@ class ReadingProgressAction(InterfaceAction):
             compute_rates,
             export_snapshots,
             purchase_adherence,
-            reading_speed,
         )
         from calibre_plugins.readingprogress.rates_dialog import (
             RatesChartDialog,
         )
 
         def fetch(db_api, read_column, last_read_column):
-            info = export_snapshots(db_api, read_column, last_read_column)
-            try:
-                speed = reading_speed(full_library(db_api), read_column,
-                                      last_read_column,
-                                      config['pages_column'])
-            except (KeyError, ValueError):   # unusable page-count column
-                speed = None
-            return info, speed
+            return export_snapshots(db_api, read_column, last_read_column)
 
-        data = self._read_library(fetch)
-        if data is None:
+        info = self._read_library(fetch)
+        if info is None:
             return
-        info, speed = data
         rates = compute_rates(info['rows'])
         target = config['target_buy_rate']
         adherence = (purchase_adherence(rates, target)
@@ -565,98 +501,7 @@ class ReadingProgressAction(InterfaceAction):
             rates, _decimal_separator(), self.gui,
             colors=self._colors(), time_range=config['time_range'],
             on_time_range_changed=self._save_time_range,
-            target=target, adherence=adherence, speed=speed).exec()
-
-    def show_years(self):
-        self._count('books_per_year')
-        from calibre_plugins.readingprogress.export_reading_status import (
-            compute_rates,
-            export_snapshots,
-            read_outliers_by_year,
-            reads_by_year,
-            yearly_summary,
-        )
-        from calibre_plugins.readingprogress.year_dialog import (
-            YearChartDialog,
-        )
-
-        def fetch(db_api, read_column, last_read_column):
-            # Every book read counts, the borrowed ones too (named in the
-            # tooltip); the outlier months are those of the own stock
-            years = reads_by_year(full_library(db_api), read_column,
-                                  last_read_column)
-            rows = export_snapshots(db_api, read_column,
-                                    last_read_column)['rows']
-            return (years, read_outliers_by_year(compute_rates(rows)),
-                    loans_by_year(db_api, read_column, last_read_column))
-
-        data = self._read_library(fetch)
-        if data is None:
-            return
-        years, outliers, loans = data
-        if not years:
-            self.gui.status_bar.show_message(
-                _('No data available for this analysis.'), 8000)
-            return
-        YearChartDialog(years, yearly_summary(years), outliers,
-                        _decimal_separator(), self.gui,
-                        colors=self._colors(),
-                        on_show=self._show_in_library, loans=loans).exec()
-
-    def show_year_review(self):
-        self._count('year_review')
-        from datetime import date
-
-        from calibre_plugins.readingprogress.export_reading_status import (
-            book_pages,
-            compute_rates,
-            export_snapshots,
-            median_pages,
-            read_outliers_by_year,
-            reads_by_year,
-        )
-        from calibre_plugins.readingprogress.year_review import review
-        from calibre_plugins.readingprogress.year_review_dialog import (
-            YearReviewDialog,
-        )
-
-        def fetch(db_api, read_column, last_read_column):
-            # The TBR figures come from the own stock, the books read
-            # (and so the pages) from the whole library
-            whole = full_library(db_api)
-            years = reads_by_year(whole, read_column, last_read_column)
-            rows = export_snapshots(db_api, read_column,
-                                    last_read_column)['rows']
-            read_rows = (export_snapshots(whole, read_column,
-                                          last_read_column)['rows']
-                         if whole is not db_api else rows)
-            ids = [b for y in years.values()
-                   for b in y['known'] + y['estimated']]
-            pages = book_pages(whole, config['pages_column'])
-            return (years, rows, pages, median_pages(pages),
-                    whole.all_field_for('title', ids),
-                    read_outliers_by_year(compute_rates(rows)), read_rows,
-                    loans_by_year(db_api, read_column, last_read_column))
-
-        data = self._read_library(fetch)
-        if data is None:
-            return
-        years, rows, pages, median, titles, outliers, read_rows, loans = data
-        today = date.today()
-        if not years:
-            self.gui.status_bar.show_message(
-                _('No data available for this analysis.'), 8000)
-            return
-        # In January the year just ended is the one to look at
-        year = today.year - 1 if today.month == 1 else today.year
-        shown = list(range(today.year, min(years) - 1, -1))
-        YearReviewDialog(
-            shown,
-            lambda y: review(rows, years, pages, median, titles, outliers,
-                             y, today, read_rows=read_rows, loans=loans),
-            year if year in shown else today.year,
-            _decimal_separator(), self.gui,
-            on_show=self._show_in_library).exec()
+            target=target, adherence=adherence).exec()
 
     def show_quality(self):
         self._count('quality')
@@ -669,7 +514,6 @@ class ReadingProgressAction(InterfaceAction):
             compute_rates,
             export_snapshots,
             find_date_problems,
-            status_problems,
         )
         from calibre_plugins.readingprogress.import_days import (
             find_import_days,
@@ -689,11 +533,6 @@ class ReadingProgressAction(InterfaceAction):
                                               db_api.all_book_ids())
             series_problems = find_series_problems(
                 collect_series(db_api, read_column), config['series_merge'])
-            status = status_problems(
-                db_api, config['status_column'].strip(),
-                parse_status_values(config['status_reading']),
-                parse_status_values(config['status_paused']),
-                read_column, config['progress_column'].strip() or None)
             import_days = find_import_days(db_api, read_column,
                                            last_read_column)
             rates = compute_rates(
@@ -703,7 +542,7 @@ class ReadingProgressAction(InterfaceAction):
                               added_by_month(db_api))
             return (problems,
                     sum(1 for v in read_flags.values() if v is True),
-                    series_problems, import_days, status, gaps,
+                    series_problems, import_days, gaps,
                     forecast_effect(rates, gaps), self._loan_candidates(
                         db_api, read_column, last_read_column),
                     self._loan_sources(db_api))
@@ -711,16 +550,16 @@ class ReadingProgressAction(InterfaceAction):
         result = self._read_library(fetch)
         if result is None:
             return
-        (problems, read_total, series_problems, import_days, status, gaps,
+        (problems, read_total, series_problems, import_days, gaps,
          effect, loan_rows, loan_sources) = result
         if (not problems and not series_problems and not import_days
-                and not status and not gaps and not loan_rows
+                and not gaps and not loan_rows
                 and not loan_sources):
             info_dialog(
                 self.gui, _('Data quality'),
                 _('All read books have a usable read date, and no series '
-                  'problems, bulk imports, status problems or unusual '
-                  'months were found.'),
+                  'problems, bulk imports or unusual months were '
+                  'found.'),
                 show=True)
             return
 
@@ -729,7 +568,7 @@ class ReadingProgressAction(InterfaceAction):
                       series_problems=series_problems,
                       import_days=import_days,
                       on_merge=self._merge_series_names,
-                      status_problems=status, gap_months=gaps,
+                      gap_months=gaps,
                       forecast_effect=effect,
                       decimal_sep=_decimal_separator(),
                       loan_candidates=loan_rows,
@@ -815,7 +654,6 @@ class ReadingProgressAction(InterfaceAction):
             age_buckets,
             backlog_ages,
             median_age_years,
-            reading_speed,
             tbr_pages,
         )
         from calibre_plugins.readingprogress.report import tbr_pages_line
@@ -824,17 +662,14 @@ class ReadingProgressAction(InterfaceAction):
             ages = backlog_ages(db_api, read_column)
             try:
                 pages = tbr_pages(db_api, read_column, config['pages_column'])
-                speed = reading_speed(full_library(db_api), read_column,
-                                      last_read_column,
-                                      config['pages_column'])
             except (KeyError, ValueError):   # unusable page-count column
-                pages = speed = None
-            return ages, pages, speed
+                pages = None
+            return ages, pages
 
         data = self._read_library(fetch)
         if data is None:
             return
-        ages, pages, speed = data
+        ages, pages = data
         if not ages:
             self.gui.status_bar.show_message(
                 _('No data available for this analysis.'), 8000)
@@ -847,36 +682,8 @@ class ReadingProgressAction(InterfaceAction):
         AgeChartDialog(age_buckets(ages), MAX_AGE_YEARS, summary,
                        _decimal_separator(), self.gui, colors=self._colors(),
                        on_show=self._show_in_library,
-                       pages_line=tbr_pages_line(pages, speed, _,
+                       pages_line=tbr_pages_line(pages, _,
                                                  _decimal_separator())).exec()
-
-    def show_started(self):
-        self._count('started_series')
-        from calibre_plugins.readingprogress.series import (
-            collect_series,
-            merge_series,
-            started_series,
-        )
-        from calibre_plugins.readingprogress.started_dialog import (
-            StartedSeriesDialog,
-        )
-
-        started = self._read_library(
-            lambda db_api, read_column, last_read_column: started_series(
-                merge_series(collect_series(db_api, read_column,
-                                            last_read_column),
-                             config['series_merge'])))
-        if started is None:
-            return
-        if not started:
-            info_dialog(
-                self.gui, _('Started series'),
-                _('No started series: every series with at least two books '
-                  'is either unread or read completely.'), show=True)
-            return
-
-        StartedSeriesDialog(started, _date_format(), self.gui,
-                            on_show=self._show_in_library).exec()
 
     def show_series_backlog(self):
         self._count('series_backlog')
@@ -975,15 +782,8 @@ class ReadingProgressAction(InterfaceAction):
         from calibre_plugins.readingprogress.export_reading_status import (
             collect_report_data,
         )
-        from calibre_plugins.readingprogress.goal_dialog import (
-            YearGoalChartWidget,
-        )
         from calibre_plugins.readingprogress.rates_dialog import (
             RatesChartWidget,
-        )
-        from calibre_plugins.readingprogress.reading_goal import (
-            library_events,
-            report_data,
         )
         from calibre_plugins.readingprogress.report import (
             HTML,
@@ -998,7 +798,6 @@ class ReadingProgressAction(InterfaceAction):
 
         target_date, reduction_factor = target_settings(config)
         today = date.today()
-        years = self._goal_years()
 
         def fetch(db_api, read_column, last_read_column):
             data = collect_report_data(db_api, read_column,
@@ -1009,16 +808,11 @@ class ReadingProgressAction(InterfaceAction):
             data['quality'].update(problem_counts(find_series_problems(
                 collect_series(db_api, read_column),
                 config['series_merge'])))
-            events = (library_events(db_api, read_column, last_read_column)
-                      if years else None)
-            data['goal'] = (report_data(years, events, today)
-                            if years else None)
-            return data, events
+            return data
 
-        result = self._read_library(fetch)
-        if result is None:
+        data = self._read_library(fetch)
+        if data is None:
             return
-        data, events = result
 
         path = choose_save_file(
             self.gui, 'readingprogress-report', _('Save report'),
@@ -1045,11 +839,6 @@ class ReadingProgressAction(InterfaceAction):
                 (_('Purchase rate vs. reading rate'), RatesChartWidget(
                     data['rates'], _decimal_separator(), colors=colors)),
             ]
-            if years:
-                charts.append((_('Reading goal'), YearGoalChartWidget(
-                    years, events, today, _date_format(),
-                    _decimal_separator(), colors=colors,
-                    year=data['goal']['summary']['year'])))
             for caption, widget in charts:
                 png = _chart_png_base64(widget)
                 widget.deleteLater()

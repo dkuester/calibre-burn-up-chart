@@ -189,7 +189,7 @@ FORECAST_MIN_MONTHS = 3
 FORECAST_FULL_MONTHS = 12
 FORECAST_MAX_MONTHS = 24
 # Share of the months dropped at each end of the trimmed mean (purchase
-# adherence, reading speed)
+# adherence)
 TRIM_SHARE = 0.2
 # Share of the months capped at each end of the capped mean (forecast)
 CAP_SHARE = 0.1
@@ -689,8 +689,7 @@ def tbr_pages(db_api, read_column=None, pages_column=None):
 
     The TBR is the unread books with a date added, as the burn-up chart
     counts it. A book without a page count is estimated with the median
-    page count of the library (as :func:`reading_speed` does for read
-    books); nothing is written to the database.
+    page count of the library; nothing is written to the database.
 
     :return: dict with ``books`` (books in the TBR), ``known_books`` (with
         a page count), ``known_pages`` (their pages), ``median_pages``
@@ -715,94 +714,6 @@ def tbr_pages(db_api, read_column=None, pages_column=None):
             "known_pages": known_pages, "median_pages": median,
             "estimated_pages": known_pages + (len(unread) - len(known))
             * median}
-
-
-def reading_speed(db_api, read_column=None, last_read_column=None,
-                  pages_column=None, today=None, months=FORECAST_MAX_MONTHS):
-    """Pages read per month and per day, from books with a known page count.
-
-    Uses the read dates of the books marked as read, with the same rules
-    as :func:`export_snapshots`: a read book without a usable read date
-    counts at its date added. A read book without a page count is
-    estimated with the median page count of the library (nothing is
-    written to the database). Only full months count (not the first, not
-    the current) and only the last ``months`` of them, as a trimmed mean,
-    so one month with a few long books does not dominate. Months with no
-    reading count as 0.
-
-    :return: dict with ``status`` (:data:`FORECAST_NONE` below
-        :data:`FORECAST_MIN_MONTHS` full months, else
-        :data:`FORECAST_OK`), ``months`` (full months used),
-        ``pages_per_month`` and ``pages_per_day`` (``None`` without
-        enough data), ``read_books`` and ``known_books`` (read books in
-        the window, with a known page count) and ``median_pages`` (the
-        estimate used for the others, ``None`` if there are none).
-    """
-    if read_column is None:
-        read_column = READ_COLUMN
-    if last_read_column is None:
-        last_read_column = LAST_READ_COLUMN
-
-    all_ids = db_api.all_book_ids()
-    added_map     = db_api.all_field_for("timestamp", all_ids)
-    read_map      = db_api.all_field_for(read_column, all_ids)
-    last_read_map = db_api.all_field_for(last_read_column, all_ids)
-    pages = book_pages(db_api, pages_column)
-    median = median_pages(pages)
-
-    per_month = defaultdict(lambda: [0, 0, 0])   # pages, known, read
-    for book_id in all_ids:
-        added = to_date(added_map.get(book_id))
-        if added is None or read_map.get(book_id) is not True:
-            continue
-        last_read = to_date(last_read_map.get(book_id))
-        when = added if (last_read is None or last_read < added) else last_read
-        entry = per_month[(when.year, when.month)]
-        entry[2] += 1
-        count = pages.get(book_id, 0)
-        if count > 0:
-            entry[0] += count
-            entry[1] += 1
-
-    if today is None:
-        today = date.today()
-
-    result = {"status": FORECAST_NONE, "months": 0, "pages_per_month": None,
-              "pages_per_day": None, "read_books": 0, "known_books": 0,
-              "median_pages": median}
-    if not per_month:
-        return result
-
-    # Every calendar month from the first to the last read month, then
-    # the full months only.
-    current = min(per_month)
-    last = max(per_month)
-    span = []
-    while current <= last:
-        span.append(current)
-        current = (current[0] + (current[1] == 12), current[1] % 12 + 1)
-
-    full = [per_month.get(key, [0, 0, 0]) for key in span[1:]
-            if month_end(*key) < month_end(today.year, today.month)]
-    window = full[-months:]
-    result["months"] = len(window)
-    result["read_books"] = sum(e[2] for e in window)
-    result["known_books"] = sum(e[1] for e in window)
-    if len(window) < FORECAST_MIN_MONTHS:
-        return result
-    if median is not None:
-        # Estimate the read books without a page count with the median.
-        monthly = [pages_m + (read_m - known_m) * median
-                   for pages_m, known_m, read_m in window]
-    else:
-        monthly = [pages_m for pages_m, _known, _read in window]
-    pages_per_month = trimmed_mean(monthly)
-    result.update({
-        "status": FORECAST_OK,
-        "pages_per_month": pages_per_month,
-        "pages_per_day": pages_per_month / DAYS_PER_MONTH,
-    })
-    return result
 
 
 # Problem kinds reported by find_date_problems()
@@ -921,239 +832,6 @@ def backlog_ages(db_api, read_column=None, today=None):
     return ages
 
 
-def _status_values(value):
-    """The lower-cased status values of one book: a single value, or the
-    values of a column that holds several."""
-    if value is None:
-        return set()
-    if isinstance(value, (tuple, list, set)):
-        return {str(v).strip().lower() for v in value if v is not None}
-    return {str(value).strip().lower()}
-
-
-def reading_status(db_api, status_column, reading_values, paused_values,
-                   read_column=None, progress_column=None):
-    """How many unread books are being read, are paused or were begun.
-
-    ``status_column`` holds a status such as "SuB" or "wird gelesen" per
-    book (an enumeration or text column, or one with several values);
-    ``reading_values`` and ``paused_values`` are the sets of lower-cased
-    values that mean "being read" and "paused" (see
-    ``config_helpers.parse_status_values``). Books marked as read are
-    left out. A book counts as ``started`` when its status is neither of
-    them but its ``progress_column`` (a number, in percent) is above 0 –
-    begun without the status saying so.
-
-    :return: dict with ``reading``, ``paused`` and ``started`` counts, or
-        ``None`` if there is no ``status_column`` or it does not exist.
-    """
-    if not status_column:
-        return None
-    if read_column is None:
-        read_column = READ_COLUMN
-    ids = db_api.all_book_ids()
-    try:
-        status_map = db_api.all_field_for(status_column, ids)
-    except (KeyError, ValueError):
-        return None
-    read_map = db_api.all_field_for(read_column, ids)
-    progress_map = {}
-    if progress_column:
-        try:
-            progress_map = db_api.all_field_for(progress_column, ids)
-        except (KeyError, ValueError):
-            progress_map = {}
-
-    counts = {"reading": 0, "paused": 0, "started": 0}
-    for book_id in ids:
-        if read_map.get(book_id) is True:
-            continue
-        values = _status_values(status_map.get(book_id))
-        if values & reading_values:
-            counts["reading"] += 1
-        elif values & paused_values:
-            counts["paused"] += 1
-        else:
-            try:
-                progress = float(progress_map.get(book_id))
-            except (TypeError, ValueError):
-                continue
-            if progress > 0:
-                counts["started"] += 1
-    return counts
-
-
-# Kinds of status_problems(), in the order they are listed
-STATUS_READ_BUT_ACTIVE = "read_but_active"
-STATUS_STARTED = "started"
-STATUS_NO_PROGRESS = "no_progress"
-STATUS_KINDS = (STATUS_READ_BUT_ACTIVE, STATUS_STARTED, STATUS_NO_PROGRESS)
-
-
-def _status_text(value):
-    """A book's status as shown: one value, or several joined."""
-    if value is None:
-        return ""
-    if isinstance(value, (tuple, list, set)):
-        return ", ".join(str(v) for v in value if v is not None)
-    return str(value)
-
-
-def status_problems(db_api, status_column, reading_values, paused_values,
-                    read_column=None, progress_column=None):
-    """Books whose status does not fit their read state or progress.
-
-    Uses the same columns and value sets as :func:`reading_status`.
-    Three kinds (:data:`STATUS_KINDS`):
-
-    * ``read_but_active`` – marked as read, but the status says "in
-      progress" or "paused";
-    * ``started`` – not read, the status is neither of them, but the
-      progress is above 0 (begun without the status saying so);
-    * ``no_progress`` – not read, the status says "in progress" (not
-      "paused": pausing before starting is plausible), but the progress is
-      missing or 0.
-
-    The last two need a ``progress_column``; without a usable one only the
-    first is checked.
-
-    :return: list of dicts with ``kind``, ``book_id``, ``title``,
-        ``status`` (as shown) and ``progress`` (``None`` if unknown),
-        ordered by kind and title; empty without a usable status column.
-    """
-    if not status_column:
-        return []
-    if read_column is None:
-        read_column = READ_COLUMN
-    ids = db_api.all_book_ids()
-    try:
-        status_map = db_api.all_field_for(status_column, ids)
-    except (KeyError, ValueError):
-        return []
-    read_map = db_api.all_field_for(read_column, ids)
-    title_map = db_api.all_field_for("title", ids)
-    progress_map = None
-    if progress_column:
-        try:
-            progress_map = db_api.all_field_for(progress_column, ids)
-        except (KeyError, ValueError):
-            progress_map = None
-
-    problems = []
-    for book_id in ids:
-        values = _status_values(status_map.get(book_id))
-        reading = bool(values & reading_values)
-        paused = bool(values & paused_values)
-        progress = None
-        if progress_map is not None:
-            try:
-                progress = float(progress_map.get(book_id))
-            except (TypeError, ValueError):
-                progress = None
-        has_progress = progress is not None and progress > 0
-
-        kind = None
-        if read_map.get(book_id) is True:
-            if reading or paused:
-                kind = STATUS_READ_BUT_ACTIVE
-        elif progress_map is not None:
-            if not reading and not paused and has_progress:
-                kind = STATUS_STARTED
-            elif reading and not has_progress:
-                kind = STATUS_NO_PROGRESS
-        if kind:
-            problems.append({
-                "kind": kind, "book_id": book_id,
-                "title": str(title_map.get(book_id) or ""),
-                "status": _status_text(status_map.get(book_id)),
-                "progress": progress})
-    problems.sort(key=lambda p: (STATUS_KINDS.index(p["kind"]),
-                                 p["title"].lower(), p["book_id"]))
-    return problems
-
-
-def status_csv_rows(problems, labels):
-    """Rows for a CSV export of :func:`status_problems`: problem, title,
-    status, progress and book id; ``labels`` maps the kinds to text."""
-    return [[labels[p["kind"]], p["title"], p["status"],
-             "" if p["progress"] is None else "{:g}".format(p["progress"]),
-             p["book_id"]] for p in problems]
-
-
-def reads_by_year(db_api, read_column=None, last_read_column=None):
-    """Book ids read per calendar year, split by how sure the year is.
-
-    A book counts in the year of its last-read date. Without one, or with
-    one before the book was added, the burn-up chart takes the date added
-    instead (see :func:`export_snapshots`) and so does this; such books
-    are ``estimated``. Books without a date added are left out.
-
-    :return: ``{year: {"known": [book ids], "estimated": [book ids]}}``
-        for the years with at least one book read.
-    """
-    if read_column is None:
-        read_column = READ_COLUMN
-    if last_read_column is None:
-        last_read_column = LAST_READ_COLUMN
-    ids = db_api.all_book_ids()
-    added_map = db_api.all_field_for("timestamp", ids)
-    read_map = db_api.all_field_for(read_column, ids)
-    last_read_map = db_api.all_field_for(last_read_column, ids)
-
-    years = {}
-    for book_id in ids:
-        added = to_date(added_map.get(book_id))
-        if added is None or read_map.get(book_id) is not True:
-            continue
-        last_read = to_date(last_read_map.get(book_id))
-        if last_read is None or last_read < added:
-            year, kind = added.year, "estimated"
-        else:
-            year, kind = last_read.year, "known"
-        years.setdefault(year, {"known": [], "estimated": []})[
-            kind].append(book_id)
-    return years
-
-
-# Full years in the average of the books read per year
-YEARLY_AVERAGE_YEARS = 5
-
-
-def yearly_summary(years, today=None):
-    """Key figures of :func:`reads_by_year`: the average of the last
-    :data:`YEARLY_AVERAGE_YEARS` full years (years without a book count
-    as 0, but none before the first year with one) and the best year,
-    the current one included. ``None`` for no books read.
-
-    :return: dict with ``average`` (``None`` without a full year),
-        ``average_years``, ``best_year`` and ``best_count``.
-    """
-    if not years:
-        return None
-    if today is None:
-        today = date.today()
-    counts = {y: len(v["known"]) + len(v["estimated"])
-              for y, v in years.items()}
-    first = max(min(counts), today.year - YEARLY_AVERAGE_YEARS)
-    full = list(range(first, today.year))
-    best = max(counts.items(), key=lambda item: (item[1], item[0]))
-    return {"average": (sum(counts.get(y, 0) for y in full) / len(full)
-                        if full else None),
-            "average_years": len(full),
-            "best_year": best[0], "best_count": best[1]}
-
-
-def read_outliers_by_year(rates):
-    """The outlier months of the books read (see :func:`outlier_months`)
-    per year: ``{year: [(month, books read), …]}``."""
-    found = outlier_months(rates)["read"]
-    result = {}
-    for day, _added, read, *_rest in rates:
-        if day in found:
-            result.setdefault(day.year, []).append((day.month, read))
-    return result
-
-
 # Books at least this many years old share the last age bucket
 MAX_AGE_YEARS = 10
 
@@ -1258,7 +936,7 @@ def collect_report_data(db_api, read_column, last_read_column, target_date,
 
     ``forecast`` is :func:`forecast_backlog`; ``pace`` and ``pace_soft``
     are :func:`required_pace` with its rates for TBR = 0 and for the
-    gentle reduction; ``speed`` is :func:`reading_speed`. With a
+    gentle reduction. With a
     ``target_buy_rate``, ``pace_target``/``pace_target_soft`` and
     ``adherence`` hold the figures at that purchase target. Also holds
     ``rows`` (from :func:`export_snapshots`), ``rates`` (from
@@ -1297,10 +975,6 @@ def collect_report_data(db_api, read_column, last_read_column, target_date,
                              if target_buy_rate is not None else None),
         "adherence": (purchase_adherence(rates, target_buy_rate)
                       if target_buy_rate is not None else None),
-        # every book read counts for the speed, a borrowed one too (the
-        # stock view of loans.py keeps the whole library in ``full``)
-        "speed": reading_speed(getattr(db_api, "full", db_api), read_column,
-                               last_read_column, pages_column, today=today),
         "tbr_pages": tbr_pages(db_api, read_column, pages_column),
         "delay": compute_reading_time(
             db_api, read_column, last_read_column)["statistics"],

@@ -14,7 +14,6 @@ try:  # pragma: no cover - only inside calibre (plugin namespace)
         column_problems,
         custom_column_types,
         describe_column_problems,
-        parse_status_values,
     )
     from calibre_plugins.readingprogress.forecast_review import (
         month_key,
@@ -35,7 +34,6 @@ except ImportError:  # tests import the modules flat
         column_problems,
         custom_column_types,
         describe_column_problems,
-        parse_status_values,
     )
     from forecast_review import month_key, record_forecast
     from report import pace_tooltip_lines
@@ -63,21 +61,6 @@ def record_forecast_once(config, rows, today=None,
             config["forecast_log"] = updated
     except Exception:
         on_error()
-
-
-def _reading_status(db_api, config, read_column, on_error):
-    """Counts of the books being read, paused and begun for the tooltip,
-    or ``None``: no status column set or usable. Never raises – the rest
-    of the tooltip must not depend on it."""
-    try:
-        return ers.reading_status(
-            db_api, config["status_column"].strip(),
-            parse_status_values(config["status_reading"]),
-            parse_status_values(config["status_paused"]),
-            read_column, config["progress_column"].strip() or None)
-    except Exception:
-        on_error()
-        return None
 
 
 def compute_status(db_api, config, tr, decimal_sep, today=None,
@@ -114,7 +97,6 @@ def compute_status(db_api, config, tr, decimal_sep, today=None,
             month_goal=bool(config["show_month_goal"]),
             buy_target=config["target_buy_rate"],
             decimal_sep=decimal_sep,
-            reading=_reading_status(db_api, config, read_column, on_error),
             forecast_slope=(None if rates["added"] is None
                             else rates["added"] - rates["read"]))
     except ers.NoDataError:

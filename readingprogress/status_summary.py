@@ -321,38 +321,18 @@ def buy_text(rows, tr, target, decimal_sep='.', first=False):
                            result=result)
 
 
-def reading_status_lines(reading, tr):
-    """The line for the books being read, paused and begun (see
-    ``export_reading_status.reading_status``): only the non-zero parts,
-    none if there are no such books or ``reading`` is ``None``."""
-    if not reading:
-        return []
-    parts = []
-    if reading["reading"]:
-        parts.append(tr("In progress: {count}").format(
-            count=reading["reading"]))
-    if reading["paused"]:
-        parts.append(tr("paused: {count}").format(count=reading["paused"]))
-    if reading["started"]:
-        parts.append(tr("started: {count}").format(count=reading["started"]))
-    return [" · ".join(parts)] if parts else []
-
-
 def _hint(tr):
     return tr("Whole library · click to open the burn-up chart")
 
 
 def status_summary(rows, tr, pace_lines=(), month_goal=False,
-                   buy_target=None, decimal_sep='.', reading=None,
-                   forecast_slope=None):
+                   buy_target=None, decimal_sep='.', forecast_slope=None):
     """``(text, tooltip)`` for the snapshots ``rows`` (see
     :func:`backlog_trend`). ``pace_lines`` are the required-pace
     sentences of the burn-up chart, appended to the tooltip;
     ``month_goal`` adds the monthly-goal lines (:func:`month_goal_lines`)
     after the share of the TBR; ``buy_target`` (books per month, or
-    ``None``) adds the purchase line to them; ``reading`` (the counts of
-    ``export_reading_status.reading_status()``) adds the line for the
-    books in progress below the share of the TBR. With ``month_goal``,
+    ``None``) adds the purchase line to them. With ``month_goal``,
     ``forecast_slope`` (books per month, or ``None``) is compared with the
     short-term trend (:func:`trend_lines`) below the change against 12
     months ago."""
@@ -362,7 +342,6 @@ def status_summary(rows, tr, pace_lines=(), month_goal=False,
             total=total, read=read, percent=_share(read, total)),
         tr("TBR: {backlog} ({percent} % of the library)").format(
             backlog=backlog, percent=_share(backlog, total))]
-    lines.extend(reading_status_lines(reading, tr))
     if month_goal:
         lines.extend(month_goal_lines(rows, tr, buy_target, decimal_sep))
     trend = backlog_trend(rows)

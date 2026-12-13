@@ -17,10 +17,6 @@ try:  # pragma: no cover - only inside calibre (plugin namespace)
         DEFAULT_GENRE_COLUMN,
         DEFAULT_LOAN_COLUMN,
         DEFAULT_LOAN_VALUES,
-        DEFAULT_PROGRESS_COLUMN,
-        DEFAULT_STATUS_COLUMN,
-        DEFAULT_STATUS_PAUSED,
-        DEFAULT_STATUS_READING,
         migrate_legacy_keys,
     )
 except ImportError:  # tests import the modules flat
@@ -29,10 +25,6 @@ except ImportError:  # tests import the modules flat
         DEFAULT_GENRE_COLUMN,
         DEFAULT_LOAN_COLUMN,
         DEFAULT_LOAN_VALUES,
-        DEFAULT_PROGRESS_COLUMN,
-        DEFAULT_STATUS_COLUMN,
-        DEFAULT_STATUS_PAUSED,
-        DEFAULT_STATUS_READING,
         migrate_legacy_keys,
     )
 
@@ -43,6 +35,11 @@ LEGACY_DEFAULTS = {
     "spalte_gelesen": "#gelesen",
     "spalte_last_read": "#last_read",
 }
+
+# Options of removed features (the reading-status settings): stored values
+# are deleted once, so the settings file holds no dead keys
+REMOVED_KEYS = ("status_column", "status_reading", "status_paused",
+                "progress_column")
 
 
 def config_defaults():
@@ -58,10 +55,6 @@ def config_defaults():
         "time_range": "all",
         "show_status_tbr": True,
         "show_month_goal": True,
-        "status_column": DEFAULT_STATUS_COLUMN,
-        "status_reading": DEFAULT_STATUS_READING,
-        "status_paused": DEFAULT_STATUS_PAUSED,
-        "progress_column": DEFAULT_PROGRESS_COLUMN,
         "genre_column": DEFAULT_GENRE_COLUMN,
         # Borrowed books (Kindle Unlimited, library): read, but not stock
         "loan_enabled": False,
@@ -78,6 +71,7 @@ def config_defaults():
         # Series names counted as one series: list of lists, first displayed
         "series_merge": [],
         "_migrated_keys": False,
+        "_migrated_trim": False,
         "_migrated_colors_auto": False,
     }
     for color_key in DEFAULT_COLORS:
@@ -110,3 +104,9 @@ def run_migrations(config, legacy_factory):
             for k in DEFAULT_COLORS:
                 config[f"color_{k}"] = ""
         config["_migrated_colors_auto"] = True
+
+    # Delete the stored values of removed options (once).
+    if not config["_migrated_trim"]:
+        for key in REMOVED_KEYS:
+            del config[key]
+        config["_migrated_trim"] = True

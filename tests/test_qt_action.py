@@ -5,9 +5,6 @@ listener.
 Skipped without PyQt6 (``pip install -r requirements-qt.txt``).
 """
 
-import json
-import os
-
 import pytest
 
 pytest.importorskip("PyQt6")
@@ -25,11 +22,11 @@ def test_menu_lists_every_feature(act):
     action, _gui, _shown = act
     menu = action.qaction.menu()
     assert qt_support.menu_entries(menu) == [
-        "Burn-up chart", "Reading goal",
+        "Burn-up chart",
         "Time between purchase and reading",
-        "Purchase rate vs. reading rate", "Books per year",
-        "Year in review", "Forecast in hindsight", "Age of the TBR",
-        "Started series", "TBR by series", "TBR by tag",
+        "Purchase rate vs. reading rate",
+        "Forecast in hindsight", "Age of the TBR",
+        "TBR by series", "TBR by tag",
         "Check data quality", "Save report…",
         "Show forecast line", "Show the TBR in the status bar",
         "Show the monthly goal in the tooltip", "Goals", "Settings…",
@@ -53,11 +50,8 @@ def test_clicking_the_button_opens_the_burn_up_chart(act):
     ("Burn-up chart", "ChartDialog"),
     ("Time between purchase and reading", "DelayChartDialog"),
     ("Purchase rate vs. reading rate", "RatesChartDialog"),
-    ("Books per year", "YearChartDialog"),
-    ("Year in review", "YearReviewDialog"),
     ("Forecast in hindsight", "ForecastReviewDialog"),
     ("Age of the TBR", "AgeChartDialog"),
-    ("Started series", "StartedSeriesDialog"),
     ("TBR by series", "SeriesBacklogDialog"),
     ("TBR by tag", "TagChartDialog"),
     ("Check data quality", "QualityDialog"),
@@ -84,7 +78,7 @@ def test_dialogs_show_books_in_the_library(act):
 def test_unusable_columns_are_reported_not_opened(act):
     action, gui, shown = act
     action.env.config["read_column"] = "#missing"
-    qt_support.trigger(action.qaction.menu(), "Books per year")
+    qt_support.trigger(action.qaction.menu(), "Age of the TBR")
     assert shown == []
     call = action.env.messages.calls[-1]
     assert call[0] == "error_dialog"
@@ -107,7 +101,7 @@ def test_a_failing_library_shows_an_error(act, monkeypatch):
         raise RuntimeError("database locked")
 
     monkeypatch.setattr(gui.current_db.new_api, "all_book_ids", broken)
-    qt_support.trigger(action.qaction.menu(), "Books per year")
+    qt_support.trigger(action.qaction.menu(), "Age of the TBR")
     assert shown == []
     call = action.env.messages.calls[-1]
     assert call[0] == "error_dialog"
@@ -131,66 +125,6 @@ def test_a_missing_tag_column_is_reported(act):
     call = action.env.messages.calls[-1]
     assert call[0] == "error_dialog"
     assert "#nogenre" in call[1][2]
-
-
-# --- reading goal ---------------------------------------------------------
-
-def _write_goal_file(env):
-    import qt_dialogs
-    reading_goal = env.load("reading_goal")
-    years = qt_dialogs._goal_years(reading_goal)
-    assert years
-    raw = {}
-    for year in (2024, 2025):
-        entries = {}
-        for i in range(1, 15):
-            day = f"{year}-{1 + i % 12:02d}-{1 + i % 27:02d}"
-            entries[str(i)] = {
-                "authors": ["A"], "challenges": ["Annual"],
-                "date": {"__class__": "datetime.datetime",
-                         "__value__": f"{day}T12:00:00+00:00"},
-                "genre": [], "last_year_pages": 0, "page_count": 300,
-                "read_pages": 300, "records": {}, "reread_count": 0,
-                "series": None, "shelf": "Read", "status": 100,
-                "title": f"Book {i}", "title_sort": f"Book {i}"}
-        entries["summary"] = {"goal_books_count": 30}
-        raw[str(year)] = entries
-    folder = os.path.join(env.config_dir, "plugins")
-    os.makedirs(folder, exist_ok=True)
-    path = os.path.join(folder, "Reading_Goal_Data_test-library.json")
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(raw, f)
-    return path
-
-
-def test_the_goal_entry_is_only_shown_with_goal_data(act):
-    action, gui, shown = act
-    menu = action.qaction.menu()
-    menu.aboutToShow.emit()
-    assert action.goal_action.isVisible() is False
-    path = _write_goal_file(action.env)
-    try:
-        menu.aboutToShow.emit()
-        assert action.goal_action.isVisible() is True
-    finally:
-        os.remove(path)
-
-
-def test_the_goal_dialog_opens_with_goal_data(act):
-    action, gui, shown = act
-    path = _write_goal_file(action.env)
-    try:
-        qt_support.trigger(action.qaction.menu(), "Reading goal")
-    finally:
-        os.remove(path)
-    assert _names(shown) == ["YearGoalDialog"]
-
-
-def test_the_goal_dialog_without_data_says_so(act):
-    action, gui, shown = act
-    qt_support.trigger(action.qaction.menu(), "Reading goal")
-    assert shown == []
-    assert any("Reading Goal plugin" in m for m in gui.status_bar.messages)
 
 
 # --- status bar -----------------------------------------------------------
@@ -445,19 +379,6 @@ def test_an_unwritable_report_path_is_reported(act, tmp_path):
     call = action.env.messages.calls[-1]
     assert call[0] == "error_dialog"
     assert call[1][1] == "Export failed"
-
-
-def test_the_report_includes_the_reading_goal_when_there_is_data(
-        act, tmp_path):
-    action, gui, _shown = act
-    goal_file = _write_goal_file(action.env)
-    target = tmp_path / "report.html"
-    _save_to(action, str(target))
-    try:
-        qt_support.trigger(action.qaction.menu(), "Save report…")
-    finally:
-        os.remove(goal_file)
-    assert "Reading goal" in target.read_text(encoding="utf-8")
 
 
 def test_the_report_needs_usable_columns(act, tmp_path):

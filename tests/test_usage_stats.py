@@ -71,19 +71,16 @@ def _get(settings):
 def test_option_flags_report_only_whether_something_is_set():
     settings = {"show_forecast": True, "show_status_tbr": False,
                 "show_month_goal": True, "target_buy_rate": 2.0,
-                "status_column": "#status", "progress_column": " ",
                 "series_merge": [["A", "B"]], "color_total": "",
                 "color_read": "#112233"}
     flags = dict(us.option_flags(_get(settings), ["total", "read"]))
     assert flags == {
         "forecast line": True, "TBR in the status bar": False,
         "monthly goal and records in its tooltip": True,
-        "target purchase rate": True, "status column": True,
-        "progress column": False, "merged series": True,
+        "target purchase rate": True, "merged series": True,
         "custom colors": True}
     plain = {"show_forecast": False, "show_status_tbr": False,
              "show_month_goal": False, "target_buy_rate": None,
-             "status_column": "", "progress_column": "",
              "series_merge": [], "color_total": ""}
     assert not any(on for _label, on in us.option_flags(
         _get(plain), ["total"]))
@@ -120,7 +117,7 @@ def test_report_text_holds_nothing_but_counts_labels_and_months():
     counts = {key: {"2026-11": 3} for key, _ in us.FEATURES}
     flags = us.option_flags(
         _get({"show_forecast": True, "target_buy_rate": 2.0,
-              "status_column": "#my_secret_column"}), [])
+              "series_merge": [["#my_secret_column"]]}), [])
     text = us.report_text(counts, NOV, flags, "1.10.0")
     assert "my_secret_column" not in text and "#" not in text
     for line in text.split("\n")[4:4 + len(us.FEATURES)]:

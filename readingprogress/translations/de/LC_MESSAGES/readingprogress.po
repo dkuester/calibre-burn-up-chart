@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: readingprogress 1.7.0\n"
+"Project-Id-Version: readingprogress 2.0.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-16 12:00+0200\n"
 "PO-Revision-Date: 2026-10-26 18:00+0100\n"
@@ -74,15 +74,6 @@ msgstr "Abbau-Serie: {streak} · Rekord: {record}"
 msgid "Next milestone: TBR {milestone} ({count} to go)"
 msgstr "Nächster Meilenstein: SuB {milestone} (noch {count})"
 
-msgid "In progress: {count}"
-msgstr "In Arbeit: {count}"
-
-msgid "paused: {count}"
-msgstr "pausiert: {count}"
-
-msgid "started: {count}"
-msgstr "angelesen: {count}"
-
 msgid "{diff} over"
 msgstr "{diff} darüber"
 
@@ -123,72 +114,11 @@ msgstr "Prognoselinie anzeigen"
 msgid "Show the TBR in the status bar"
 msgstr "SuB in der Statusleiste anzeigen"
 
-msgid "Status column (optional):"
-msgstr "Statusspalte (optional):"
-
-msgid "Column with the status of a book (an enumeration or text column, e.g. \"TBR\", \"reading\", \"paused\"). The tooltip of the status bar then counts the books in progress. Leave it empty to turn this off."
-msgstr "Spalte mit dem Status eines Buchs (eine Aufzählungs- oder Textspalte, z. B. „SuB“, „wird gelesen“, „pausiert“). Der Tooltip der Statusleiste zählt dann die Bücher in Arbeit. Leer lassen schaltet das ab."
-
-msgid "Values for \"in progress\":"
-msgstr "Werte für „in Arbeit“:"
-
-msgid "Status values that mean \"being read\", separated by commas. Upper and lower case do not matter."
-msgstr "Statuswerte, die „wird gelesen“ bedeuten, durch Kommas getrennt. Groß- und Kleinschreibung spielen keine Rolle."
-
-msgid "Values for \"paused\":"
-msgstr "Werte für „pausiert“:"
-
-msgid "Status values that mean \"paused\", separated by commas. Upper and lower case do not matter."
-msgstr "Statuswerte, die „pausiert“ bedeuten, durch Kommas getrennt. Groß- und Kleinschreibung spielen keine Rolle."
-
-msgid "Progress column (optional):"
-msgstr "Fortschrittsspalte (optional):"
-
-msgid "Column with the reading progress in percent. Books with a progress above 0 whose status is neither \"in progress\" nor \"paused\" are counted as \"started\". Leave it empty to turn this off."
-msgstr "Spalte mit dem Lesefortschritt in Prozent. Bücher mit einem Fortschritt über 0, deren Status weder „in Arbeit“ noch „pausiert“ ist, zählen als „angelesen“. Leer lassen schaltet das ab."
-
 msgid "Outlier month (far above the usual)"
 msgstr "Ausreißermonat (weit über dem üblichen)"
 
 msgid "Outlier: far above the usual month"
 msgstr "Ausreißer: weit über dem üblichen Monat"
-
-# Books per year (year_dialog.py)
-msgid "Books per year"
-msgstr "Bücher pro Jahr"
-
-msgid "Average of the last {years} full years: {average}"
-msgstr "Mittel der letzten {years} vollen Jahre: {average}"
-
-msgid "best year: {year} ({count})"
-msgstr "bestes Jahr: {year} ({count})"
-
-msgid "Books read"
-msgstr "Gelesene Bücher"
-
-msgid "Read date known"
-msgstr "Lesedatum bekannt"
-
-msgid "Read date estimated (date added used)"
-msgstr "Lesedatum geschätzt (Datum des Hinzufügens genutzt)"
-
-msgid "* year to date"
-msgstr "* Jahr bis heute"
-
-msgid "{year} (so far)"
-msgstr "{year} (bisher)"
-
-msgid "{count} books read"
-msgstr "{count} Bücher gelesen"
-
-msgid "{count} of them with an estimated date"
-msgstr "davon {count} mit geschätztem Datum"
-
-msgid "{count} of them in the outlier month {month}"
-msgstr "davon {count} im Ausreißermonat {month}"
-
-msgid "Click to show them in calibre"
-msgstr "Klick zeigt sie in calibre"
 
 # Local usage counts (usage_stats.py, usage_dialog.py)
 msgid "Count which features I use (stays on this computer)"
@@ -225,17 +155,8 @@ msgstr "Seiten im SuB"
 msgid "≈ {pages} (page count known for {known} of {books} books, the rest estimated at {median} pages)"
 msgstr "≈ {pages} (Seitenzahl bekannt für {known} von {books} Büchern, der Rest geschätzt mit {median} Seiten)"
 
-msgid "At the reading speed"
-msgstr "Beim Lesetempo"
-
-msgid "≈ {years} years ({pages} pages/month)"
-msgstr "≈ {years} Jahre ({pages} Seiten/Monat)"
-
 msgid "≈ {pages} pages in the TBR"
 msgstr "≈ {pages} Seiten im SuB"
-
-msgid "≈ {pages} pages in the TBR · ≈ {years} years at the reading speed"
-msgstr "≈ {pages} Seiten im SuB · ≈ {years} Jahre beim Lesetempo"
 
 # TBR by tag (tag_dialog.py)
 msgid "TBR by tag"
@@ -297,9 +218,6 @@ msgstr "Benutzerdefinierte Spalte \"zuletzt gelesen\":"
 
 msgid "Page count column:"
 msgstr "Spalte Seitenzahl:"
-
-msgid "<b>Target date:</b> Date by which the backlog (TBR) should reach 0.<br><br><b>Gentle reduction:</b> Fraction of the TBR that remains at the target date. 0.50 means: TBR halved by the target date.<br><br><b>Custom columns:</b> Names of your Calibre columns (with leading #) used to mark books as read and to store the last read date.<br><br><b>Page count column:</b> \"pages\" is Calibre's own page count; enter a custom column (with leading #), for example from the \"Count Pages\" plugin, to use its page numbers instead. A custom column can also hold counts you add by hand, e.g. for paper books the plugins cannot calculate.<br><br><b>Target purchase rate:</b> If set, the burn-up chart shows the reading rate that target implies (instead of the two computed ways), and the Purchase rate vs. reading rate dialog shows whether you stay within it.<br><br><b>Days in TBR:</b> A column calibre computes itself: for read books the days between adding and reading, for unread books the days since adding. Sort by it to find the books you have owned longest without reading them.<br><br><b>Merge series:</b> One series per line, its names in calibre separated by \"=\", for example a series you read partly in German and partly in English. The first name is displayed. \"Started series\", \"TBR by series\" and the data quality check count them as one series; a volume read in one language counts as read. The series names in calibre stay unchanged."
-msgstr "<b>Zieldatum:</b> Datum, an dem der SuB (Backlog) auf 0 sein soll.<br><br><b>Sanfter Abbau:</b> Anteil des SuB, der am Zieldatum noch übrig bleibt. 0.50 bedeutet: SuB halbiert bis zum Zieldatum.<br><br><b>Benutzerdefinierte Spalten:</b> Namen deiner Calibre-Spalten (mit führendem #), die zum Markieren gelesener Bücher und zum Speichern des letzten Lesedatums dienen.<br><br><b>Spalte Seitenzahl:</b> „pages“ ist calibres eigene Seitenzahl; gib eine benutzerdefinierte Spalte (mit führendem #) an, z. B. aus dem Plugin „Count Pages“, um stattdessen deren Seitenzahlen zu nutzen. Eine eigene Spalte kann auch von Hand ergänzte Zahlen aufnehmen, etwa für Papierbücher, die die Plugins nicht berechnen können.<br><br><b>Ziel-Kaufrate:</b> Ist sie gesetzt, zeigt der Burn-up-Chart die Leserate, die diese Vorgabe impliziert (statt der zwei berechneten Wege), und der Dialog Kaufrate vs. Leserate zeigt, ob du sie einhältst.<br><br><b>Tage im SuB:</b> Eine Spalte, die calibre selbst berechnet: bei gelesenen Büchern die Tage zwischen Aufnahme und Lesen, bei ungelesenen die Tage seit der Aufnahme. Danach sortiert findest du die Bücher, die du am längsten besitzt, ohne sie gelesen zu haben.<br><br><b>Reihen zusammenfassen:</b> Eine Reihe pro Zeile, ihre Namen in calibre mit „=“ getrennt, z. B. eine Reihe, die du mal auf Deutsch, mal auf Englisch liest. Angezeigt wird der erste Name. „Angefangene Reihen“, „SuB nach Reihen“ und die Datenqualität zählen sie als eine Reihe; ein in einer Sprache gelesener Band gilt als gelesen. Die Seriennamen in calibre bleiben unverändert."
 
 # Chart dialog
 msgid "Reading progress"
@@ -511,27 +429,6 @@ msgstr "Datenqualität prüfen"
 msgid "Data quality"
 msgstr "Datenqualität"
 
-msgid "All read books have a usable read date, and no series problems, bulk imports, status problems or unusual months were found."
-msgstr "Alle gelesenen Bücher haben ein brauchbares Lesedatum, und es gibt weder Auffälligkeiten bei den Reihen noch Sammel-Importe noch Probleme beim Status noch auffällige Monate."
-
-msgid "Read, but status says reading"
-msgstr "Gelesen, Status sagt in Arbeit"
-
-msgid "Begun, status does not say so"
-msgstr "Angelesen, Status sagt es nicht"
-
-msgid "Reading, but no progress"
-msgstr "In Arbeit, aber kein Fortschritt"
-
-msgid "<b>{count} books whose status does not fit:</b> {read} marked as read but with the status \"in progress\" or \"paused\", {started} begun without a matching status, {noprogress} \"in progress\" without any progress."
-msgstr "<b>{count} Bücher, deren Status nicht passt:</b> {read} als gelesen markiert, aber mit dem Status „in Arbeit“ oder „pausiert“, {started} angelesen ohne passenden Status, {noprogress} „in Arbeit“ ohne jeden Fortschritt."
-
-msgid "Begun without a matching status: not read and a progress above 0 %, but the status is neither \"in progress\" nor \"paused\" – the books the status-bar tooltip counts as \"started\". \"In progress\" without progress is harmless if the progress has simply not been synced yet; a paused book without progress is not listed. Double-click a book to show it in calibre."
-msgstr "Angelesen ohne passenden Status: nicht gelesen und ein Fortschritt über 0 %, aber der Status ist weder „in Arbeit“ noch „pausiert“ – die Bücher, die der Tooltip der Statusleiste als „angelesen“ zählt. „In Arbeit“ ohne Fortschritt ist harmlos, wenn der Fortschritt nur noch nicht synchronisiert wurde; ein pausiertes Buch ohne Fortschritt wird nicht aufgeführt. Doppelklick auf ein Buch zeigt es in calibre."
-
-msgid "Book ID"
-msgstr "Buch-ID"
-
 msgid "No read date"
 msgstr "Kein Lesedatum"
 
@@ -640,31 +537,6 @@ msgstr "Band {numbers} mehrfach"
 msgid "Volume {numbers} unread, read up to {last}"
 msgstr "Band {numbers} ungelesen, gelesen bis {last}"
 
-# Started series dialog
-msgid "Started series"
-msgstr "Angefangene Reihen"
-
-msgid "No started series: every series with at least two books is either unread or read completely."
-msgstr "Keine angefangenen Reihen: Jede Reihe mit mindestens zwei Büchern ist entweder ungelesen oder ganz gelesen."
-
-msgid "<b>{count} started series:</b> at least two books, at least one of them read and one unread. The longest unread come first."
-msgstr "<b>{count} angefangene Reihen:</b> mindestens zwei Bücher, davon mindestens eines gelesen und eines ungelesen. Die am längsten liegengebliebenen stehen oben."
-
-msgid "\"After highest read\" appears when an earlier volume is still unread (a gap). A series under several names is listed once per name unless its names are merged in the settings; \"Check data quality\" shows such names."
-msgstr "„Nach dem höchsten gelesenen“ erscheint, wenn ein früherer Band noch ungelesen ist (eine Lücke). Eine Reihe unter mehreren Namen steht einmal pro Name in der Liste, außer ihre Namen sind in den Einstellungen zusammengefasst; „Datenqualität prüfen“ zeigt solche Namen."
-
-msgid "Show next volume in calibre"
-msgstr "Nächsten Band in calibre zeigen"
-
-msgid "Show whole series in calibre"
-msgstr "Ganze Reihe in calibre zeigen"
-
-msgid "Next volume"
-msgstr "Nächster Band"
-
-msgid "After highest read"
-msgstr "Nach dem höchsten gelesenen"
-
 # TBR by series chart
 msgid "TBR by series"
 msgstr "SuB nach Reihen"
@@ -743,24 +615,6 @@ msgstr "Bücher gesamt"
 
 msgid "Read"
 msgstr "Gelesen"
-
-msgid "Reading speed"
-msgstr "Lesegeschwindigkeit"
-
-msgid "Reading speed: {pages} pages/month ({per_day} per day)"
-msgstr "Lesetempo: {pages} Seiten/Monat ({per_day} pro Tag)"
-
-msgid "{pages} pages/month ({per_day} per day)"
-msgstr "{pages} Seiten/Monat ({per_day} pro Tag)"
-
-msgid "Based on"
-msgstr "Basis"
-
-msgid "{known} of {read} read books with a page count ({percent})"
-msgstr "{known} von {read} gelesenen Büchern mit Seitenzahl ({percent})"
-
-msgid "Pages read per month, from books with a known page count; books without one are estimated with the median, and months without reading count as 0."
-msgstr "Gelesene Seiten pro Monat, aus Büchern mit bekannter Seitenzahl; Bücher ohne werden mit dem Median geschätzt, und Monate ohne Lesen zählen als 0."
 
 msgid "Unread (TBR)"
 msgstr "Ungelesen (SuB)"
@@ -927,219 +781,14 @@ msgstr "Nötiges Tempo (SuB = {tbr})"
 msgid "Required pace at the typical purchase rate ({added}) and reading rate ({read}) per month: mean of the last {months} full months, where the 10 % highest and lowest months count only as much as their neighbours, so bulk imports barely count. The forecast uses the same rates."
 msgstr "Nötiges Tempo bei der typischen Kaufrate ({added}) und Leserate ({read}) pro Monat: Mittel der letzten {months} vollen Monate, wobei die 10 % höchsten und niedrigsten Monate nur so viel zählen wie ihre Nachbarn, damit Sammel-Importe kaum zählen. Die Prognose nutzt dieselben Raten."
 
-# Yearly reading goal (data of the Reading Goal plugin)
-msgid "Reading goal"
-msgstr "Jahresziel"
-
-msgid "Reading goal (Reading Goal plugin)"
-msgstr "Jahresziel (Plugin „Reading Goal“)"
-
-msgid "The Reading Goal plugin has no data for this library."
-msgstr "Das Plugin „Reading Goal“ hat keine Daten für diese Bibliothek."
-
-msgid "Reading goal {year}: {read} of {goal} books ({percent})"
-msgstr "Jahresziel {year}: {read} von {goal} Büchern ({percent})"
-
-msgid "Target today: {expected} · {status}"
-msgstr "Soll heute: {expected} · {status}"
-
-msgid "Required: {pace}"
-msgstr "Nötig: {pace}"
-
-msgid "Pages: {pages}"
-msgstr "Seiten: {pages}"
-
-msgid "Read in {year} in total (own data): {own}"
-msgstr "{year} insgesamt gelesen (eigene Daten): {own}"
-
 msgid "on target"
 msgstr "im Soll"
-
-msgid "the year has not started yet"
-msgstr "das Jahr hat noch nicht begonnen"
 
 msgid "goal reached"
 msgstr "Ziel erreicht"
 
-msgid "goal already reached"
-msgstr "Ziel schon erreicht"
-
-msgid "{books} books short of the goal"
-msgstr "{books} Bücher unter dem Ziel"
-
-msgid "{books} books ahead of the target"
-msgstr "{books} Bücher vor dem Soll"
-
-msgid "{books} books behind the target"
-msgstr "{books} Bücher hinter dem Soll"
-
-msgid "{books} books/month until {date}"
-msgstr "{books} Bücher/Monat bis {date}"
-
-msgid "{read} of {goal} pages ({percent})"
-msgstr "{read} von {goal} Seiten ({percent})"
-
-msgid "{pages} pages/day needed"
-msgstr "nötig: {pages} Seiten/Tag"
-
-msgid "{books} books, {on_list} of them from the list"
-msgstr "{books} Bücher, davon {on_list} von der Liste"
-
-msgid "Reading goal {year} (Reading Goal plugin)"
-msgstr "Jahresziel {year} (Plugin „Reading Goal“)"
-
-msgid "Books on the list"
-msgstr "Bücher auf der Liste"
-
-msgid "Target today"
-msgstr "Soll heute"
-
-msgid "Status"
-msgstr "Stand"
-
-msgid "Required pace"
-msgstr "Nötiges Tempo"
-
-msgid "Projection for {date}"
-msgstr "Hochrechnung für {date}"
-
-msgid "{books} books"
-msgstr "{books} Bücher"
-
-msgid "Pages"
-msgstr "Seiten"
-
-msgid "Read in {year} in total (own data)"
-msgstr "{year} insgesamt gelesen (eigene Daten)"
-
-msgid "Read list books from the TBR"
-msgstr "Gelesene Listenbücher aus dem SuB"
-
-msgid "{books} of {read} (added before {year})"
-msgstr "{books} von {read} (vor {year} aufgenommen)"
-
-msgid "Time between purchase and reading (median)"
-msgstr "Zeit zwischen Kauf und Lesen (Median)"
-
-msgid "Reading Goal counts only the books on its yearly list; the figures marked as own data come from your library."
-msgstr "„Reading Goal“ zählt nur die Bücher auf seiner Jahresliste; die als eigene Daten markierten Zahlen stammen aus deiner Bibliothek."
-
-msgid "{books} read list books have a different read date in your library or are not marked as read there."
-msgstr "{books} gelesene Listenbücher haben in deiner Bibliothek ein anderes Lesedatum oder sind dort nicht als gelesen markiert."
-
-msgid "Reading goal {year} by month"
-msgstr "Jahresziel {year} nach Monaten"
-
 msgid "Month"
 msgstr "Monat"
-
-msgid "From the list"
-msgstr "Von der Liste"
-
-msgid "Read in total"
-msgstr "Insgesamt gelesen"
-
-msgid "Read in total and added: own data. Read books without a read date are not counted."
-msgstr "Insgesamt gelesen und aufgenommen: eigene Daten. Gelesene Bücher ohne Lesedatum zählen nicht mit."
-
-msgid "Other challenges {year}"
-msgstr "Weitere Challenges {year}"
-
-msgid "Challenge"
-msgstr "Challenge"
-
-msgid "Progress"
-msgstr "Fortschritt"
-
-msgid "Period"
-msgstr "Zeitraum"
-
-msgid "Reading goals by year"
-msgstr "Jahresziele nach Jahren"
-
-msgid "Read in total (own data)"
-msgstr "Insgesamt gelesen (eigene Daten)"
-
-msgid "Read from the list"
-msgstr "Von der Liste gelesen"
-
-msgid "Target (evenly over the year)"
-msgstr "Soll (gleichmäßig übers Jahr)"
-
-msgid "Projection at the pace so far"
-msgstr "Hochrechnung beim bisherigen Tempo"
-
-msgid "Previous year {year}"
-msgstr "Vorjahr {year}"
-
-msgid "Goal: {books}"
-msgstr "Ziel: {books}"
-
-msgid "Per month"
-msgstr "Pro Monat"
-
-msgid "{date}: {count} of {goal} books"
-msgstr "{date}: {count} von {goal} Büchern"
-
-msgid "{title} – {authors}"
-msgstr "{title} – {authors}"
-
-msgid ""
-"{month} {year}\n"
-"From the list: {list}\n"
-"Read in total: {read}\n"
-"Added: {added}"
-msgstr ""
-"{month} {year}\n"
-"Von der Liste: {list}\n"
-"Insgesamt gelesen: {read}\n"
-"Aufgenommen: {added}"
-
-msgid "Year:"
-msgstr "Jahr:"
-
-msgid "Compare with the previous year"
-msgstr "Mit dem Vorjahr vergleichen"
-
-msgid "Click a step to show its books in calibre."
-msgstr "Klick auf eine Stufe zeigt deren Bücher in calibre."
-
-# Month abbreviations
-msgid "Jan"
-msgstr "Jan"
-
-msgid "Feb"
-msgstr "Feb"
-
-msgid "Mar"
-msgstr "Mär"
-
-msgid "Apr"
-msgstr "Apr"
-
-msgid "May"
-msgstr "Mai"
-
-msgid "Jun"
-msgstr "Jun"
-
-msgid "Jul"
-msgstr "Jul"
-
-msgid "Aug"
-msgstr "Aug"
-
-msgid "Sep"
-msgstr "Sep"
-
-msgid "Oct"
-msgstr "Okt"
-
-msgid "Nov"
-msgstr "Nov"
-
-msgid "Dec"
-msgstr "Dez"
 
 # Merge series names
 msgid "Merge series:"
@@ -1156,9 +805,6 @@ msgstr "Namen in mehreren Zeilen gelten nur für die erste: {names}"
 
 msgid "Merge names"
 msgstr "Namen zusammenfassen"
-
-msgid "Counts the selected series names as one series in \"Started series\", \"TBR by series\" and this check. The names in calibre stay unchanged; the list is in the settings."
-msgstr "Zählt die markierten Seriennamen in „Angefangene Reihen“, „SuB nach Reihen“ und dieser Prüfung als eine Reihe. Die Namen in calibre bleiben unverändert; die Liste steht in den Einstellungen."
 
 msgid "Merged as \"{name}\""
 msgstr "Zusammengefasst als „{name}“"
@@ -1224,73 +870,6 @@ msgstr "Das Band war sehr breit: Der tatsächliche SuB lag öfter als in {share}
 msgid "Forecasts from earlier months are calculated afterwards from the monthly counts with today's method (a look back). Since this version the plugin also records the forecast of each month, which then replaces the calculated one. {recorded} of {total} comparisons are from recorded forecasts. Only forecasts for 3, 6 and 12 months ahead are compared; the band should hold the actual TBR {target} % of the time."
 msgstr "Prognosen früherer Monate werden nachträglich aus den Monatsständen mit dem heutigen Verfahren berechnet (ein Rückblick). Seit dieser Version zeichnet das Plugin außerdem die Prognose jedes Monats auf, die dann die berechnete ersetzt. {recorded} von {total} Vergleichen stammen aus aufgezeichneten Prognosen. Verglichen werden nur Prognosen für 3, 6 und 12 Monate voraus; das Band soll den tatsächlichen SuB in {target} % der Fälle halten."
 
-# Year in review (year_review_dialog.py, report.py)
-msgid "Year in review"
-msgstr "Jahresrückblick"
-
-msgid "Show {n} books in calibre"
-msgstr "{n} Bücher in calibre zeigen"
-
-msgid "Year in review {year}"
-msgstr "Jahresrückblick {year}"
-
-msgid "TBR in {year}"
-msgstr "SuB {year}"
-
-msgid "({n} of them with an estimated year)"
-msgstr "({n} davon mit geschätztem Jahr)"
-
-msgid "Previous year"
-msgstr "Vorjahr"
-
-msgid "Previous year until the end of {month}"
-msgstr "Vorjahr bis Ende {month}"
-
-msgid "{then} against {now} this year ({change})"
-msgstr "{then} gegen {now} in diesem Jahr ({change})"
-
-msgid "Pages read"
-msgstr "Gelesene Seiten"
-
-msgid "Pages in the previous year"
-msgstr "Seiten im Vorjahr"
-
-msgid "Best month"
-msgstr "Rekordmonat"
-
-msgid "{month} {year}: {count} books"
-msgstr "{month} {year}: {count} Bücher"
-
-msgid "(bulk import?)"
-msgstr "(Sammelimport?)"
-
-msgid "Thickest book"
-msgstr "Dickstes Buch"
-
-msgid "{title} ({pages} pages)"
-msgstr "{title} ({pages} Seiten)"
-
-msgid "{share} of the books have no usable read date; they count in the year they were added."
-msgstr "{share} der Bücher haben kein brauchbares Lesedatum; sie zählen in dem Jahr, in dem sie hinzugefügt wurden."
-
-msgid "{known} of {books} books have a page count; the others are estimated with the median of the library."
-msgstr "{known} von {books} Büchern haben eine Seitenzahl; die übrigen werden mit dem Median der Bibliothek geschätzt."
-
-msgid "The year is not over yet; the comparison covers the months that are."
-msgstr "Das Jahr ist noch nicht vorbei; der Vergleich umfasst die abgeschlossenen Monate."
-
-msgid "TBR"
-msgstr "SuB"
-
-msgid "Change in the previous year"
-msgstr "Änderung im Vorjahr"
-
-msgid "Longest reduction streak"
-msgstr "Längste Abbau-Serie"
-
-msgid "{months} months ({first}–{last})"
-msgstr "{months} Monate ({first}–{last})"
-
 msgid "Many books added"
 msgstr "Viele Bücher aufgenommen"
 
@@ -1345,19 +924,8 @@ msgstr "Ziel-Kaufrate"
 msgid "The day the backlog (TBR) should reach 0."
 msgstr "Der Tag, an dem der SuB 0 erreichen soll."
 
-msgid "Share of the TBR left on the target date: 0.50 means the TBR is halved by then."
-msgstr "Anteil des SuB, der am Zieldatum übrig sein soll: 0,50 heißt, der SuB ist dann halbiert."
-msgid "({n} of them borrowed)"
-msgstr "({n} davon geliehen)"
-
-msgid "{count} of them borrowed"
-msgstr "{count} davon geliehen"
-
 msgid "Count subscription/loan books as read only"
 msgstr "Abo-/Leihbücher nur als gelesen zählen"
-
-msgid "Books from Kindle Unlimited, Skoobe, Onleihe or a library count as read, but not as added, in the TBR, the rates, the forecast, the reading delay or the age of the TBR. Books per year, the year in review and the reading speed still count them. Off by default."
-msgstr "Bücher aus Kindle Unlimited, Skoobe, Onleihe oder einer Bücherei zählen als gelesen, aber nicht als aufgenommen, nicht im SuB, in den Raten, der Prognose, der Lesedauer und im Alter des SuB. Bücher pro Jahr, der Jahresrückblick und die Lesegeschwindigkeit zählen sie weiterhin. Standardmäßig aus."
 
 msgid "A Yes/No column; a book with Yes counts as borrowed. The data quality check can mark likely placeholders for you."
 msgstr "Eine Ja/Nein-Spalte; ein Buch mit Ja gilt als geliehen. Die Datenqualitätsprüfung kann wahrscheinliche Platzhalter für dich markieren."
@@ -1439,3 +1007,30 @@ msgstr "{count} Bücher bekommen einen Haken in der Ja/Nein-Spalte. Sie verlasse
 
 msgid "Marked as subscription/loan."
 msgstr "Als Abo/Leihe markiert."
+
+msgid "Books from Kindle Unlimited, Skoobe, Onleihe or a library count as read, but not as added, in the TBR, the rates, the forecast, the reading delay or the age of the TBR. Off by default."
+msgstr "Bücher aus Kindle Unlimited, Skoobe, Onleihe oder einer Bücherei zählen als gelesen, aber nicht als aufgenommen, nicht im SuB, in den Raten, der Prognose, der Lesedauer und im Alter des SuB. Standardmäßig aus."
+
+msgid "All read books have a usable read date, and no series problems, bulk imports or unusual months were found."
+msgstr "Alle gelesenen Bücher haben ein brauchbares Lesedatum, und es gibt weder Auffälligkeiten bei den Reihen noch Sammel-Importe noch auffällige Monate."
+
+msgid "Counts the selected series names as one series in \"TBR by series\" and this check. The names in calibre stay unchanged; the list is in the settings."
+msgstr "Zählt die markierten Seriennamen in „SuB nach Reihen“ und dieser Prüfung als eine Reihe. Die Namen in calibre bleiben unverändert; die Liste steht in den Einstellungen."
+
+msgid "TBR per year"
+msgstr "SuB pro Jahr"
+
+msgid "Change"
+msgstr "Veränderung"
+
+msgid "TBR at year end"
+msgstr "SuB am Jahresende"
+
+msgid "The current year ends today."
+msgstr "Das laufende Jahr endet heute."
+
+msgid "<b>Target date:</b> Date by which the backlog (TBR) should reach 0.<br><br><b>Gentle reduction:</b> Fraction of the TBR that remains at the target date. 0.50 means: TBR halved by the target date.<br><br><b>Custom columns:</b> Names of your Calibre columns (with leading #) used to mark books as read and to store the last read date.<br><br><b>Page count column:</b> \"pages\" is Calibre's own page count; enter a custom column (with leading #), for example from the \"Count Pages\" plugin, to use its page numbers instead. A custom column can also hold counts you add by hand, e.g. for paper books the plugins cannot calculate.<br><br><b>Target purchase rate:</b> If set, the burn-up chart shows the reading rate that target implies (instead of the two computed ways), and the \"Purchase rate vs. reading rate\" dialog shows whether you stay within it.<br><br><b>Days in TBR:</b> A column calibre computes itself: for read books the days between adding and reading, for unread books the days since adding. Sort by it to find the books you have owned longest without reading them.<br><br><b>Merge series:</b> One series per line, its names in calibre separated by \"=\", for example a series you read partly in German and partly in English. The first name is displayed. \"TBR by series\" and the data quality check count them as one series; a volume read in one language counts as read. The series names in calibre stay unchanged."
+msgstr "<b>Zieldatum:</b> Datum, an dem der SuB (Backlog) auf 0 sein soll.<br><br><b>Sanfter Abbau:</b> Anteil des SuB, der am Zieldatum noch übrig bleibt. 0.50 bedeutet: SuB halbiert bis zum Zieldatum.<br><br><b>Benutzerdefinierte Spalten:</b> Namen deiner Calibre-Spalten (mit führendem #), die zum Markieren gelesener Bücher und zum Speichern des letzten Lesedatums dienen.<br><br><b>Spalte Seitenzahl:</b> „pages“ ist calibres eigene Seitenzahl; gib eine benutzerdefinierte Spalte (mit führendem #) an, z. B. aus dem Plugin „Count Pages“, um stattdessen deren Seitenzahlen zu nutzen. Eine eigene Spalte kann auch von Hand ergänzte Zahlen aufnehmen, etwa für Papierbücher, die die Plugins nicht berechnen können.<br><br><b>Ziel-Kaufrate:</b> Ist sie gesetzt, zeigt der Burn-up-Chart die Leserate, die diese Vorgabe impliziert (statt der zwei berechneten Wege), und der Dialog Kaufrate vs. Leserate zeigt, ob du sie einhältst.<br><br><b>Tage im SuB:</b> Eine Spalte, die calibre selbst berechnet: bei gelesenen Büchern die Tage zwischen Aufnahme und Lesen, bei ungelesenen die Tage seit der Aufnahme. Danach sortiert findest du die Bücher, die du am längsten besitzt, ohne sie gelesen zu haben.<br><br><b>Reihen zusammenfassen:</b> Eine Reihe pro Zeile, ihre Namen in calibre mit „=“ getrennt, z. B. eine Reihe, die du mal auf Deutsch, mal auf Englisch liest. Angezeigt wird der erste Name. „SuB nach Reihen“ und die Datenqualität zählen sie als eine Reihe; ein in einer Sprache gelesener Band gilt als gelesen. Die Seriennamen in calibre bleiben unverändert."
+
+msgid "Share of the TBR left on the target date: 0.50 means the TBR is halved by then."
+msgstr "Anteil des SuB, der am Zieldatum übrig sein soll: 0,50 heißt, der SuB ist dann halbiert."

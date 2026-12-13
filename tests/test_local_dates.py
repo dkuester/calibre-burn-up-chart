@@ -11,15 +11,13 @@ from datetime import date, datetime, timedelta, timezone
 import export_reading_status as ers
 import import_days as imd
 import pytest
-import reading_goal
 import series as srs
 
 UTC = timezone.utc
 CEST = timezone(timedelta(hours=2))
 CET = timezone(timedelta(hours=1))
 
-CONVERTERS = [ers.to_date, imd._to_date, reading_goal._local_date,
-              srs._to_date]
+CONVERTERS = [ers.to_date, imd._to_date, srs._to_date]
 
 CASES = [
     # evening in Germany: previous day in UTC

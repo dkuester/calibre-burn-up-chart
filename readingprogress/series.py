@@ -5,10 +5,10 @@ dialog.
 Groups the books by calibre's ``series`` field and finds three kinds of
 problems: the same series under several names, volume numbers used
 twice within a series, and gaps (an earlier volume unread although a
-later one is read). Also lists the started series with their next
-volume. Series the user merged in the settings (e.g. a German and an
-English name of one series) count as one series. Uses only the standard library, so it is testable without
-calibre; nothing here changes book data.
+later one is read). Series the user merged in the settings (e.g. a
+German and an English name of one series) count as one series. Uses
+only the standard library, so it is testable without calibre; nothing
+here changes book data.
 """
 
 import re
@@ -309,75 +309,6 @@ def series_csv_rows(problems, labels, describe):
     return [[labels[p["kind"]], " | ".join(p["series"]), describe(p),
              len(p["book_ids"]), " ".join(str(i) for i in p["book_ids"])]
             for p in problems]
-
-
-def started_series(series):
-    """Series begun but not finished, with the next volume to read.
-
-    A series counts as started when it has at least two books, at least
-    one of them read and at least one unread. In a merged series an
-    unread book whose volume was read under another name (in another
-    language) is left out of the counts and the next volumes.
-
-    :return: list of dicts with ``series`` (name), ``read`` and ``total``
-        (number of books), ``next_book`` (the lowest unread volume),
-        ``after_book`` (the first unread volume above the highest read
-        one if ``next_book`` lies below it – a gap –, else ``None``),
-        ``last_read`` (latest read date in the series, ``None`` if no
-        read book has one) and ``book_ids`` (all books of the series).
-        Books are dicts from :func:`collect_series`. Sorted by
-        ``last_read``, oldest first and series without a read date
-        before all others, so stalled series come first; ties by name.
-    """
-    result = []
-    for name, all_books in series.items():
-        elsewhere = _read_elsewhere(all_books)
-        books = [b for b in all_books if b["book_id"] not in elsewhere]
-        read = [b for b in books if b["read"]]
-        unread = [b for b in books if not b["read"]]
-        if len(books) < 2 or not read or not unread:
-            continue
-        max_read = max(b["index"] for b in read)
-        next_book = unread[0]
-        after_book = None
-        if next_book["index"] < max_read:
-            after_book = next(
-                (b for b in unread if b["index"] > max_read), None)
-        dates = [b["last_read"] for b in read if b["last_read"]]
-        result.append({
-            "series": name,
-            "read": len(read),
-            "total": len(books),
-            "next_book": next_book,
-            "after_book": after_book,
-            "last_read": max(dates) if dates else None,
-            "book_ids": [b["book_id"] for b in all_books],
-        })
-    result.sort(key=lambda s: (
-        s["last_read"] is not None,
-        s["last_read"].toordinal() if s["last_read"] else 0,
-        s["series"].lower()))
-    return result
-
-
-def started_csv_rows(started, date_format):
-    """Rows for a CSV export of :func:`started_series`.
-
-    Columns: series, read, total, next volume number and title, number
-    and title of the first volume after the highest read one (empty
-    without a gap), last read (empty if unknown).
-    """
-    rows = []
-    for s in started:
-        after = s["after_book"]
-        rows.append([
-            s["series"], s["read"], s["total"],
-            format_index(s["next_book"]["index"]), s["next_book"]["title"],
-            format_index(after["index"]) if after else "",
-            after["title"] if after else "",
-            s["last_read"].strftime(date_format) if s["last_read"] else "",
-        ])
-    return rows
 
 
 def backlog_by_series(series, limit=20):

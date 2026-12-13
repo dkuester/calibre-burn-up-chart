@@ -20,14 +20,10 @@ it sees all of it first.
 FEATURES = (
     ("burn_up_chart", "Burn-up chart"),
     ("status_bar", "Status-bar button (opens the burn-up chart)"),
-    ("reading_goal", "Reading goal"),
     ("delay", "Time between purchase and reading"),
     ("rates", "Purchase rate vs. reading rate"),
-    ("books_per_year", "Books per year"),
-    ("year_review", "Year in review"),
     ("forecast_review", "Forecast in hindsight"),
     ("age", "Age of the TBR"),
-    ("started_series", "Started series"),
     ("series_backlog", "TBR by series"),
     ("tags", "TBR by tag"),
     ("quality", "Check data quality"),
@@ -109,8 +105,6 @@ def option_flags(get, color_keys):
         ("monthly goal and records in its tooltip",
          bool(get("show_month_goal"))),
         ("target purchase rate", get("target_buy_rate") is not None),
-        ("status column", bool(str(get("status_column")).strip())),
-        ("progress column", bool(str(get("progress_column")).strip())),
         ("merged series", bool(get("series_merge"))),
         ("custom colors", any(get("color_" + key) for key in color_keys)),
     ]

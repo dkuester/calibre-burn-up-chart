@@ -1,3 +1,38 @@
+## [2.0.0] – 2026-12-13
+
+Diese Version beschränkt das Plugin auf den SuB. Die unten genannten
+Lesestatistiken entfallen, weil das Plugin
+[Reading Nook](https://www.mobileread.com/forums/showthread.php?t=376498)
+sie viel besser umsetzt. Reading Progress liest weiter `#gelesen` und
+`#last_read`, Burn-up-Chart, Prognose und Datenqualität arbeiten wie bisher.
+Version 1.12.0 enthält die entfernten Funktionen noch.
+
+### Hinzugefügt
+
+- **Bericht:** Der neue Abschnitt „SuB pro Jahr“ nennt Zugänge, gelesene
+  Bücher, Veränderung und SuB am Ende jedes Jahres.
+
+### Entfernt
+
+- **Lesestatus:** Statusspalte und Fortschrittsspalte entfallen samt ihren
+  Einstellungen („Statusspalte“, Werte für „in progress“ und „paused“,
+  „Fortschrittsspalte“), der Zeile zu den Büchern in Arbeit im Tooltip der
+  Statusleiste und dem Reiter „Status“ der Datenqualitätsprüfung. Die
+  Einstellungen werden einmalig aus der Einstellungsdatei des Plugins
+  gelöscht.
+- **Angefangene Reihen:** Menüeintrag und Dialog entfallen. „SuB nach Reihe“
+  und die Reihenprüfungen der Datenqualität bleiben.
+- **Jahresziel:** Menüeintrag, Dialog, der Abschnitt zum Jahresziel im Bericht
+  und das Modul, das die Daten des Plugins „Reading Goal“ las, entfallen.
+- **Bücher pro Jahr und Jahresrückblick:** Beide Menüeinträge und Dialoge
+  entfallen, ebenso der Abschnitt zum Jahresrückblick im Bericht. Stattdessen
+  gibt es im Bericht den neuen Abschnitt „SuB pro Jahr“: Zugänge, gelesene
+  Bücher, Veränderung und SuB am Ende jedes Jahres.
+- **Lesegeschwindigkeit:** Der Abschnitt „Reading speed“ im Bericht und die
+  Zeile in der Kopfzeile des Diagramms Kauf- gegen Leserate entfallen, ebenso
+  die Dauer bei den Seiten im SuB („Jahre bei der Lesegeschwindigkeit“). Die
+  Seiten im SuB und die Einstellung „Seitenzahl-Spalte“ bleiben.
+
 ## [1.12.0] – 2026-12-01
 
 ### Hinzugefügt

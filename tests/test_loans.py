@@ -96,16 +96,6 @@ def test_the_backlog_stays_right_without_the_loans(make_db):
     assert own["backlog"] == 1
 
 
-def test_loans_by_year(make_db):
-    db = _db(make_db)
-    view = ln.stock_view(db, True, "#abo", "#quelle",
-                         ["Kindle Unlimited", "Onleihe"],
-                         {"KU": "Kindle Unlimited"})
-    assert ln.loans_by_year(view, "#gelesen", "#last_read") == {
-        2024: [2, 3, 6], 2025: [4]}
-    assert ln.loans_by_year(db) == {}
-
-
 def test_source_counts(make_db):
     db = make_db({
         1: _book(source="B"), 2: _book(source="A"), 3: _book(source="B"),
@@ -148,26 +138,3 @@ def test_candidates_use_the_default_columns(make_db):
     assert ln.candidates(db) == [1]
 
 
-def test_the_report_speed_counts_the_borrowed_books_too(make_db):
-    import export_reading_status as ers
-
-    def book(read_day, loan=None):
-        return {"timestamp": D(2024, 1, 1), "#gelesen": True,
-                "#last_read": read_day, "pages": 300, "#abo": loan,
-                "formats": ("EPUB",)}
-
-    db = make_db({1: book(D(2024, 2, 10)), 2: book(D(2024, 5, 15), True),
-                  3: {"timestamp": D(2024, 1, 1), "#gelesen": False,
-                      "pages": 200, "formats": ("EPUB",)}})
-    today = D(2024, 6, 15).date()
-    view = ln.stock_view(db, True, "#abo")
-    data = ers.collect_report_data(view, "#gelesen", "#last_read",
-                                   D(2030, 1, 1).date(), 0.5, today=today,
-                                   pages_column="pages")
-    whole = ers.reading_speed(db, "#gelesen", "#last_read", "pages",
-                              today=today)
-    stock = ers.reading_speed(view, "#gelesen", "#last_read", "pages",
-                              today=today)
-    assert data["speed"] == whole
-    assert whole["pages_per_month"] is not None
-    assert stock["pages_per_month"] is None     # one read month: no speed
