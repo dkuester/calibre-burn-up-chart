@@ -5,7 +5,8 @@ else would notice a call to a method that is gone: in 1.8.0 the burn-up
 chart's required-pace sentences became a table and ``draw_pace`` was removed
 from ``AnnotationRenderer``, but the yearly goal dialog still called it and
 showed "AttributeError: ... has no attribute 'draw_pace'" instead of its
-chart, for several releases.
+chart, for several releases. (That dialog and ``draw_pace`` are gone since
+2.0.0; the sources in this test are invented to keep that case covered.)
 
 This reads the sources with ``ast``: every ``self.x = SomeRenderer()`` in a
 dialog (``SomeRenderer`` a class of ``chart_dialog.py``) says what ``x`` is,

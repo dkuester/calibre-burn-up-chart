@@ -5,7 +5,8 @@ Tabs: read books whose read date the charts cannot use as is (no
 read date, or read before being added), days that look like a bulk
 import (their date added is probably not the purchase date), months
 that may skew the forecast, series problems (one series under several
-names, duplicate volume numbers, gaps) and books that look like placeholders of borrowed ones. Shows the affected books in
+names, duplicate volume numbers, gaps) and books that look like
+placeholders of borrowed ones. Shows the affected books in
 calibre's book list on request and adds series names to the merge list in
 the settings. It changes book data only in the last tab: after the user's
 confirmation the selected books get a tick in the Yes/No column

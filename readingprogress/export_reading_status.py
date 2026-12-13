@@ -929,6 +929,15 @@ def delay_statistics(points):
     }
 
 
+def _tbr_pages_or_none(db_api, read_column, pages_column):
+    """:func:`tbr_pages`, or ``None`` for an unusable page-count column,
+    so the rest of the report does not depend on it."""
+    try:
+        return tbr_pages(db_api, read_column, pages_column)
+    except (KeyError, ValueError):
+        return None
+
+
 def collect_report_data(db_api, read_column, last_read_column, target_date,
                         reduction_factor, today=None, pages_column=None,
                         target_buy_rate=None):
@@ -975,7 +984,7 @@ def collect_report_data(db_api, read_column, last_read_column, target_date,
                              if target_buy_rate is not None else None),
         "adherence": (purchase_adherence(rates, target_buy_rate)
                       if target_buy_rate is not None else None),
-        "tbr_pages": tbr_pages(db_api, read_column, pages_column),
+        "tbr_pages": _tbr_pages_or_none(db_api, read_column, pages_column),
         "delay": compute_reading_time(
             db_api, read_column, last_read_column)["statistics"],
         "age": {

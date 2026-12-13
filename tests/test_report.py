@@ -349,6 +349,15 @@ def test_tbr_by_year_cuts_the_snapshots_at_the_year_ends():
     ]
 
 
+def test_tbr_by_year_shows_a_year_without_events():
+    rows = [(date(2022, 6, 30), 10, 4, 6), (date(2024, 2, 29), 15, 9, 6)]
+    assert report.tbr_by_year(rows) == [
+        (2022, 10, 4, 6, 6),
+        (2023, 0, 0, 0, 6),
+        (2024, 5, 5, 0, 6),
+    ]
+
+
 def test_tbr_by_year_without_snapshots():
     assert report.tbr_by_year([]) == []
 

@@ -11,6 +11,12 @@ work as before. Version 1.12.0 still has the removed features.
 - **Report:** The new section "TBR per year" lists books added, books read,
   the change and the TBR at the end of each year.
 
+### Fixed
+
+- **Report:** A year without any event no longer disappears from "TBR per
+  year" (the next year would have shown both). An unusable "Page count
+  column" no longer stops the report; the pages in the TBR are left out then.
+
 ### Removed
 
 - **Reading status:** The status and progress columns are gone, with their

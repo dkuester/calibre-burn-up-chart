@@ -38,7 +38,8 @@ Calibre danach neu starten. Das Plugin wird nicht hot-reloaded.
   prüft, dass jeder Aufruf auf einen Renderer aus `chart_dialog.py`
   (`self._annotation.draw_…` usw.) eine Methode trifft, die es gibt. Die
   Dialoge sind ohne Qt nicht importierbar; so fällt eine entfernte Methode auf
-  (der Jahresziel-Dialog war von 1.8.0 bis 1.9.1 deshalb kaputt).
+  (der Jahresziel-Dialog war von 1.8.0 bis 1.9.1 deshalb kaputt; er ist
+  inzwischen entfernt, das Beispiel im Test ist erfunden).
 
 - `tests/test_qt_interaction.py`, `test_qt_action.py`, `test_qt_dialog_flows.py`
   und `test_qt_export.py` bauen auf demselben PyQt6-Gerüst auf
