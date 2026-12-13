@@ -9,6 +9,8 @@ shrinks or grows. The raw monthly counts appear in the tooltip.
 from datetime import timedelta
 
 from calibre_plugins.readingprogress.chart_common import (
+    MARKER_BACKLOG,
+    MARKER_READ,
     TIME_RANGES,
     compute_y_axis,
     fit_x_range,
@@ -37,6 +39,7 @@ from calibre_plugins.readingprogress.chart_dialog import (
     add_time_range_box,
     build_series_colors,
     chrome_for,
+    scaled_size,
     show_paint_error,
     with_alpha,
 )
@@ -53,7 +56,6 @@ from qt.core import (
     QDialog,
     QFont,
     QHBoxLayout,
-    QPainter,
     QPen,
     QPointF,
     QPolygonF,
@@ -111,7 +113,7 @@ class RatesChartWidget(KeyboardChart, QWidget):
         self._axes = AxesRenderer()
         self._series = SeriesRenderer()
         self._legend = LegendRenderer()
-        self.setMinimumSize(700, 450)
+        self.setMinimumSize(*scaled_size(700, 450))
         self.setMouseTracking(True)
         self._kb_setup()
         self.setAccessibleName(_("Purchase rate and reading rate chart"))
@@ -142,8 +144,8 @@ class RatesChartWidget(KeyboardChart, QWidget):
         return QRectF(
             MARGIN_LEFT,
             top,
-            max(50, self.width()  - MARGIN_LEFT - MARGIN_RIGHT),
-            max(50, self.height() - top - MARGIN_BOTTOM),
+            max(50, self._lw()  - MARGIN_LEFT - MARGIN_RIGHT),
+            max(50, self._lh() - top - MARGIN_BOTTOM),
         )
 
     def _x_range(self):
@@ -164,14 +166,14 @@ class RatesChartWidget(KeyboardChart, QWidget):
         return PlotScale(plot, x_min, x_days, y_max), x_max, y_step
 
     def _do_paint(self):
-        painter = QPainter(self)
+        painter = self._begin_painting()
         painter.setRenderHint(RENDER_ANTIALIASING, True)
         painter.setRenderHint(RENDER_TEXT_ANTIALIASING, True)
-        painter.fillRect(self.rect(), self.chrome['background'])
+        painter.fillRect(self._lrect(), self.chrome['background'])
 
         if len(self.rates) < 2:
             painter.setPen(self.chrome['text'])
-            painter.drawText(self.rect(), ALIGN_CENTER, _("No data"))
+            painter.drawText(self._lrect(), ALIGN_CENTER, _("No data"))
             painter.end()
             return
 
@@ -192,15 +194,21 @@ class RatesChartWidget(KeyboardChart, QWidget):
         if self.target is not None:
             self._draw_target(painter, scale)
         self._draw_balance(painter, scale)
+        background = self.chrome['background']
         self._series.draw_series(painter, scale, self.rates, index=3,
-                                 color=self.color_added, width=2.5)
+                                 color=self.color_added, width=2.5,
+                                 marker=MARKER_BACKLOG,
+                                 marker_fill=background)
         self._series.draw_series(painter, scale, self.rates, index=4,
-                                 color=self.color_read, width=2.5)
+                                 color=self.color_read, width=2.5,
+                                 marker=MARKER_READ, marker_fill=background)
         painter.restore()
 
         entries = [
-            (_("Added (12-month average)"), self.color_added, PEN_SOLID),
-            (_("Read (12-month average)"), self.color_read, PEN_SOLID),
+            (_("Added (12-month average)"), self.color_added, PEN_SOLID,
+             MARKER_BACKLOG),
+            (_("Read (12-month average)"), self.color_read, PEN_SOLID,
+             MARKER_READ),
             (_("TBR shrinking (more read than added)"),
              with_alpha(self.color_read, FILL_ALPHA), None),
             (_("TBR growing (more added than read)"),
@@ -383,7 +391,7 @@ class RatesChartDialog(QDialog):
                  adherence=None):
         super().__init__(parent)
         self.setWindowTitle(_("Purchase rate vs. reading rate"))
-        self.resize(1200, 750)
+        self.resize(*scaled_size(1200, 750))
 
         layout = QVBoxLayout(self)
         self.chart = RatesChartWidget(rates, decimal_sep, self,

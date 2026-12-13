@@ -350,3 +350,33 @@ def test_read_and_backlog_differ_in_lightness():
 def test_contrast_ratio_extremes():
     assert round(cc.contrast_ratio("#000000", "#ffffff")) == 21
     assert cc.contrast_ratio("#777777", "#777777") == 1.0
+
+
+# --- Accessibility: markers and text size ----------------------------------
+
+def test_markers_are_spread_over_the_visible_points():
+    xs = list(range(100))
+    picked = cc.marker_indexes(xs, 20, 80, count=10)
+    assert len(picked) == 10
+    assert picked[0] == 20 and picked[-1] == 80
+    assert picked == sorted(picked)
+    assert all(20 <= xs[i] <= 80 for i in picked)
+
+
+def test_few_points_all_get_a_marker():
+    assert cc.marker_indexes([5, 10, 15], 0, 100) == [0, 1, 2]
+    assert cc.marker_indexes([5, 10, 15], 6, 14) == [1]
+    assert cc.marker_indexes([], 0, 10) == []
+
+
+def test_marker_shapes_differ_per_series():
+    assert len({cc.MARKER_TOTAL, cc.MARKER_READ, cc.MARKER_BACKLOG}) == 3
+
+
+@pytest.mark.parametrize("app, system, expected", [
+    (13, 13, 1.0), (9, 13, 1.0), (16, 13, 1.23), (18, 9, 2.0),
+    (40, 9, cc.MAX_FONT_SCALE), (0, 13, 1.0), (13, 0, 1.0),
+    (-1, 13, 1.0),
+])
+def test_font_scale(app, system, expected):
+    assert cc.font_scale(app, system) == expected

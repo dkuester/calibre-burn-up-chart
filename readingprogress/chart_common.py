@@ -140,6 +140,41 @@ def all_colors_are_light_defaults(stored):
     return all(stored.get(k) == DEFAULT_COLORS[k] for k in DEFAULT_COLORS)
 
 
+MAX_FONT_SCALE = 2.0
+
+
+def font_scale(app_point_size, system_point_size):
+    """How much larger than the system default the application text is
+    (a larger font set in calibre or the system), 1.0 to ``MAX_FONT_SCALE``.
+    The charts zoom with it (WCAG 1.4.4); never below 1, so the default
+    look stays as it is."""
+    if app_point_size <= 0 or system_point_size <= 0:
+        return 1.0
+    return round(min(max(app_point_size / system_point_size, 1.0),
+                     MAX_FONT_SCALE), 2)
+
+
+# Marker shapes that tell the main series apart without color (WCAG 1.4.1).
+MARKER_TOTAL = 'square'
+MARKER_READ = 'circle'
+MARKER_BACKLOG = 'diamond'
+
+# About this many markers along a line (fewer if it has fewer points).
+MARKER_COUNT = 10
+
+
+def marker_indexes(xs, left, right, count=MARKER_COUNT):
+    """Indexes of the points to put a marker on: the ones with
+    ``left <= x <= right``, evenly spread to at most ``count``, always
+    including the last visible one."""
+    visible = [i for i, x in enumerate(xs) if left <= x <= right]
+    if len(visible) <= count:
+        return visible
+    step = (len(visible) - 1) / (count - 1)
+    picked = sorted({visible[round(k * step)] for k in range(count)})
+    return picked
+
+
 def nice_step(max_value, integer=False):
     """A "nice" tick step (1/2/2.5/5 x 10^n) for a value axis.
 
